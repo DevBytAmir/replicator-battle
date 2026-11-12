@@ -12,3 +12,16 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - Frozen course framework files (`eduni.distributions`, `simu.framework`)
   moved in verbatim and unmodified, plus the console entry point
   (`test/Simulator.java`).
+- Maven project layout and `pom.xml` (JavaFX, JUnit 5, SQLite JDBC
+  driver, `maven-shade-plugin` for a runnable fat jar,
+  `maven-checkstyle-plugin` bound to the `validate` phase).
+- `config/checkstyle.xml`: tailored to this project's tab-indented style
+  rather than a default ruleset; excludes the frozen
+  `eduni`/`simu.framework` packages.
+- `.gitignore` covering build output, native packaging artifacts, IDE
+  files, and OS junk across Windows/macOS/Linux.
+- `.github/workflows/build.yml`: runs `mvn test` (which also runs
+  Checkstyle) on every PR into `main`.
+- `.github/workflows/release.yml`: on a published GitHub Release,
+  packages a self-contained native build (via `jpackage`) for Windows,
+  macOS (x64 + arm64), and Linux (x64 + arm64), attached to the release.
