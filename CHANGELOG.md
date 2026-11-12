@@ -45,3 +45,5 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   interface, `SqliteSimulationRepository` implementation,
   `PopulationSample`/`ConfigSnapshot` data classes: stub only, no
   logic implemented yet.
+- README, ROADMAP, and CONTRIBUTING docs, matched 1:1 to a set of
+  fine-grained GitHub issues (see `ROADMAP.md` checkboxes).
