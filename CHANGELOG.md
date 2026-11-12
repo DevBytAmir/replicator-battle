@@ -31,3 +31,13 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   `RecoveryStation`), `EventType`, `MyEngine`, and the
   `SimulationConfig`/`LineageRegistry` singletons: stub classes only,
   no simulation logic implemented yet.
+- JavaFX UI scaffolding (`simu.ui`): `SimulatorApp`,
+  `SimulationController`, `SimulationListener`, `SimulationSnapshot`,
+  `PopulationChartView`, `VoidView`, `ControlPanel`: stub classes only.
+  `SimulationController` includes `step()` (single-event advance while
+  paused) alongside start/pause/resume/stop, and treats simulation
+  speed as a live-read value rather than read once at Start. Together
+  these satisfy the course requirement that a running simulation be
+  influenceable (speed up/slow down/step) while running.
+- `src/main/resources/simu/ui/` placeholder, mirroring the `simu.ui`
+  package for future CSS/FXML/images.
