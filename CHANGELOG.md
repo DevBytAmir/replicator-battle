@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-12
+
 ### Added
 
 - Frozen course framework files (`eduni.distributions`, `simu.framework`)
@@ -47,3 +49,6 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   logic implemented yet.
 - README, ROADMAP, and CONTRIBUTING docs, matched 1:1 to a set of
   fine-grained GitHub issues (see `ROADMAP.md` checkboxes).
+
+[Unreleased]: https://github.com/DevBytAmir/replicator-battle/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/DevBytAmir/replicator-battle/releases/tag/v0.1.0
