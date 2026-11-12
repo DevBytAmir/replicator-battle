@@ -41,3 +41,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   influenceable (speed up/slow down/step) while running.
 - `src/main/resources/simu/ui/` placeholder, mirroring the `simu.ui`
   package for future CSS/FXML/images.
+- SQLite persistence layer (`simu.data`): `SimulationRepository`
+  interface, `SqliteSimulationRepository` implementation,
+  `PopulationSample`/`ConfigSnapshot` data classes: stub only, no
+  logic implemented yet.
