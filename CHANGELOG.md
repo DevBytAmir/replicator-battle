@@ -25,3 +25,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `.github/workflows/release.yml`: on a published GitHub Release,
   packages a self-contained native build (via `jpackage`) for Windows,
   macOS (x64 + arm64), and Linux (x64 + arm64), attached to the release.
+- Simulation core scaffolding (`simu.model`): `Replicator`, the
+  `Station` interface and `AbstractStation` base, the 4 stations
+  (`SpawnStation`, `MutationStation`, `ArenaStation`,
+  `RecoveryStation`), `EventType`, `MyEngine`, and the
+  `SimulationConfig`/`LineageRegistry` singletons: stub classes only,
+  no simulation logic implemented yet.
