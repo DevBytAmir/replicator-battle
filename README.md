@@ -17,8 +17,8 @@ individual or the group.
 src/main/java/
   eduni/distributions/      Frozen: random number distributions (given framework)
   simu/framework/           Frozen: Engine, Clock, EventList, Event, Trace, ArrivalProcess
-  simu/model/               Ours: Replicator, TraitType, the 4 stations,
-                            ArenaFormula, MyEngine, EventType
+  simu/model/               Ours: Replicator, the 4 stations, ArenaFormula,
+                            MyEngine, EventType
   simu/ui/                  Ours: JavaFX app, controller, views, controls
   simu/data/                Ours: SQLite persistence (SimulationRepository)
   test/                     Console entry point (Simulator.java)
@@ -58,10 +58,6 @@ flowchart LR
   `process(List<Replicator>, SimulationConfig)`, operating on the whole
   population per tick. `MyEngine` holds them as an ordered, swappable
   list, reordering or adding a station is a list edit, not an engine change.
-- **`TraitType`**: every heritable trait is defined once, centrally, with
-  its valid range and whether it's a probability. `Replicator` holds a
-  `Map<TraitType, Double>` instead of hardcoded fields, adding a trait
-  later means registering one entry, nothing else changes.
 - **`ArenaFormula`**: a small, swappable interface scoring a replicator
   for combat, kept separate from `ArenaStation` so the formula itself can
   change independently.

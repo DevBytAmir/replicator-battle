@@ -1,7 +1,5 @@
 package simu.model;
 
-import java.util.Map;
-
 /**
  * A single replicator in the population.
  *
@@ -19,7 +17,9 @@ public class Replicator {
     private int generation;
     private double birthTime;
 
-    private Map<TraitType, Double> traits;
+    private double reproductionRate;
+    private double mutationRate;
+    private double deathRate;
 
     public Replicator() {
         throw new UnsupportedOperationException("Not implemented");

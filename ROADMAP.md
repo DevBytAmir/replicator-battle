@@ -15,7 +15,7 @@ it. Each item maps 1:1 to an issue in the **Issues** tab.
 Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 `DeathStation`, the whole population runs through all 4 every tick.
 
-- [ ] #5 Implement `TraitType` and the `Replicator` entity
+- [ ] #5 Implement the `Replicator` entity
 - [ ] #6 Confirm the `Station` interface and the 4 stations
 - [ ] #7 Implement `SpawnStation`
 - [ ] #8 Implement `MutationStation` (both mutation modes)

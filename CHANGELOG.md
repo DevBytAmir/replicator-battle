@@ -18,10 +18,6 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   endings, only indentation changed project-wide.
 - `.github/ISSUE_TEMPLATE.md`: Depends on / Context / Scope / Acceptance
   criteria, matching the shape every existing issue already uses.
-- `TraitType`: central registry of heritable traits (currently
-  `REPRODUCTION_RATE`, `MUTATION_RATE`, `DEATH_RATE`), replacing
-  hardcoded stat fields so a new trait can be added without touching
-  Mutation/Spawn/Arena/the UI individually.
 - `ArenaFormula`: a small, swappable interface scoring a replicator for
   combat, kept separate from `ArenaStation` so the formula can change
   independently.
