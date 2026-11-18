@@ -28,7 +28,7 @@ public class RandomGenerator implements ContinuousGenerator {
     
     // ----- implements ContinuousGenerator { -----
     public double sample() { 
-	return ((double)nextLong()) / m;
+    return ((double)nextLong()) / m;
     }
     // ----- } implements ContinuousGenerator -----
 
@@ -36,7 +36,7 @@ public class RandomGenerator implements ContinuousGenerator {
      * @return The next long random number in the sequence
      */
     public long nextLong() {
-	return seed = (a * seed) % m;
+    return seed = (a * seed) % m;
     }
     
     // ----- implements Seedable { -----

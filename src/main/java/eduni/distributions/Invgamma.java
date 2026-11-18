@@ -24,8 +24,8 @@ public class Invgamma extends Generator implements ContinuousGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public Invgamma(double scale, double shape, long seed) {
-	    super(seed);
-	    set(scale, shape);
+        super(seed);
+        set(scale, shape);
     }
 
     private void set(double scale, double shape) {

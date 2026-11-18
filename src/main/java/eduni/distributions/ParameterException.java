@@ -7,11 +7,11 @@ package eduni.distributions;
  */
 public class ParameterException extends Error {
     /**
-	 * 
-	 */
-	private static final long serialVersionUID = 1L;
+     * 
+     */
+    private static final long serialVersionUID = 1L;
 
-	/**
+    /**
      * The constructor for errors with a message.
      * @param msg The error's message
      */

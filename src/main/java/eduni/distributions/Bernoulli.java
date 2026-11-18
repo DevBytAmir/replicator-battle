@@ -14,8 +14,8 @@ public class Bernoulli extends Generator implements DiscreteGenerator {
      * @param prob The probability of success
      */
     public Bernoulli(double prob) {
-	super();
-	set(prob);
+    super();
+    set(prob);
     }
 
     /**
@@ -26,14 +26,14 @@ public class Bernoulli extends Generator implements DiscreteGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public Bernoulli(double prob, long seed) {
-	super(seed);
-	set(prob);
+    super(seed);
+    set(prob);
     }
 
     private void set(double prob) throws ParameterException {
-	if ((prob < 0.0) || (prob > 1.0))
-	    throw new ParameterException("Bernouilli: The probability of success must be between 0 and 1.");
-	this.prob = prob;
+    if ((prob < 0.0) || (prob > 1.0))
+        throw new ParameterException("Bernouilli: The probability of success must be between 0 and 1.");
+    this.prob = prob;
     }
 
     /**
