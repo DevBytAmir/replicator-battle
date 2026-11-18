@@ -16,8 +16,8 @@ public class Binomial extends Generator implements DiscreteGenerator {
      * @param trials The number of trials
      */
     public Binomial(double prob, int trials) {
-	super();
-	set(prob, trials);
+    super();
+    set(prob, trials);
     }
 
     /**
@@ -29,17 +29,17 @@ public class Binomial extends Generator implements DiscreteGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public Binomial(double prob, int trials, long seed) {
-	super(seed);
-	set(prob, trials);
+    super(seed);
+    set(prob, trials);
     }
 
     private void set(double prob, int trials) {
-	if (prob <= 0.0)
-	    throw new ParameterException("Binomial: The probability of success must be between 0 and 1.");
-	if (trials <= 0)
-	    throw new ParameterException("Binomial: The number of trials must be a positive integer.");
-	this.prob = prob;
-	this.trials = trials;
+    if (prob <= 0.0)
+        throw new ParameterException("Binomial: The probability of success must be between 0 and 1.");
+    if (trials <= 0)
+        throw new ParameterException("Binomial: The number of trials must be a positive integer.");
+    this.prob = prob;
+    this.trials = trials;
     }
 
     /**

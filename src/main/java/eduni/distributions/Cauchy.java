@@ -15,8 +15,8 @@ public class Cauchy extends Generator implements ContinuousGenerator {
      * @param scale The scale of the distribution
      */
     public Cauchy(double median, double scale) {
-	super();
-	set(median, scale);
+    super();
+    set(median, scale);
     }
 
     /**
@@ -28,15 +28,15 @@ public class Cauchy extends Generator implements ContinuousGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public Cauchy(double median, double scale, long seed) {
-	super(seed);
-	set(median, scale);
+    super(seed);
+    set(median, scale);
     }
     
     private void set(double median, double scale) {
-	if (scale <= 0.0)
-	    throw new ParameterException("Cauchy: The scale parameter must be greater than 0.");
-	this.median = median;
-	this.scale = scale;
+    if (scale <= 0.0)
+        throw new ParameterException("Cauchy: The scale parameter must be greater than 0.");
+    this.median = median;
+    this.scale = scale;
     }
 
     /**

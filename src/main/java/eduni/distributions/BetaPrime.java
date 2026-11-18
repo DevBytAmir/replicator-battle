@@ -13,7 +13,7 @@ public class BetaPrime extends Beta {
      * @param shape_b The b shape parameter of the distribution
      */
     public BetaPrime(double shape_a, double shape_b) { 
-	super(shape_a, shape_b);
+    super(shape_a, shape_b);
     }
 
     /**
@@ -25,7 +25,7 @@ public class BetaPrime extends Beta {
      *             the same seed will generate the same sequence of numbers
      */
     public BetaPrime(double shape_a, double shape_b, long seed) {
-	super(shape_a, shape_b, seed);
+    super(shape_a, shape_b, seed);
     }
 
   /**

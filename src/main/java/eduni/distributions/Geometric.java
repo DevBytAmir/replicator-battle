@@ -23,8 +23,8 @@ public class Geometric extends Generator implements DiscreteGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public Geometric(double prob, long seed) {
-	super(seed);
-	set(prob);
+    super(seed);
+    set(prob);
     }
 
     private void set(double prob) {

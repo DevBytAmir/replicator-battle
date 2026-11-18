@@ -15,8 +15,8 @@ public class Normal extends Generator implements ContinuousGenerator {
      * @param variance The variance of the distribution
      */
     public Normal(double mean, double variance) {
-	super();
-	set(mean, variance);
+    super();
+    set(mean, variance);
     }
 
     /**
@@ -28,15 +28,15 @@ public class Normal extends Generator implements ContinuousGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public Normal(double mean, double variance, long seed) {
-	super(seed);
-	set(mean, variance);
+    super(seed);
+    set(mean, variance);
     }
     
     private void set(double mean, double variance) {
-	if (variance <= 0.0)
-	    throw new ParameterException("Normal: The variance must be greater than 0.");
-	this.mean = mean;
-	this.std_dev = Math.sqrt(variance);
+    if (variance <= 0.0)
+        throw new ParameterException("Normal: The variance must be greater than 0.");
+    this.mean = mean;
+    this.std_dev = Math.sqrt(variance);
     }
 
     /**
