@@ -7,5 +7,5 @@ package simu.ui;
  * See issues #21 and #22.
  */
 public interface SimulationListener {
-	void onSnapshot(SimulationSnapshot snapshot);
+    void onSnapshot(SimulationSnapshot snapshot);
 }

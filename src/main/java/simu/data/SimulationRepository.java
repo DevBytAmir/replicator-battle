@@ -11,13 +11,13 @@ import java.util.List;
  */
 public interface SimulationRepository {
 
-	void saveRun(String runId, List<PopulationSample> samples);
+    void saveRun(String runId, List<PopulationSample> samples);
 
-	List<String> listRunIds();
+    List<String> listRunIds();
 
-	List<PopulationSample> loadRun(String runId);
+    List<PopulationSample> loadRun(String runId);
 
-	void saveLastConfig(ConfigSnapshot config);
+    void saveLastConfig(ConfigSnapshot config);
 
-	ConfigSnapshot loadLastConfig();
+    ConfigSnapshot loadLastConfig();
 }

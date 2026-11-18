@@ -5,22 +5,22 @@
 
 <module name="Checker">
 
-	<module name="NewlineAtEndOfFile"/>
+    <module name="NewlineAtEndOfFile"/>
 
-	<module name="RegexpSingleline">
-		<property name="format" value="[ \t]+$"/>
-		<property name="message" value="Trailing whitespace"/>
-	</module>
+    <module name="RegexpSingleline">
+        <property name="format" value="[ \t]+$"/>
+        <property name="message" value="Trailing whitespace"/>
+    </module>
 
-	<module name="TreeWalker">
-		<module name="UnusedImports"/>
-		<module name="RedundantImport"/>
-		<module name="NeedBraces"/>
-		<module name="LeftCurly"/>
-		<module name="RightCurly"/>
-		<module name="EqualsHashCode"/>
-		<module name="JavadocType">
-			<property name="scope" value="public"/>
-		</module>
-	</module>
+    <module name="TreeWalker">
+        <module name="UnusedImports"/>
+        <module name="RedundantImport"/>
+        <module name="NeedBraces"/>
+        <module name="LeftCurly"/>
+        <module name="RightCurly"/>
+        <module name="EqualsHashCode"/>
+        <module name="JavadocType">
+            <property name="scope" value="public"/>
+        </module>
+    </module>
 </module>

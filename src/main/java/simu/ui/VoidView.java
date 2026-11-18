@@ -10,11 +10,11 @@ import javafx.scene.layout.Pane;
  */
 public class VoidView extends Pane implements SimulationListener {
 
-	public VoidView() {
-	}
+    public VoidView() {
+    }
 
-	@Override
-	public void onSnapshot(SimulationSnapshot snapshot) {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    @Override
+    public void onSnapshot(SimulationSnapshot snapshot) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 }

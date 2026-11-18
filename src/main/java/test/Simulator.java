@@ -11,11 +11,11 @@ import simu.model.MyEngine;
  * With setTraceLevel() you can control the number of diagnostic messages printed to the console.
  */
 public class Simulator {
-	public static void main(String[] args) {
-		Trace.setTraceLevel(Level.INFO);
+    public static void main(String[] args) {
+        Trace.setTraceLevel(Level.INFO);
 
-		Engine m = new MyEngine();
-		m.setSimulationTime(1000);
-		m.run();
-	}
+        Engine m = new MyEngine();
+        m.setSimulationTime(1000);
+        m.run();
+    }
 }

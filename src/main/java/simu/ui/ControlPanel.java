@@ -11,6 +11,6 @@ import javafx.scene.layout.VBox;
  */
 public class ControlPanel extends VBox {
 
-	public ControlPanel(SimulationController controller) {
-	}
+    public ControlPanel(SimulationController controller) {
+    }
 }

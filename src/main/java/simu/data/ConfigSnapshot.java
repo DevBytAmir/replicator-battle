@@ -10,13 +10,13 @@ import java.util.Map;
  */
 public final class ConfigSnapshot {
 
-	private final Map<String, Double> values;
+    private final Map<String, Double> values;
 
-	public ConfigSnapshot(Map<String, Double> values) {
-		this.values = values;
-	}
+    public ConfigSnapshot(Map<String, Double> values) {
+        this.values = values;
+    }
 
-	public Map<String, Double> getValues() {
-		return values;
-	}
+    public Map<String, Double> getValues() {
+        return values;
+    }
 }

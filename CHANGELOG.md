@@ -7,6 +7,25 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ## [Unreleased]
 
+### Added
+
+- `.github/pull_request_template.md`: What/Verified/Checklist, matching
+  the PR checklist in `CONTRIBUTING.md`.
+- `.github/CODEOWNERS`: auto-requests `@DevBytAmir` as reviewer on every PR.
+- `.editorconfig`: 4-space indentation by default, 2-space for YAML
+  (`.yml`/`.yaml` can't use tabs). The frozen `eduni`/`simu.framework`
+  packages are scoped to keep their original tab indentation.
+- `.github/ISSUE_TEMPLATE.md`: Depends on / Context / Scope / Acceptance
+  criteria, matching the shape every existing issue already uses.
+
+### Changed
+
+- Reformatted every file in the project, including the frozen
+  `eduni`/`simu.framework` packages, from tabs to 4-space indentation,
+  per the new `.editorconfig`. The frozen packages' *logic* is
+  untouched, only indentation changed (they're no longer byte-identical
+  to the original zip, see issue #2).
+
 ## [0.1.0] - 2026-11-12
 
 ### Added
