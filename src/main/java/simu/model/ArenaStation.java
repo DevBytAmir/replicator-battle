@@ -1,22 +1,29 @@
 package simu.model;
 
-import eduni.distributions.ContinuousGenerator;
-import simu.framework.EventList;
-import simu.framework.IEventType;
+import java.util.List;
 
 /**
- * Station 3 of 4.
+ * Station 3 of 4. A no-op unless population exceeds carrying capacity. When
+ * over capacity, shuffles the whole population and pairs it up at random
+ * (never a replicator against its own {@code parentId}), one leftover (if
+ * the count is odd) survives untouched. Each pair resolves via
+ * {@link ArenaFormula}, the loser is removed. One round per tick, not a
+ * repeat-until-under-capacity loop, the engine's normal tick cadence
+ * provides the repetition: a severe overshoot crashes the population over
+ * several ticks rather than trimming back to exactly the cap in one step.
  *
- * See issues #10, #11, and #12.
+ * See issue #10.
  */
-public class ArenaStation extends AbstractStation {
+public class ArenaStation implements Station {
 
-	public ArenaStation(ContinuousGenerator generator, EventList eventList, IEventType eventTypeScheduled) {
-		super(generator, eventList, eventTypeScheduled);
-	}
+    private final ArenaFormula formula;
 
-	@Override
-	protected void onServiceComplete(Replicator r) {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    public ArenaStation(ArenaFormula formula) {
+        this.formula = formula;
+    }
+
+    @Override
+    public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 }
