@@ -12,11 +12,21 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `.github/pull_request_template.md`: What/Verified/Checklist, matching
   the PR checklist in `CONTRIBUTING.md`.
 - `.github/CODEOWNERS`: auto-requests `@DevBytAmir` as reviewer on every PR.
-- `.editorconfig`: 4-space indentation by default, 2-space for YAML
-  (`.yml`/`.yaml` can't use tabs). The frozen `eduni`/`simu.framework`
-  packages are scoped to keep their original tab indentation.
+- `.editorconfig`: 4-space indentation everywhere (including the frozen
+  `eduni`/`simu.framework` packages), 2-space for YAML (`.yml`/`.yaml`
+  can't use tabs). The frozen packages keep their original CRLF line
+  endings, only indentation changed project-wide.
 - `.github/ISSUE_TEMPLATE.md`: Depends on / Context / Scope / Acceptance
   criteria, matching the shape every existing issue already uses.
+- `TraitType`: central registry of heritable traits (currently
+  `REPRODUCTION_RATE`, `MUTATION_RATE`, `DEATH_RATE`), replacing
+  hardcoded stat fields so a new trait can be added without touching
+  Mutation/Spawn/Arena/the UI individually.
+- `ArenaFormula`: a small, swappable interface scoring a replicator for
+  combat, kept separate from `ArenaStation` so the formula can change
+  independently.
+- `DeathStation`: the passive death roll, now an ordinary pipeline
+  station instead of an async per-replicator timer.
 
 ### Changed
 
@@ -25,6 +35,15 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   per the new `.editorconfig`. The frozen packages' *logic* is
   untouched, only indentation changed (they're no longer byte-identical
   to the original zip, see issue #2).
+- Reworked the simulation model (v2) after design discussion with the
+  team: tick-based instead of per-replicator async events, combat
+  decoupled from reproduction, carrying capacity enforced entirely in
+  `ArenaStation` instead of a separate throttle. Station order is now
+  `MutationStation` → `SpawnStation` → `ArenaStation` → `DeathStation`.
+  `RecoveryStation` and `AbstractStation` are removed (no HP depletion
+  to recover from, no per-replicator queue). `EventType` collapsed to a
+  single recurring `TICK`. Full rationale in the design doc and in each
+  station's updated GitHub issue.
 
 ## [0.1.0] - 2026-11-12
 

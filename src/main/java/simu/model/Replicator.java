@@ -1,31 +1,27 @@
 package simu.model;
 
+import java.util.Map;
+
 /**
- * A single replicator moving through the simulation's 4 stations.
+ * A single replicator in the population.
  *
  * See issue #5.
  */
 public class Replicator {
 
-	private final int id;
-	private int speciesId;
-	private int parentSpeciesId;
-	private int generation;
-	private double birthTime;
+    private final int id;
+    private int speciesId;
+    private int parentSpeciesId;
 
-	private double deathRate;
-	private double replicationRate;
-	private double mutationRate;
-	private double attackPower;
-	private double defenseRate;
-	private double armor;
-	private double maxHp;
-	private double regenRate;
-	private double camouflage;
+    /** The specific individual this one was cloned from (Arena avoids pairing a replicator against this). */
+    private int parentId;
 
-	private double currentHp;
+    private int generation;
+    private double birthTime;
 
-	public Replicator() {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    private Map<TraitType, Double> traits;
+
+    public Replicator() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 }

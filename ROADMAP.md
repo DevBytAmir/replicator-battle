@@ -12,21 +12,21 @@ it. Each item maps 1:1 to an issue in the **Issues** tab.
 
 ## 2. Simulation core
 
-- [ ] #5 Implement the `Replicator` entity
-- [ ] #6 Implement `Station` interface support in `AbstractStation`
+Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
+`DeathStation`, the whole population runs through all 4 every tick.
+
+- [ ] #5 Implement `TraitType` and the `Replicator` entity
+- [ ] #6 Confirm the `Station` interface and the 4 stations
 - [ ] #7 Implement `SpawnStation`
-- [ ] #8 Implement `MutationStation`'s per-stat mutation roll
+- [ ] #8 Implement `MutationStation` (both mutation modes)
 - [ ] #9 Implement `LineageRegistry` singleton
-- [ ] #10 Implement `ArenaStation`'s camouflage-filtered pairing
-- [ ] #11 Implement `ArenaStation`'s damage/evasion/death resolution
-- [ ] #12 Implement `ArenaStation`'s offspring creation and routing
-- [ ] #13 Implement `RecoveryStation`
-- [ ] #14 Implement the passive death timer
+- [ ] #10 Implement `ArenaStation` (capacity-triggered random pairing + combat)
+- [ ] #14 Implement `DeathStation`
 - [ ] #15 Implement `SimulationConfig` singleton
 - [ ] #16 Implement `MyEngine`'s constructor and `initialize()`
-- [ ] #17 Implement `MyEngine`'s `runEvent()` and `tryCEvents()`
-- [ ] #18 Implement the carrying-capacity throttle
+- [ ] #17 Implement `MyEngine`'s tick processing
 - [ ] #19 Write headless unit tests for the simulation core
+- [ ] #30 Implement `ArenaFormula`
 
 ## 3. JavaFX visualization
 
