@@ -15,8 +15,8 @@ public class Beta extends Generator implements ContinuousGenerator {
      * @param shape_b The b shape parameter of the distribution
      */
     public Beta(double shape_a, double shape_b) {
-	super();
-	set(shape_a, shape_b);
+    super();
+    set(shape_a, shape_b);
     }
 
     /**
@@ -28,15 +28,15 @@ public class Beta extends Generator implements ContinuousGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public Beta(double shape_a, double shape_b, long seed) {
-	super(seed);
-	set(shape_a, shape_b);
+    super(seed);
+    set(shape_a, shape_b);
     }
 
     private void set(double shape_a, double shape_b) {
-	if ((shape_a <= 0.0) || (shape_b <= 0.0))
-	    throw new ParameterException("Beta: The shape parameters must be greater than 0.");
-	this.shape_a = shape_a;
-	this.shape_b = shape_b;
+    if ((shape_a <= 0.0) || (shape_b <= 0.0))
+        throw new ParameterException("Beta: The shape parameters must be greater than 0.");
+    this.shape_a = shape_a;
+    this.shape_b = shape_b;
     }
 
   /**

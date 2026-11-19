@@ -69,9 +69,11 @@ mvn -q -DskipTests package   # confirms the project builds
   (`config/checkstyle.xml`, bound to the `validate` phase) and fails the
   build on a violation, same as CI. Run `mvn checkstyle:check` on its own
   if you just want the style check without compiling/testing.
-- Never touch `src/main/java/eduni/` or `src/main/java/simu/framework/`
-  without raising it with the team first: those are the frozen framework
-  files given by the course template.
+- Never change the *logic* in `src/main/java/eduni/` or
+  `src/main/java/simu/framework/` without raising it with the team
+  first: those are the frozen framework files given by the course
+  template. Formatting (the project's indentation convention) was
+  already normalized once; no need to touch them again.
 - If your branch falls behind `main` (someone else merged first), update
   it before requesting review:
   ```bash

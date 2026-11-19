@@ -6,10 +6,10 @@
 </p>
 
 A JavaFX simulation of competing self-replicating entities (replicators)
-that mutate, fight, heal, and reproduce their way through a population
-capped by a carrying capacity, built on top of a given three-phase
-discrete-event simulation (DES) framework. Natural selection acts at the
-level of the gene/replicator here, not the individual or the group.
+that mutate, reproduce, and compete for limited resources, built on top
+of a given three-phase discrete-event simulation (DES) framework.
+Natural selection acts at the level of the gene/replicator here, not the
+individual or the group.
 
 ## Project Layout
 
@@ -17,7 +17,8 @@ level of the gene/replicator here, not the individual or the group.
 src/main/java/
   eduni/distributions/      Frozen: random number distributions (given framework)
   simu/framework/           Frozen: Engine, Clock, EventList, Event, Trace, ArrivalProcess
-  simu/model/               Ours: Replicator, the 4 stations, MyEngine, EventType
+  simu/model/               Ours: Replicator, the 4 stations, ArenaFormula,
+                            MyEngine, EventType
   simu/ui/                  Ours: JavaFX app, controller, views, controls
   simu/data/                Ours: SQLite persistence (SimulationRepository)
   test/                     Console entry point (Simulator.java)
@@ -38,23 +39,28 @@ src/test/java/simu/model/   JUnit tests for the simulation core (headless, no Ja
 
 ## Architecture
 
-Replicator flow through the 4 stations:
+The simulation is tick-based: once per tick, the whole population moves
+through all 4 stations in order.
 
 ```mermaid
 flowchart LR
-    Spawn[SpawnStation] --> Mutation[MutationStation]
-    Mutation --> Arena[ArenaStation]
-    Arena -->|loses| Dead([removed])
-    Arena -->|wins, full HP| Mutation
-    Arena -->|wins or draws, damaged| Recovery[RecoveryStation]
-    Recovery --> Mutation
-    Arena -->|wins| Spawn
+    Mutation[MutationStation] --> Spawn[SpawnStation]
+    Spawn --> Arena[ArenaStation]
+    Arena -->|at/under capacity: no-op| Death[DeathStation]
+    Arena -->|over capacity, loses| Removed([removed])
+    Arena -->|over capacity, wins| Death
+    Death -->|rolls death rate, dies| Removed
+    Death -->|survives| Mutation
 ```
 
-- **`Station` interface + `AbstractStation` base class**: all 4 stations
-  (`SpawnStation`, `MutationStation`, `ArenaStation`, `RecoveryStation`)
-  share the same queue/service shape. Implement the shared bits once in
-  `AbstractStation`, and only the per-station `onServiceComplete()` differs.
+- **`Station` interface**: all 4 stations (`MutationStation`,
+  `SpawnStation`, `ArenaStation`, `DeathStation`) implement
+  `process(List<Replicator>, SimulationConfig)`, operating on the whole
+  population per tick. `MyEngine` holds them as an ordered, swappable
+  list, reordering or adding a station is a list edit, not an engine change.
+- **`ArenaFormula`**: a small, swappable interface scoring a replicator
+  for combat, kept separate from `ArenaStation` so the formula itself can
+  change independently.
 - **Two singletons**: `SimulationConfig` (every tunable parameter) and
   `LineageRegistry` (species → parent-species genealogy + colors), following
   the same pattern as the frozen `Clock` singleton.

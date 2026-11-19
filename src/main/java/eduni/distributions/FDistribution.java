@@ -15,8 +15,8 @@ public class FDistribution extends Generator implements ContinuousGenerator {
      * @param den_deg_freedom The denominator degrees of freedom for the distribution
      */
     public FDistribution(long num_deg_freedom, long den_deg_freedom) {
-	super();
-	set(num_deg_freedom, den_deg_freedom);
+    super();
+    set(num_deg_freedom, den_deg_freedom);
     }
     
     /**
@@ -28,15 +28,15 @@ public class FDistribution extends Generator implements ContinuousGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public FDistribution(long num_deg_freedom, long den_deg_freedom, long seed) {
-	super(seed);
-	set(num_deg_freedom, den_deg_freedom);
+    super(seed);
+    set(num_deg_freedom, den_deg_freedom);
     }
     
     private void set(long num_deg_freedom, long den_deg_freedom) {
-	if ((num_deg_freedom <= 0L) || (den_deg_freedom <= 0L))
-	    throw new ParameterException("FDistribution: The degrees of freedom must be positive integers.");
-	this.num_deg_freedom = num_deg_freedom;
-	this.den_deg_freedom = den_deg_freedom;
+    if ((num_deg_freedom <= 0L) || (den_deg_freedom <= 0L))
+        throw new ParameterException("FDistribution: The degrees of freedom must be positive integers.");
+    this.num_deg_freedom = num_deg_freedom;
+    this.den_deg_freedom = den_deg_freedom;
     }
 
     /**
@@ -44,6 +44,6 @@ public class FDistribution extends Generator implements ContinuousGenerator {
      * @return The next random number in the sequence
      */
     public double sample() { 
-	return distrib.f(num_deg_freedom, den_deg_freedom); 
+    return distrib.f(num_deg_freedom, den_deg_freedom); 
     }
 }

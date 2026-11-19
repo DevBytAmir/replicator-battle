@@ -13,7 +13,7 @@ public class LogNormal extends Normal {
      * @param variance The variance of the distribution
      */
     public LogNormal(double mean, double variance) {
-	super(mean, variance);
+    super(mean, variance);
     }
 
     /**
@@ -25,7 +25,7 @@ public class LogNormal extends Normal {
      *             the same seed will generate the same sequence of numbers
      */
     public LogNormal(double mean, double variance, long seed) {
-	super(mean, variance, seed);
+    super(mean, variance, seed);
     }
     
     /**

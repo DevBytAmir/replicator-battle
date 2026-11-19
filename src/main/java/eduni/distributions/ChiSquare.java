@@ -14,8 +14,8 @@ public class ChiSquare extends Generator implements ContinuousGenerator {
      * @param deg_freedom The degrees of freedom for the distribution
      */
     public ChiSquare(long deg_freedom) {
-	super();
-	set(deg_freedom);
+    super();
+    set(deg_freedom);
     }
 
     /**
@@ -26,14 +26,14 @@ public class ChiSquare extends Generator implements ContinuousGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public ChiSquare(long deg_freedom, long seed) {
-	super(seed);
-	set(deg_freedom);
+    super(seed);
+    set(deg_freedom);
     }
     
     private void set(long deg_freedom) {
-	if (deg_freedom <= 0L)
-	    throw new ParameterException("ChiSquare: The degrees of freedom must be a positive integer.");
-	this.deg_freedom = deg_freedom;
+    if (deg_freedom <= 0L)
+        throw new ParameterException("ChiSquare: The degrees of freedom must be a positive integer.");
+    this.deg_freedom = deg_freedom;
     }
     
     /**

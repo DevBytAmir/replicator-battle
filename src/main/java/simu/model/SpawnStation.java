@@ -1,22 +1,20 @@
 package simu.model;
 
-import eduni.distributions.ContinuousGenerator;
-import simu.framework.EventList;
-import simu.framework.IEventType;
+import java.util.List;
 
 /**
- * Station 1 of 4.
+ * Station 2 of 4. Rolls each replicator's reproduction rate. On success,
+ * clones it with its current (post-mutation) traits. Reproduction is fully
+ * decoupled from combat, any replicator can reproduce regardless of
+ * whether it ever fights. A clone is eligible for this same tick's Arena
+ * and Death, no grace period.
  *
  * See issue #7.
  */
-public class SpawnStation extends AbstractStation {
+public class SpawnStation implements Station {
 
-	public SpawnStation(ContinuousGenerator generator, EventList eventList, IEventType eventTypeScheduled) {
-		super(generator, eventList, eventTypeScheduled);
-	}
-
-	@Override
-	protected void onServiceComplete(Replicator r) {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    @Override
+    public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 }

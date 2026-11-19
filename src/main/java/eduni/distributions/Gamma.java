@@ -15,8 +15,8 @@ public class Gamma extends Generator implements ContinuousGenerator {
      * @param shape The shape of the distribution
      */
     public Gamma(double scale, double shape) {
-	super();
-	set(scale, shape);
+    super();
+    set(scale, shape);
     }
 
     /**
@@ -28,15 +28,15 @@ public class Gamma extends Generator implements ContinuousGenerator {
      *             the same seed will generate the same sequence of numbers
      */
     public Gamma(double scale, double shape, long seed) {
-	super(seed);
-	set(scale, shape);
+    super(seed);
+    set(scale, shape);
     }
     
     private void set(double scale, double shape) {
-	if ((scale <= 0.0) || (shape <= 0.0))
-	    throw new ParameterException("Gamma: The scale and shape parameters must be greater than 0.");
-	this.scale = scale;
-	this.shape = shape;
+    if ((scale <= 0.0) || (shape <= 0.0))
+        throw new ParameterException("Gamma: The scale and shape parameters must be greater than 0.");
+    this.scale = scale;
+    this.shape = shape;
     }
 
     /**

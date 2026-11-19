@@ -7,16 +7,21 @@ package simu.model;
  */
 public final class SimulationConfig {
 
-	private static SimulationConfig instance;
+    public enum MutationMode {
+        ALL_TOGETHER,
+        PER_STAT_INDEPENDENT
+    }
 
-	private SimulationConfig() {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    private static SimulationConfig instance;
 
-	public static SimulationConfig getInstance() {
-		if (instance == null) {
-			instance = new SimulationConfig();
-		}
-		return instance;
-	}
+    private SimulationConfig() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public static SimulationConfig getInstance() {
+        if (instance == null) {
+            instance = new SimulationConfig();
+        }
+        return instance;
+    }
 }

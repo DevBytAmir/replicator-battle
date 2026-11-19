@@ -8,25 +8,25 @@ package simu.data;
  */
 public final class PopulationSample {
 
-	private final double time;
-	private final int speciesId;
-	private final int liveCount;
+    private final double time;
+    private final int speciesId;
+    private final int liveCount;
 
-	public PopulationSample(double time, int speciesId, int liveCount) {
-		this.time = time;
-		this.speciesId = speciesId;
-		this.liveCount = liveCount;
-	}
+    public PopulationSample(double time, int speciesId, int liveCount) {
+        this.time = time;
+        this.speciesId = speciesId;
+        this.liveCount = liveCount;
+    }
 
-	public double getTime() {
-		return time;
-	}
+    public double getTime() {
+        return time;
+    }
 
-	public int getSpeciesId() {
-		return speciesId;
-	}
+    public int getSpeciesId() {
+        return speciesId;
+    }
 
-	public int getLiveCount() {
-		return liveCount;
-	}
+    public int getLiveCount() {
+        return liveCount;
+    }
 }

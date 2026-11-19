@@ -11,32 +11,32 @@ import java.util.List;
  */
 public class SqliteSimulationRepository implements SimulationRepository {
 
-	public SqliteSimulationRepository(String databaseFilePath) {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    public SqliteSimulationRepository(String databaseFilePath) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 
-	@Override
-	public void saveRun(String runId, List<PopulationSample> samples) {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    @Override
+    public void saveRun(String runId, List<PopulationSample> samples) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 
-	@Override
-	public List<String> listRunIds() {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    @Override
+    public List<String> listRunIds() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 
-	@Override
-	public List<PopulationSample> loadRun(String runId) {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    @Override
+    public List<PopulationSample> loadRun(String runId) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 
-	@Override
-	public void saveLastConfig(ConfigSnapshot config) {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    @Override
+    public void saveLastConfig(ConfigSnapshot config) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 
-	@Override
-	public ConfigSnapshot loadLastConfig() {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    @Override
+    public ConfigSnapshot loadLastConfig() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 }

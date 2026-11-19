@@ -10,12 +10,12 @@ import javafx.stage.Stage;
  */
 public class SimulatorApp extends Application {
 
-	@Override
-	public void start(Stage primaryStage) {
-		throw new UnsupportedOperationException("Not implemented");
-	}
+    @Override
+    public void start(Stage primaryStage) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
 
-	public static void main(String[] args) {
-		launch(args);
-	}
+    public static void main(String[] args) {
+        launch(args);
+    }
 }
