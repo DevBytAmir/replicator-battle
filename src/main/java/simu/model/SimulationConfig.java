@@ -13,9 +13,11 @@ public final class SimulationConfig {
     }
 
     private static SimulationConfig instance;
+    private MutationMode mutationMode;
+
 
     private SimulationConfig() {
-        throw new UnsupportedOperationException("Not implemented");
+        mutationMode = MutationMode.PER_STAT_INDEPENDENT;
     }
 
     public static SimulationConfig getInstance() {
@@ -23,5 +25,13 @@ public final class SimulationConfig {
             instance = new SimulationConfig();
         }
         return instance;
+    }
+
+    public MutationMode getMutationMode() {
+        return mutationMode;
+    }
+
+    public void setMutationMode(MutationMode mutationMode) {
+        this.mutationMode = mutationMode;
     }
 }

@@ -23,7 +23,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   independently.
 - `DeathStation`: the passive death roll, now an ordinary pipeline
   station instead of an async per-replicator timer.
-
+- `MutationStation`: accepts a List of `Replicator` which take the MutationRate from each and rolls randomly based on that % for each of its stats, changes the value by a randomly generated number up to 25% of its original value and replaces the stat
+- `SimulationConfig`: getter and setter to set the config and get the value of the enum config
 ### Changed
 
 - Reformatted every file in the project, including the frozen
