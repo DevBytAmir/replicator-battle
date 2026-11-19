@@ -18,11 +18,11 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 - [ ] #5 Implement the `Replicator` entity
 - [ ] #6 Confirm the `Station` interface and the 4 stations
 - [ ] #7 Implement `SpawnStation`
-- [ ] #8 Implement `MutationStation` (both mutation modes)
+- [x] #8 Implement `MutationStation` (both mutation modes)
 - [ ] #9 Implement `LineageRegistry` singleton
 - [ ] #10 Implement `ArenaStation` (capacity-triggered random pairing + combat)
 - [ ] #14 Implement `DeathStation`
-- [ ] #15 Implement `SimulationConfig` singleton
+- [x] #15 Implement `SimulationConfig` singleton
 - [ ] #16 Implement `MyEngine`'s constructor and `initialize()`
 - [ ] #17 Implement `MyEngine`'s tick processing
 - [ ] #19 Write headless unit tests for the simulation core
