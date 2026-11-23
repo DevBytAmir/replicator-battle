@@ -46,6 +46,15 @@ public class MutationStation implements Station {
             if (willMutate(replicator.getReproductionRate())) {
                 replicator.setReproductionRate(mutate(replicator.getReproductionRate()));
             }
+            if (willMutate(replicator.getMutationRate())) {
+                replicator.setAttack(mutate(replicator.getAttack()));
+            }
+            if (willMutate(replicator.getMutationRate())) {
+                replicator.setDefense(mutate(replicator.getDefense()));
+            }
+            if (willMutate(replicator.getMutationRate())) {
+                replicator.setHp(mutate(replicator.getHp()));
+            }
         }
         return population;
     }
