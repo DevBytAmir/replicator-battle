@@ -1,6 +1,7 @@
 package simu.model;
 
 import java.util.List;
+import java.util.Random;
 
 /**
  * Station 1 of 4. Rolls each replicator's mutation rate once per tick (not
@@ -13,8 +14,39 @@ import java.util.List;
  */
 public class MutationStation implements Station {
 
+    private final Random random = new Random();
+
+    private boolean willMutate(double mutationRate) {
+        double roll = random.nextDouble() * 100;
+        return mutationRate >= roll;
+    }
+
+    private double mutate(double originalValue) {
+        double percentage = random.nextDouble(25) / 100;
+        double change = originalValue * percentage;
+
+        if (random.nextBoolean()) {
+            return originalValue + change;
+        } else {
+            return originalValue - change;
+        }
+    }
+
     @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
-        throw new UnsupportedOperationException("Not implemented");
+        for (int i = 0; i < population.size(); i++) {
+            Replicator replicator = population.get(i);
+
+            if (willMutate(replicator.getMutationRate())) {
+                replicator.setMutationRate(mutate(replicator.getMutationRate()));
+            }
+            if (willMutate(replicator.getDeathRate())) {
+                replicator.setDeathRate(mutate(replicator.getDeathRate()));
+            }
+            if (willMutate(replicator.getReproductionRate())) {
+                replicator.setReproductionRate(mutate(replicator.getReproductionRate()));
+            }
+        }
+        return population;
     }
 }

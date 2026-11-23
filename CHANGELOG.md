@@ -23,6 +23,10 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   independently.
 - `DeathStation`: the passive death roll, now an ordinary pipeline
   station instead of an async per-replicator timer.
+- `MutationStation`: rolls each replicator's mutation rate and, on success,
+  mutates its mutation, death and reproduction rates by up to 25% of their
+  original value (random direction).
+- `SimulationConfig`: getter and setter for the `MutationMode` enum.
 
 ### Changed
 
