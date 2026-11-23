@@ -1,6 +1,5 @@
 package simu.model;
 
-import java.awt.*;
 import java.util.List;
 import java.util.Random;
 
@@ -17,20 +16,13 @@ public class MutationStation implements Station {
 
     private final Random random = new Random();
 
-    private boolean willMutate(double mutationRate){
-        double ran = random.nextDouble() * 100;
-        if(mutationRate >= ran) {
-            return true;
-        }
-        else{
-            return false;
-        }
+    private boolean willMutate(double mutationRate) {
+        double roll = random.nextDouble() * 100;
+        return mutationRate >= roll;
     }
 
     private double mutate(double originalValue) {
-
         double percentage = random.nextDouble(25) / 100;
-
         double change = originalValue * percentage;
 
         if (random.nextBoolean()) {
@@ -39,23 +31,22 @@ public class MutationStation implements Station {
             return originalValue - change;
         }
     }
+
     @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
-        for(int i = 0; i < population.stream().count(); i++){
-            if (willMutate(population.get(i).getMutationRate())) {
-                population.get(i).setMutationRate(mutate(population.get(i).getMutationRate()));
-//                System.out.println("Mutation changed: " + population.get(i).getMutationRate());
+        for (int i = 0; i < population.size(); i++) {
+            Replicator replicator = population.get(i);
+
+            if (willMutate(replicator.getMutationRate())) {
+                replicator.setMutationRate(mutate(replicator.getMutationRate()));
             }
-            if (willMutate(population.get(i).getDeathRate())) {
-                population.get(i).setDeathRate(mutate(population.get(i).getDeathRate()));
-//                System.out.println("Death changed: " + population.get(i).getDeathRate());
+            if (willMutate(replicator.getDeathRate())) {
+                replicator.setDeathRate(mutate(replicator.getDeathRate()));
             }
-            if (willMutate(population.get(i).getReproductionRate())) {
-                population.get(i).setReproductionRate(mutate(population.get(i).getReproductionRate()));
-//                System.out.println("Reproduction changed: " + population.get(i).getReproductionRate());
+            if (willMutate(replicator.getReproductionRate())) {
+                replicator.setReproductionRate(mutate(replicator.getReproductionRate()));
             }
         }
         return population;
     }
 }
-

@@ -15,7 +15,6 @@ public final class SimulationConfig {
     private static SimulationConfig instance;
     private MutationMode mutationMode;
 
-
     private SimulationConfig() {
         mutationMode = MutationMode.PER_STAT_INDEPENDENT;
     }
