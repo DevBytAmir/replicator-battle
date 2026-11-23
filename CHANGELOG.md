@@ -32,6 +32,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   mutates its mutation, death and reproduction rates by up to 25% of their
   original value (random direction).
 - `SimulationConfig`: getter and setter for the `MutationMode` enum.
+- MyEngine tick loop and SimulationConfig.tickInterval (#16, #17)
 
 ### Changed
 
