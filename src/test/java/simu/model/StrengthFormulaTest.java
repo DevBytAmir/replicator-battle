@@ -3,17 +3,18 @@ package simu.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 
-class NetGrowthFormulaTest {
+class StrengthFormulaTest {
 
     private static final double DELTA = 1e-9;
 
-    private final ArenaFormula formula = new NetGrowthFormula();
+    private final ArenaFormula formula = new StrengthFormula();
 
-    private static Replicator replicator(double reproductionRate, double deathRate) {
-        return new Replicator(0, -1, -1, 0, reproductionRate, 0.0, deathRate);
+    private static Replicator replicator(double attack, double defense, double hp) {
+        return new Replicator(0, -1, -1, 0, 0.5, 0.0, 0.1, attack, defense, hp);
     }
 
     /** Random whose coin flip is fixed, so the tie-break can be exercised explicitly. */
@@ -27,16 +28,15 @@ class NetGrowthFormulaTest {
     }
 
     @Test
-    void scoreIsReproductionRateMinusDeathRate() {
-        assertEquals(0.7, formula.score(replicator(0.9, 0.2)), DELTA);
-        assertEquals(-0.3, formula.score(replicator(0.1, 0.4)), DELTA);
-        assertEquals(0.0, formula.score(replicator(0.5, 0.5)), DELTA);
+    void scoreIsSumOfAttackDefenseAndHp() {
+        assertEquals(12.0, formula.score(replicator(5.0, 4.0, 3.0)), DELTA);
+        assertEquals(0.0, formula.score(replicator(0.0, 0.0, 0.0)), DELTA);
     }
 
     @Test
-    void higherScoreWinsRegardlessOfArgumentOrder() {
-        Replicator strong = replicator(0.9, 0.1);
-        Replicator weak = replicator(0.3, 0.2);
+    void higherStrengthWinsRegardlessOfArgumentOrder() {
+        Replicator strong = replicator(9.0, 8.0, 7.0);
+        Replicator weak = replicator(1.0, 2.0, 3.0);
 
         assertSame(strong, formula.winner(strong, weak, coin(true)));
         assertSame(strong, formula.winner(weak, strong, coin(true)));
@@ -46,8 +46,8 @@ class NetGrowthFormulaTest {
 
     @Test
     void exactTieIsDecidedByTheCoinFlip() {
-        Replicator first = replicator(0.5, 0.2);
-        Replicator second = replicator(0.6, 0.3);
+        Replicator first = replicator(5.0, 5.0, 5.0);
+        Replicator second = replicator(6.0, 4.0, 5.0);
 
         assertEquals(formula.score(first), formula.score(second), DELTA);
         assertSame(first, formula.winner(first, second, coin(true)));

@@ -21,8 +21,11 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `ArenaFormula`: a small, swappable interface scoring a replicator for
   combat, kept separate from `ArenaStation` so the formula can change
   independently. Exact ties are decided by a coin flip via `winner(...)`.
-- `NetGrowthFormula`: default `ArenaFormula`, score =
-  `reproductionRate - deathRate`, with unit tests.
+- `StrengthFormula`: default `ArenaFormula`, score = `attack + defense + hp`,
+  with unit tests.
+- `Replicator`: `attack`, `defense` and `hp` stats with getters and setters.
+- `MutationStation`: also mutates `attack`, `defense` and `hp`, each rolled
+  against the replicator's mutation rate.
 - `DeathStation`: the passive death roll, now an ordinary pipeline
   station instead of an async per-replicator timer.
 - `MutationStation`: rolls each replicator's mutation rate and, on success,
