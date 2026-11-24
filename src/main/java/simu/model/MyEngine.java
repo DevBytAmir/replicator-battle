@@ -27,7 +27,7 @@ public class MyEngine extends Engine {
     @Override
     protected void initialize() {
 
-        population.add(new Replicator(0, -1, -1, 0, 1, 0.5, 0.1));
+        population.add(new Replicator(0, -1, -1, 0, 1, 0.5, 0.1, 1, 1, 1));
         eventList.add(new Event(EventType.TICK, Clock.getInstance().getClock()));
     }
 
