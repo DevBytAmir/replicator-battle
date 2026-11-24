@@ -1,6 +1,5 @@
 package simu.model;
 
-import java.awt.*;
 import java.util.List;
 import java.util.Random;
 
@@ -21,12 +20,7 @@ public class DeathStation implements Station {
 
     @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
-        for (int i = 0; i < population.stream().count(); i++) {
-            if (willDie(population.get(i).getDeathRate())) {
-                System.out.println("Death");
-                population.remove(i);
-            }
-        }
-            return population;
+        population.removeIf(replicator -> willDie(replicator.getDeathRate()));
+        return population;
     }
 }
