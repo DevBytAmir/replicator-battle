@@ -1,6 +1,11 @@
 package simu.model;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
 /**
  * Station 3 of 4. A no-op unless population exceeds carrying capacity. When
@@ -17,13 +22,54 @@ import java.util.List;
 public class ArenaStation implements Station {
 
     private final ArenaFormula formula;
+    private final Random random;
 
     public ArenaStation(ArenaFormula formula) {
+        this(formula, new Random());
+    }
+
+    ArenaStation(ArenaFormula formula, Random random) {
         this.formula = formula;
+        this.random = random;
     }
 
     @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
-        throw new UnsupportedOperationException("Not implemented");
+        if (population.size() <= config.getCarryingCapacity()) {
+            return population;
+        }
+
+        List<Replicator> remaining = new ArrayList<>(population);
+        Collections.shuffle(remaining, random);
+
+        Set<Replicator> removed = new HashSet<>();
+        while (remaining.size() >= 2) {
+            Replicator first = remaining.remove(0);
+            int partnerIndex = findPartner(first, remaining);
+            if (partnerIndex < 0) {
+                // Only parent/child relatives are left for this one: it sits the round out.
+                continue;
+            }
+            Replicator second = remaining.remove(partnerIndex);
+            Replicator winner = formula.winner(first, second, random);
+            removed.add(winner == first ? second : first);
+        }
+
+        population.removeIf(removed::contains);
+        return population;
+    }
+
+    /** Index of the first candidate that is not {@code first}'s parent or child, or -1. */
+    private static int findPartner(Replicator first, List<Replicator> candidates) {
+        for (int i = 0; i < candidates.size(); i++) {
+            if (!isRelative(first, candidates.get(i))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean isRelative(Replicator a, Replicator b) {
+        return a.getParentId() == b.getId() || b.getParentId() == a.getId();
     }
 }

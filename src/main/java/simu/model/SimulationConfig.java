@@ -16,6 +16,8 @@ public final class SimulationConfig {
     private MutationMode mutationMode;
     /** Simulated time between two consecutive TICK events. */
     private double tickInterval = 1.0;
+    /** Population size above which ArenaStation runs a round of fights. */
+    private int carryingCapacity = 100;
 
     private SimulationConfig() {
         mutationMode = MutationMode.PER_STAT_INDEPENDENT;
@@ -42,5 +44,13 @@ public final class SimulationConfig {
 
     public void setTickInterval(double tickInterval) {
         this.tickInterval = tickInterval;
+    }
+
+    public int getCarryingCapacity() {
+        return carryingCapacity;
+    }
+
+    public void setCarryingCapacity(int carryingCapacity) {
+        this.carryingCapacity = carryingCapacity;
     }
 }

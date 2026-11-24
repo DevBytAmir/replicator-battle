@@ -23,6 +23,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   independently. Exact ties are decided by a coin flip via `winner(...)`.
 - `StrengthFormula`: default `ArenaFormula`, score = `attack + defense + hp`,
   with unit tests.
+- `ArenaStation`: when population exceeds `SimulationConfig.carryingCapacity`
+  (default 100), pairs replicators at random (never with their own parent or
+  child), resolves each pair with `ArenaFormula`, and removes the loser.
 - `Replicator`: `attack`, `defense` and `hp` stats with getters and setters.
 - `MutationStation`: also mutates `attack`, `defense` and `hp`, each rolled
   against the replicator's mutation rate.

@@ -20,7 +20,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 - [ ] #7 Implement `SpawnStation`
 - [x] #8 Implement `MutationStation` (both mutation modes)
 - [ ] #9 Implement `LineageRegistry` singleton
-- [ ] #10 Implement `ArenaStation` (capacity-triggered random pairing + combat)
+- [x] #10 Implement `ArenaStation` (capacity-triggered random pairing + combat)
 - [x] #14 Implement `DeathStation`
 - [x] #15 Implement `SimulationConfig` singleton
 - [x] #16 Implement `MyEngine`'s constructor and `initialize()`
