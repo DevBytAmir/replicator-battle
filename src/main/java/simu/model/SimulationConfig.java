@@ -14,6 +14,8 @@ public final class SimulationConfig {
 
     private static SimulationConfig instance;
     private MutationMode mutationMode;
+    /** Simulated time between two consecutive TICK events. */
+    private double tickInterval = 1.0;
 
     private SimulationConfig() {
         mutationMode = MutationMode.PER_STAT_INDEPENDENT;
@@ -33,9 +35,6 @@ public final class SimulationConfig {
     public void setMutationMode(MutationMode mutationMode) {
         this.mutationMode = mutationMode;
     }
-
-    //added to avoid conflict for model/MyEngine
-    private double tickInterval = 1.0;
 
     public double getTickInterval() {
         return tickInterval;
