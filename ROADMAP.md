@@ -30,14 +30,14 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 
 ## 3. JavaFX visualization
 
-- [ ] #20 Define the `SimulationSnapshot` data shape
+- [x] #20 Define the `SimulationSnapshot` data shape
 - [ ] #21 Implement `PopulationChartView`
 - [ ] #22 Implement `VoidView`
 - [ ] #23 Implement `SimulatorApp` layout and wiring
 
 ## 4. JavaFX controls & config
 
-- [ ] #24 Implement `ControlPanel` (includes a live speed slider and a
+- [x] #24 Implement `ControlPanel` (includes a live speed slider and a
       Step button, not just Start/Pause/Resume/Stop)
 - [ ] #25 Implement `SimulationController`'s background thread loop
       (includes live-speed reading and single-event `step()`)

@@ -9,6 +9,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- `SimulationSnapshot`: immutable per-species sample (simulated time, species id, live count).
+- `ControlPanel`: sliders and fields for every `SimulationConfig` value, and Start/Pause/Resume/Stop/Step buttons with state-aware enabling.
 - `.github/pull_request_template.md`: What/Verified/Checklist, matching
   the PR checklist in `CONTRIBUTING.md`.
 - `.github/CODEOWNERS`: auto-requests `@DevBytAmir` as reviewer on every PR.
