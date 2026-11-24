@@ -1,7 +1,8 @@
 package simu.model;
 
 import java.util.List;
-
+import java.util.Random;
+import java.util.ArrayList;
 /**
  * Station 2 of 4. Rolls each replicator's reproduction rate. On success,
  * clones it with its current (post-mutation) traits. Reproduction is fully
