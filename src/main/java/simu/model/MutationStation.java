@@ -36,9 +36,11 @@ public class MutationStation implements Station {
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
         for (int i = 0; i < population.size(); i++) {
             Replicator replicator = population.get(i);
+            // Capture the rate once so mutating it mid-tick cannot change later rolls.
+            double mutationRate = replicator.getMutationRate();
 
-            if (willMutate(replicator.getMutationRate())) {
-                replicator.setMutationRate(mutate(replicator.getMutationRate()));
+            if (willMutate(mutationRate)) {
+                replicator.setMutationRate(mutate(mutationRate));
             }
             if (willMutate(replicator.getDeathRate())) {
                 replicator.setDeathRate(mutate(replicator.getDeathRate()));
@@ -46,13 +48,13 @@ public class MutationStation implements Station {
             if (willMutate(replicator.getReproductionRate())) {
                 replicator.setReproductionRate(mutate(replicator.getReproductionRate()));
             }
-            if (willMutate(replicator.getMutationRate())) {
+            if (willMutate(mutationRate)) {
                 replicator.setAttack(mutate(replicator.getAttack()));
             }
-            if (willMutate(replicator.getMutationRate())) {
+            if (willMutate(mutationRate)) {
                 replicator.setDefense(mutate(replicator.getDefense()));
             }
-            if (willMutate(replicator.getMutationRate())) {
+            if (willMutate(mutationRate)) {
                 replicator.setHp(mutate(replicator.getHp()));
             }
         }

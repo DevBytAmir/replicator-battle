@@ -33,6 +33,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   original value (random direction).
 - `SimulationConfig`: getter and setter for the `MutationMode` enum.
 - MyEngine tick loop and SimulationConfig.tickInterval (#16, #17)
+- `DeathStation` implemented by using the same rolling logic as we do in `MutationStation`
 
 ### Changed
 
