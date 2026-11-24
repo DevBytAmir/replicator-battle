@@ -42,6 +42,16 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Changed
 
+- `MutationStation`: rates are kept within 0–100 and stats never go below 0.
+  `ALL_TOGETHER` mode is implemented: one roll per replicator, and every trait
+  is scaled by the same signed factor. Death and reproduction rolls are unchanged.
+- `MyEngine`: the default constructor wires the four stations in order
+  (`MutationStation` → `SpawnStation` → `ArenaStation` → `DeathStation`).
+  A package-private constructor takes a custom station list for tests.
+- `DeathStation`, `MutationStation`: the random source can be injected for tests.
+- Headless unit tests for the simulation core (`MyEngineTest`, plus extended
+  `MutationStationTest`, `DeathStationTest` and `ArenaStationTest`).
+
 - Reformatted every file in the project, including the frozen
   `eduni`/`simu.framework` packages, from tabs to 4-space indentation,
   per the new `.editorconfig`. The frozen packages' *logic* is

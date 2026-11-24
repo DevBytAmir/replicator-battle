@@ -11,7 +11,15 @@ import java.util.Random;
  */
 public class DeathStation implements Station {
 
-    private final Random random = new Random();
+    private final Random random;
+
+    public DeathStation() {
+        this(new Random());
+    }
+
+    DeathStation(Random random) {
+        this.random = random;
+    }
 
     private boolean willDie(double deathRate) {
         double roll = random.nextDouble() * 100;

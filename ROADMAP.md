@@ -24,8 +24,8 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 - [x] #14 Implement `DeathStation`
 - [x] #15 Implement `SimulationConfig` singleton
 - [x] #16 Implement `MyEngine`'s constructor and `initialize()`
-- [ ] #17 Implement `MyEngine`'s tick processing
-- [ ] #19 Write headless unit tests for the simulation core
+- [x] #17 Implement `MyEngine`'s tick processing
+- [x] #19 Write headless unit tests for the simulation core
 - [x] #30 Implement `ArenaFormula`
 
 ## 3. JavaFX visualization
