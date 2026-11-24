@@ -9,9 +9,9 @@ import java.util.List;
 /**
  * Owns the seed population and an ordered list of {@link Station}s. Each
  * tick runs the whole population through the pipeline once, in order.
+ *
  * See issues #16 and #17.
  */
-
 public class MyEngine extends Engine {
     private List<Replicator> population = new ArrayList<>();
     private final List<Station> stations = new ArrayList<>(); //Service points
@@ -27,7 +27,7 @@ public class MyEngine extends Engine {
     @Override
     protected void initialize() {
 
-        population.add(new Replicator(0, -1, -1, 0, 1, 0.5, 0.1));
+        population.add(new Replicator(0, -1, -1, 0, 1, 0.5, 0.1, 1, 1, 1));
         eventList.add(new Event(EventType.TICK, Clock.getInstance().getClock()));
     }
 
