@@ -23,7 +23,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 - [ ] #10 Implement `ArenaStation` (capacity-triggered random pairing + combat)
 - [x] #14 Implement `DeathStation`
 - [x] #15 Implement `SimulationConfig` singleton
-- [ ] #16 Implement `MyEngine`'s constructor and `initialize()`
+- [x] #16 Implement `MyEngine`'s constructor and `initialize()`
 - [ ] #17 Implement `MyEngine`'s tick processing
 - [ ] #19 Write headless unit tests for the simulation core
 - [x] #30 Implement `ArenaFormula`
