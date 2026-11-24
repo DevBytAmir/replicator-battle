@@ -17,11 +17,13 @@ class ArenaStationTest {
     @BeforeEach
     void setCapacity() {
         config.setCarryingCapacity(4);
+        config.setPairingMode(SimulationConfig.PairingMode.NO_PARENT_CHILD);
     }
 
     @AfterEach
-    void restoreCapacity() {
+    void restoreDefaults() {
         config.setCarryingCapacity(100);
+        config.setPairingMode(SimulationConfig.PairingMode.NO_PARENT_CHILD);
     }
 
     /** A replicator with the given attack; all other stats are fixed. */
@@ -91,5 +93,19 @@ class ArenaStationTest {
 
         // The only possible pair is related, so no fight happens.
         assertEquals(2, population.size());
+    }
+
+    @Test
+    void anyModeLetsParentAndChildFight() {
+        config.setCarryingCapacity(1);
+        config.setPairingMode(SimulationConfig.PairingMode.ANY);
+        Replicator parent = fighter(5);
+        Replicator child = new Replicator(0, -1, parent.getId(), 1, 0.5, 0.0, 0.1, 5, 0, 0);
+        List<Replicator> population = new ArrayList<>(List.of(parent, child));
+
+        new ArenaStation(new StrengthFormula(), new Random(1)).process(population, config);
+
+        // The pair fights, so one of the two is removed.
+        assertEquals(1, population.size());
     }
 }

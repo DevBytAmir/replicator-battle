@@ -39,13 +39,15 @@ public class ArenaStation implements Station {
             return population;
         }
 
+        boolean forbidRelatives = config.getPairingMode() == SimulationConfig.PairingMode.NO_PARENT_CHILD;
+
         List<Replicator> remaining = new ArrayList<>(population);
         Collections.shuffle(remaining, random);
 
         Set<Replicator> removed = new HashSet<>();
         while (remaining.size() >= 2) {
             Replicator first = remaining.remove(0);
-            int partnerIndex = findPartner(first, remaining);
+            int partnerIndex = findPartner(first, remaining, forbidRelatives);
             if (partnerIndex < 0) {
                 // Only parent/child relatives are left for this one: it sits the round out.
                 continue;
@@ -59,10 +61,13 @@ public class ArenaStation implements Station {
         return population;
     }
 
-    /** Index of the first candidate that is not {@code first}'s parent or child, or -1. */
-    private static int findPartner(Replicator first, List<Replicator> candidates) {
+    /**
+     * Index of the first candidate {@code first} may fight, or -1. When
+     * {@code forbidRelatives} is false, any candidate qualifies.
+     */
+    private static int findPartner(Replicator first, List<Replicator> candidates, boolean forbidRelatives) {
         for (int i = 0; i < candidates.size(); i++) {
-            if (!isRelative(first, candidates.get(i))) {
+            if (!forbidRelatives || !isRelative(first, candidates.get(i))) {
                 return i;
             }
         }
