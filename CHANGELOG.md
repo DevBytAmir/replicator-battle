@@ -28,6 +28,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   original value (random direction).
 - `SimulationConfig`: getter and setter for the `MutationMode` enum.
 - MyEngine tick loop and SimulationConfig.tickInterval (#16, #17)
+- SimulatorApp window layout (header, Top Species, Arena, Statistics,
+controls) with placeholder panels and a dark style.css theme
 
 ### Changed
 
