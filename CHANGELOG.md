@@ -9,6 +9,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- `SimulatorApp` window layout (header, Top Species, Arena, Statistics,
+  controls) with placeholder panels and a dark `style.css` theme.
 - `.github/pull_request_template.md`: What/Verified/Checklist, matching
   the PR checklist in `CONTRIBUTING.md`.
 - `.github/CODEOWNERS`: auto-requests `@DevBytAmir` as reviewer on every PR.
