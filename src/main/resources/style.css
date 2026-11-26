@@ -1,0 +1,97 @@
+.root {
+    -rb-bg: linear-gradient(#151529, #0B4B8B);
+    -rb-panel: #fffce1;
+    -rb-border: #2e2eb3;
+    -rb-text: #e8e9ff;
+    -rb-muted: #f0a533;
+    -rb-redbright: #ba011a;
+    -rb-orange: #e44f0a;
+    -rb-blue: #38b6ff;
+    -rb-red: #ff5a5f;
+
+    -fx-background-color: -rb-bg;
+    -fx-font-family: "Verdana", sans-serif;
+    -fx-font-size: 14px;
+}
+
+.label {
+    -fx-text-fill: -rb-text;
+}
+
+.header-label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #fffce1;
+}
+
+/* the three big boxes */
+.panel {
+    -fx-background-color: rgba(255, 252, 225, 0.8); /* semi transparent*/
+    -fx-background-radius: 20px;
+    -fx-border-color: -rb-border;
+    -fx-border-radius: 20px;
+    -fx-border-width: 3px;
+}
+
+.panel-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -rb-redbright;
+}
+
+.stat-name {
+    -fx-text-fill: -rb-muted;
+}
+
+.stat-value {
+    -fx-font-weight: bold;
+    -fx-text-fill: -rb-text;
+}
+
+/* buttons */
+.button {
+    -fx-background-color: -rb-redbright;
+    -fx-text-fill: #ffffff;
+    -fx-border-width: 2px;
+    -fx-border-radius: 20px;
+    -fx-border-color: #8a0b1e;
+    -fx-background-radius: 20px;
+    -fx-padding: 8px 20px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #E44F0A;
+    -fx-border-color: #8a0b1e;
+}
+
+.button:pressed {
+    -fx-background-color: -rb-orange;
+    -fx-border-color: -rb-orange;
+    -fx-text-fill: -rb-bg;
+}
+
+.button:disabled {
+    -fx-opacity: 0.35;
+}
+
+.chart {
+    -fx-background-color: transparent;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.axis-label, .axis {
+    -fx-tick-label-fill: -rb-muted;
+}
+
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines {
+    -fx-stroke: rgba(255, 255, 255, 0.07);
+}
+
+.default-color0.chart-series-line { -fx-stroke: -rb-redbright; }
+.default-color1.chart-series-line { -fx-stroke: -rb-orange; }
+/*.default-color2.chart-series-line { -fx-stroke: -rb-blue; }*/
+/*.default-color3.chart-series-line { -fx-stroke: -rb-red; }*/

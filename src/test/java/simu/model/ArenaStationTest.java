@@ -108,4 +108,19 @@ class ArenaStationTest {
         // The pair fights, so one of the two is removed.
         assertEquals(1, population.size());
     }
+
+    @Test
+    void severeOvershootResolvesOverSeveralTicks() {
+        // 240 against a capacity of 100: each round halves the population, so
+        // it takes two rounds (240 -> 120 -> 60) to settle below the cap.
+        config.setCarryingCapacity(100);
+        List<Replicator> population = unrelated(240);
+        ArenaStation station = new ArenaStation(new StrengthFormula(), new Random(1));
+
+        station.process(population, config);
+        assertEquals(120, population.size());
+
+        station.process(population, config);
+        assertEquals(60, population.size());
+    }
 }

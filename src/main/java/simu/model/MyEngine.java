@@ -17,11 +17,16 @@ public class MyEngine extends Engine {
     private final List<Station> stations = new ArrayList<>(); //Service points
 
     public MyEngine() {
-        // uncomment when stations are ready
-        // stations.add(new MutationStation());
-        // stations.add(new SpawnStation());
-        // stations.add(new ArenaStation());
-        // stations.add(new DeathStation());
+        this(List.of(
+            new MutationStation(),
+            new SpawnStation(),
+            new ArenaStation(new StrengthFormula()),
+            new DeathStation()));
+    }
+
+    /** Runs the given stations in the given order each tick. */
+    MyEngine(List<Station> stations) {
+        this.stations.addAll(stations);
     }
 
     @Override
@@ -54,5 +59,10 @@ public class MyEngine extends Engine {
     protected void results() {
         System.out.println("t=" + Clock.getInstance().getClock()
             + " population=" + population.size());
+    }
+
+    /** Current population; exposed for tests. */
+    List<Replicator> getPopulation() {
+        return population;
     }
 }
