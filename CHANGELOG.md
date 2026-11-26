@@ -9,6 +9,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- `SimulatorApp` window layout (header, Top Species, Arena, Statistics,
+  controls) with placeholder panels and a dark `style.css` theme.
 - `.github/pull_request_template.md`: What/Verified/Checklist, matching
   the PR checklist in `CONTRIBUTING.md`.
 - `.github/CODEOWNERS`: auto-requests `@DevBytAmir` as reviewer on every PR.
@@ -23,6 +25,11 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   independently. Exact ties are decided by a coin flip via `winner(...)`.
 - `StrengthFormula`: default `ArenaFormula`, score = `attack + defense + hp`,
   with unit tests.
+- `ArenaStation`: when population exceeds `SimulationConfig.carryingCapacity`
+  (default 100), pairs replicators at random, resolves each pair with
+  `ArenaFormula`, and removes the loser. `SimulationConfig.pairingMode` sets
+  who can fight: `NO_PARENT_CHILD` (default, never a parent against its own
+  child) or `ANY`.
 - `Replicator`: `attack`, `defense` and `hp` stats with getters and setters.
 - `MutationStation`: also mutates `attack`, `defense` and `hp`, each rolled
   against the replicator's mutation rate.
@@ -36,6 +43,16 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `DeathStation` implemented by using the same rolling logic as we do in `MutationStation`
 
 ### Changed
+
+- `MutationStation`: rates are kept within 0–100 and stats never go below 0.
+  `ALL_TOGETHER` mode is implemented: one roll per replicator, and every trait
+  is scaled by the same signed factor. Death and reproduction rolls are unchanged.
+- `MyEngine`: the default constructor wires the four stations in order
+  (`MutationStation` → `SpawnStation` → `ArenaStation` → `DeathStation`).
+  A package-private constructor takes a custom station list for tests.
+- `DeathStation`, `MutationStation`: the random source can be injected for tests.
+- Headless unit tests for the simulation core (`MyEngineTest`, plus extended
+  `MutationStationTest`, `DeathStationTest` and `ArenaStationTest`).
 
 - Reformatted every file in the project, including the frozen
   `eduni`/`simu.framework` packages, from tabs to 4-space indentation,

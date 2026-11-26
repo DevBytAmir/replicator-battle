@@ -20,24 +20,24 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 - [ ] #7 Implement `SpawnStation`
 - [x] #8 Implement `MutationStation` (both mutation modes)
 - [ ] #9 Implement `LineageRegistry` singleton
-- [ ] #10 Implement `ArenaStation` (capacity-triggered random pairing + combat)
+- [x] #10 Implement `ArenaStation` (capacity-triggered random pairing + combat)
 - [x] #14 Implement `DeathStation`
 - [x] #15 Implement `SimulationConfig` singleton
 - [x] #16 Implement `MyEngine`'s constructor and `initialize()`
-- [ ] #17 Implement `MyEngine`'s tick processing
-- [ ] #19 Write headless unit tests for the simulation core
+- [x] #17 Implement `MyEngine`'s tick processing
+- [x] #19 Write headless unit tests for the simulation core
 - [x] #30 Implement `ArenaFormula`
 
 ## 3. JavaFX visualization
 
-- [ ] #20 Define the `SimulationSnapshot` data shape
+- [x] #20 Define the `SimulationSnapshot` data shape
 - [ ] #21 Implement `PopulationChartView`
 - [ ] #22 Implement `VoidView`
 - [ ] #23 Implement `SimulatorApp` layout and wiring
 
 ## 4. JavaFX controls & config
 
-- [ ] #24 Implement `ControlPanel` (includes a live speed slider and a
+- [x] #24 Implement `ControlPanel` (includes a live speed slider and a
       Step button, not just Start/Pause/Resume/Stop)
 - [ ] #25 Implement `SimulationController`'s background thread loop
       (includes live-speed reading and single-event `step()`)

@@ -12,10 +12,21 @@ public final class SimulationConfig {
         PER_STAT_INDEPENDENT
     }
 
+    /** Who ArenaStation is allowed to pair against whom. */
+    public enum PairingMode {
+        /** Any two replicators can fight, including a parent and its child. */
+        ANY,
+        /** A replicator never fights its own parent or child. */
+        NO_PARENT_CHILD
+    }
+
     private static SimulationConfig instance;
     private MutationMode mutationMode;
+    private PairingMode pairingMode = PairingMode.NO_PARENT_CHILD;
     /** Simulated time between two consecutive TICK events. */
     private double tickInterval = 1.0;
+    /** Population size above which ArenaStation runs a round of fights. */
+    private int carryingCapacity = 100;
 
     private SimulationConfig() {
         mutationMode = MutationMode.PER_STAT_INDEPENDENT;
@@ -42,5 +53,21 @@ public final class SimulationConfig {
 
     public void setTickInterval(double tickInterval) {
         this.tickInterval = tickInterval;
+    }
+
+    public int getCarryingCapacity() {
+        return carryingCapacity;
+    }
+
+    public void setCarryingCapacity(int carryingCapacity) {
+        this.carryingCapacity = carryingCapacity;
+    }
+
+    public PairingMode getPairingMode() {
+        return pairingMode;
+    }
+
+    public void setPairingMode(PairingMode pairingMode) {
+        this.pairingMode = pairingMode;
     }
 }
