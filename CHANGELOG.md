@@ -9,6 +9,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- `SimulatorApp` window layout (header, Top Species, Arena, Statistics,
+  controls) with placeholder panels and a dark `style.css` theme.
 - `.github/pull_request_template.md`: What/Verified/Checklist, matching
   the PR checklist in `CONTRIBUTING.md`.
 - `.github/CODEOWNERS`: auto-requests `@DevBytAmir` as reviewer on every PR.
@@ -20,7 +22,17 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   criteria, matching the shape every existing issue already uses.
 - `ArenaFormula`: a small, swappable interface scoring a replicator for
   combat, kept separate from `ArenaStation` so the formula can change
-  independently.
+  independently. Exact ties are decided by a coin flip via `winner(...)`.
+- `StrengthFormula`: default `ArenaFormula`, score = `attack + defense + hp`,
+  with unit tests.
+- `ArenaStation`: when population exceeds `SimulationConfig.carryingCapacity`
+  (default 100), pairs replicators at random, resolves each pair with
+  `ArenaFormula`, and removes the loser. `SimulationConfig.pairingMode` sets
+  who can fight: `NO_PARENT_CHILD` (default, never a parent against its own
+  child) or `ANY`.
+- `Replicator`: `attack`, `defense` and `hp` stats with getters and setters.
+- `MutationStation`: also mutates `attack`, `defense` and `hp`, each rolled
+  against the replicator's mutation rate.
 - `DeathStation`: the passive death roll, now an ordinary pipeline
   station instead of an async per-replicator timer.
 - `MutationStation`: rolls each replicator's mutation rate and, on success,
@@ -28,8 +40,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   original value (random direction).
 - `SimulationConfig`: getter and setter for the `MutationMode` enum.
 - MyEngine tick loop and SimulationConfig.tickInterval (#16, #17)
-- SimulatorApp window layout (header, Top Species, Arena, Statistics,
-controls) with placeholder panels and a dark style.css theme
+- `DeathStation` implemented by using the same rolling logic as we do in `MutationStation`
 
 ### Changed
 
