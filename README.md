@@ -74,4 +74,5 @@ flowchart LR
 ```bash
 mvn test             # once there's something to test
 mvn javafx:run       # launches simu.ui.SimulatorApp (once implemented)
+mvn compile exec:java -Dexec.mainClass=test.Simulator   # console smoke test
 ```
