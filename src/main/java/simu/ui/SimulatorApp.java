@@ -1,3 +1,4 @@
+
 package simu.ui;
 
 import javafx.application.Application;
@@ -13,6 +14,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.chart.NumberAxis;
 
 /**
  * JavaFX entry point.
@@ -27,9 +29,9 @@ public class SimulatorApp extends Application {
         root.setPadding(new Insets(10));
 
         root.setTop(createHeader());
-        root.setLeft(createPlaceholder("Top Species", 220, 0)); // to be changed
-        root.setCenter(createPlaceholder("Arena", 0, 0)); // to be changed
-        root.setRight(createPlaceholder("Statistics", 220, 0)); // to be changed
+        root.setLeft(createVoidSlicePanel());
+        root.setCenter(createPlaceholder("Arena", 0, 0));
+        root.setRight(createStatisticsPanel());
         root.setBottom(createControls());
 
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
@@ -43,9 +45,9 @@ public class SimulatorApp extends Application {
         primaryStage.show();
     }
 
-    private Node createHeader() { // Node instead of specifically Hbox for easier future change
-        Label generation = new Label("Generation 0 - 00:00"); // to be changed
-        Label supply = new Label("Supply 0/100"); // to be changed
+    private Node createHeader() {
+        Label generation = new Label("Generation 0 - 00:00");
+        Label supply = new Label("Supply 0/100");
 
         generation.getStyleClass().add("header-label");
         supply.getStyleClass().add("header-label");
@@ -55,6 +57,7 @@ public class SimulatorApp extends Application {
 
         HBox header = new HBox(generation, spacer, supply);
         header.setPadding(new Insets(0, 0, 5, 0));
+
         return header;
     }
 
@@ -64,14 +67,12 @@ public class SimulatorApp extends Application {
         Button stop = new Button("Stop");
         Button fastForward = new Button("Fast-forward");
 
-        HBox controls = new HBox();
-        controls.setSpacing(10);
-        controls.getChildren().add(start);
-        controls.getChildren().add(pause);
-        controls.getChildren().add(stop);
-        controls.getChildren().add(fastForward);
-        controls.setAlignment(Pos.CENTER);
+        HBox controls = new HBox(
+            start, pause, stop, fastForward
+        );
 
+        controls.setSpacing(10);
+        controls.setAlignment(Pos.CENTER);
         controls.setPadding(new Insets(10, 0, 0, 0));
 
         HBox.setHgrow(start, Priority.ALWAYS);
@@ -82,16 +83,71 @@ public class SimulatorApp extends Application {
         return controls;
     }
 
-    private Node createPlaceholder(String title, double width, double height) {
+    private Node createPlaceholder(String title,
+                                   double width,
+                                   double height) {
+
         VBox box = new VBox(new Label(title));
         box.setAlignment(Pos.TOP_CENTER);
         box.setPadding(new Insets(10));
         box.getStyleClass().add("panel");
+
         Label titleLabel = (Label) box.getChildren().get(0);
         titleLabel.getStyleClass().add("panel-title");
+
         if (width > 0) {
             box.setPrefWidth(width);
         }
+
+        return box;
+    }
+
+    // Statistics panel
+    private Node createStatisticsPanel() {
+        NumberAxis xAxis = new NumberAxis();
+        xAxis.setLabel("Time");
+
+        NumberAxis yAxis = new NumberAxis();
+        yAxis.setLabel("Population");
+
+        PopulationChartView chart =
+            new PopulationChartView(xAxis, yAxis);
+
+        VBox box = new VBox(new Label("Statistics"), chart);
+        box.setAlignment(Pos.TOP_CENTER);
+        box.setPadding(new Insets(10));
+        box.setSpacing(10);
+        box.setPrefWidth(220);
+        box.getStyleClass().add("panel");
+
+        Label titleLabel = (Label) box.getChildren().get(0);
+        titleLabel.getStyleClass().add("panel-title");
+
+        VBox.setVgrow(chart, Priority.ALWAYS);
+
+        return box;
+    }
+    private Node createVoidSlicePanel() {
+
+        VoidView voidSlice = new VoidView();
+
+        VBox box = new VBox(
+            new Label("Slice of the Void"),
+            voidSlice
+        );
+
+        box.setAlignment(Pos.TOP_CENTER);
+        box.setPadding(new Insets(10));
+        box.setSpacing(10);
+        box.setPrefWidth(220);
+
+        box.getStyleClass().add("panel");
+
+        Label titleLabel = (Label) box.getChildren().get(0);
+        titleLabel.getStyleClass().add("panel-title");
+
+        VBox.setVgrow(voidSlice, Priority.ALWAYS);
+
         return box;
     }
 
