@@ -5,6 +5,8 @@ import simu.framework.Event;
 import simu.framework.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Owns the seed population and an ordered list of {@link Station}s. Each
@@ -13,8 +15,16 @@ import java.util.List;
  * See issues #16 and #17.
  */
 public class MyEngine extends Engine {
+
+    /** Receives per-species live counts at the end of every run slice. */
+    public interface PopulationObserver {
+        void onPopulation(double time, Map<Integer, Integer> liveCountsBySpecies);
+    }
+
     private List<Replicator> population = new ArrayList<>();
     private final List<Station> stations = new ArrayList<>(); //Service points
+    private final List<PopulationObserver> observers = new ArrayList<>();
+    private boolean initialized = false;
 
     public MyEngine() {
         this(List.of(
@@ -29,11 +39,25 @@ public class MyEngine extends Engine {
         this.stations.addAll(stations);
     }
 
+    public void addObserver(PopulationObserver observer) {
+        observers.add(observer);
+    }
+
+    /**
+     * Engine.run() calls initialize() at the start of every slice, so the
+     * seed population and first TICK are only created once.
+     */
     @Override
     protected void initialize() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
 
         population.add(new Replicator(0, -1, -1, 0, 1, 0.5, 0.1, 1, 1, 1));
-        eventList.add(new Event(EventType.TICK, Clock.getInstance().getClock()));
+        // First tick one interval in: Engine.run() can't process events at the current time.
+        eventList.add(new Event(EventType.TICK,
+            Clock.getInstance().getClock() + SimulationConfig.getInstance().getTickInterval()));
     }
 
     @Override
@@ -51,14 +75,32 @@ public class MyEngine extends Engine {
     }
 
     @Override
-    protected void tryCEvents() { //things that depend on state not time
-        // empty for now
+    protected void tryCEvents() { // nothing time-independent to check: stations handle the whole population per tick
     }
 
+    /** End-of-slice hook: pushes the current live counts to every observer. */
     @Override
     protected void results() {
-        System.out.println("t=" + Clock.getInstance().getClock()
-            + " population=" + population.size());
+        double time = Clock.getInstance().getClock();
+        Map<Integer, Integer> counts = liveCountsBySpecies();
+        for (PopulationObserver observer : observers) {
+            observer.onPopulation(time, counts);
+        }
+    }
+
+    /** Live replicators per species, ordered by species id. Extinct species are omitted. */
+    public Map<Integer, Integer> liveCountsBySpecies() {
+        Map<Integer, Integer> counts = new TreeMap<>();
+        for (Replicator r : population) {
+            counts.merge(r.getSpeciesId(), 1, Integer::sum);
+        }
+        return counts;
+    }
+
+    /** Time of the next scheduled event; used to advance exactly one event. */
+    public double nextEventTime() {
+        initialize(); // no-op after the first call; the event list is empty until then
+        return eventList.getNextEventTime();
     }
 
     /** Current population; exposed for tests. */

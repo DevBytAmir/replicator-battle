@@ -27,6 +27,8 @@ public final class SimulationConfig {
     private double tickInterval = 1.0;
     /** Population size above which ArenaStation runs a round of fights. */
     private int carryingCapacity = 100;
+    /** Simulated time units advanced per wall-clock second while running. */
+    private double simulationSpeed = 10.0;
 
     private SimulationConfig() {
         mutationMode = MutationMode.PER_STAT_INDEPENDENT;
@@ -53,6 +55,14 @@ public final class SimulationConfig {
 
     public void setTickInterval(double tickInterval) {
         this.tickInterval = tickInterval;
+    }
+
+    public double getSimulationSpeed() {
+        return simulationSpeed;
+    }
+
+    public void setSimulationSpeed(double simulationSpeed) {
+        this.simulationSpeed = simulationSpeed;
     }
 
     public int getCarryingCapacity() {
