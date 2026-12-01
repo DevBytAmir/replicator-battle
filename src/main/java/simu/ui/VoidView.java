@@ -62,10 +62,10 @@ public class VoidView extends Pane implements SimulationListener {
         getChildren().add(content);
 
         // Placeholder populations
-        populations.put(1, 100);
-        populations.put(2, 60);
-        populations.put(3, 30);
-        populations.put(4, 15);
+        // populations.put(1, 100);
+        // populations.put(2, 60);
+        // populations.put(3, 30);
+        // populations.put(4, 15);
 
         redraw();
     }
