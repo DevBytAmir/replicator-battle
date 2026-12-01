@@ -143,4 +143,21 @@ public final class SimulationConfig {
     public void setPairingMode(PairingMode pairingMode) {
         this.pairingMode = pairingMode;
     }
+
+    public java.util.Map<String, Double> toMap() {
+        java.util.Map<String, Double> m = new java.util.HashMap<>();
+        m.put("tickInterval", tickInterval);
+        m.put("mutationMode", (double) mutationMode.ordinal());
+        return m;
+    }
+
+    public void applyMap(java.util.Map<String, Double> m) {
+        if (m.containsKey("tickInterval")) {
+            tickInterval = m.get("tickInterval");
+        }
+        if (m.containsKey("mutationMode")) {
+            mutationMode = MutationMode.values()[m.get("mutationMode").intValue()];
+        }
+    }
+
 }

@@ -14,6 +14,10 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.chart.NumberAxis;
+import simu.data.ConfigSnapshot;
+import simu.data.SimulationRepository;
+import simu.data.TestRepository;
+import simu.model.SimulationConfig;
 
 import simu.model.MyEngine;
 
@@ -24,8 +28,24 @@ import simu.model.MyEngine;
  */
 public class SimulatorApp extends Application {
 
+    private PopulationChartView chartView;
+    private VoidView voidView;
+    private SimulationController controller;
+
     @Override
     public void start(Stage primaryStage) {
+
+        SimulationRepository repo = new TestRepository(); // later to change:new SqliteSimulationRepository("db name")
+
+        try {
+            ConfigSnapshot last = repo.loadLastConfig();
+            if (last != null) {
+                SimulationConfig.getInstance().applyMap(last.getValues());
+            }
+        } catch (Exception e) {
+            e.printStackTrace(); // first run or unreadable file: keep the defaults
+        }
+
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(10));
 
@@ -41,12 +61,24 @@ public class SimulatorApp extends Application {
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
         BorderPane.setMargin(root.getRight(), new Insets(0, 0, 0, 10));
 
+        primaryStage.setOnCloseRequest(event -> controller.stop());
+
         Scene scene = new Scene(root, 1000, 600);
         scene.getStylesheets().add("style.css");
 
         primaryStage.setTitle("Replicator Battle");
         primaryStage.setScene(scene);
         primaryStage.show();
+
+        // dev only: press F5 to reload the stylesheet, similar to just running it normally
+        scene.setOnKeyPressed(event -> {
+            if (event.getCode() == javafx.scene.input.KeyCode.F5) {
+                String css = new java.io.File("src/main/resources/style.css").toURI().toString()
+                    + "?" + System.currentTimeMillis();
+                scene.getStylesheets().clear();
+                scene.getStylesheets().add(css);
+            }
+        });
     }
 
     private Node createHeader() {
