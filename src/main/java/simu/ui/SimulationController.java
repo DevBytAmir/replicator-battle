@@ -1,44 +1,160 @@
 package simu.ui;
 
+import javafx.application.Platform;
+import simu.framework.Clock;
 import simu.model.MyEngine;
-import java.util.ArrayList;
+import simu.model.SimulationConfig;
+
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
 
 /**
  * Bridges {@code MyEngine} (background thread) and the JavaFX views.
+ *
+ * The engine's run() has no pause hook, so the worker calls it repeatedly
+ * for short time slices and checks the control flags between slices. The
+ * slice length is read from {@link SimulationConfig#getSimulationSpeed()}
+ * on every iteration, so speed changes apply on the next slice.
+ *
+ * Only the worker thread touches the engine. Snapshots are queued and
+ * delivered to listeners on the UI executor (JavaFX thread by default).
  *
  * See issue #25.
  */
 public class SimulationController {
 
+    /** Wall-clock length of one slice, in seconds, before applying speed. */
+    private static final double SLICE_WALL_SECONDS = 0.05;
+
     private final MyEngine engine;
-    private final List<SimulationListener> listeners = new ArrayList<>();
+    private final Executor uiExecutor;
+    private final List<SimulationListener> listeners = new CopyOnWriteArrayList<>();
+    private final ConcurrentLinkedQueue<SimulationSnapshot> pending = new ConcurrentLinkedQueue<>();
+
+    // Worker-thread only: species seen so far, so extinct species get a 0 point once.
+    private final Set<Integer> knownSpecies = new HashSet<>();
+
+    private volatile boolean paused = true;
+    private volatile boolean stepRequested = false;
+    private volatile Thread worker;
 
     public SimulationController(MyEngine engine) {
+        this(engine, Platform::runLater);
+    }
+
+    /** @param uiExecutor runs listener notifications; the UI thread in the app. */
+    public SimulationController(MyEngine engine, Executor uiExecutor) {
         this.engine = engine;
+        this.uiExecutor = uiExecutor;
+        engine.addObserver(this::onPopulation);
     }
 
     public void addListener(SimulationListener listener) {
         listeners.add(listener);
     }
 
-    public void start() {
-        throw new UnsupportedOperationException("Not implemented");
+    /** Starts (or resumes) the simulation from its current time. */
+    public synchronized void start() {
+        paused = false;
+        ensureWorker();
     }
 
     public void pause() {
-        throw new UnsupportedOperationException("Not implemented");
+        paused = true;
     }
 
     public void resume() {
-        throw new UnsupportedOperationException("Not implemented");
+        start();
     }
 
-    public void stop() {
-        throw new UnsupportedOperationException("Not implemented");
+    /** Stops the worker. The next start() continues from the current simulated time. */
+    public synchronized void stop() {
+        Thread old = worker;
+        worker = null;
+        if (old != null) {
+            try {
+                old.join(); // wait out the current slice so two threads never drive the engine
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
-    public void step() {
-        throw new UnsupportedOperationException("Not implemented");
+    /** While paused (or before the first start), advances exactly one event. */
+    public synchronized void step() {
+        paused = true;
+        stepRequested = true;
+        ensureWorker();
+    }
+
+    private void ensureWorker() {
+        if (worker == null) {
+            Thread t = new Thread(this::loop, "simulation-worker");
+            t.setDaemon(true);
+            worker = t;
+            t.start();
+        }
+    }
+
+    /** Worker-thread body. Exits when stop() clears {@code worker}. */
+    private void loop() {
+        while (Thread.currentThread() == worker) {
+            if (stepRequested) {
+                stepRequested = false;
+                engine.setSimulationTime(engine.nextEventTime());
+                engine.run();
+            } else if (paused) {
+                sleep(50);
+                continue;
+            } else {
+                double speed = SimulationConfig.getInstance().getSimulationSpeed();
+                engine.setSimulationTime(
+                    Clock.getInstance().getClock() + speed * SLICE_WALL_SECONDS);
+                engine.run();
+                sleep((long) (SLICE_WALL_SECONDS * 1000));
+            }
+            publishPending();
+        }
+    }
+
+    /** Called on the worker thread at the end of every slice. */
+    private void onPopulation(double time, Map<Integer, Integer> liveCounts) {
+        for (Map.Entry<Integer, Integer> entry : liveCounts.entrySet()) {
+            pending.add(new SimulationSnapshot(time, entry.getKey(), entry.getValue()));
+            knownSpecies.add(entry.getKey());
+        }
+        for (Integer id : knownSpecies) {
+            if (!liveCounts.containsKey(id)) {
+                pending.add(new SimulationSnapshot(time, id, 0));
+            }
+        }
+    }
+
+    private void publishPending() {
+        if (!pending.isEmpty()) {
+            uiExecutor.execute(this::dispatchPending);
+        }
+    }
+
+    private void dispatchPending() {
+        SimulationSnapshot snapshot;
+        while ((snapshot = pending.poll()) != null) {
+            for (SimulationListener listener : listeners) {
+                listener.onSnapshot(snapshot);
+            }
+        }
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
