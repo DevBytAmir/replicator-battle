@@ -39,7 +39,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 
 - [x] #24 Implement `ControlPanel` (includes a live speed slider and a
       Step button, not just Start/Pause/Resume/Stop)
-- [ ] #25 Implement `SimulationController`'s background thread loop
+- [x] #25 Implement `SimulationController`'s background thread loop
       (includes live-speed reading and single-event `step()`)
 - [ ] #26 Wire `ControlPanel` → `SimulationController` → `MyEngine`
 

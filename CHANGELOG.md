@@ -9,6 +9,16 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- `SimulationController` background loop: start, pause, resume, stop and
+  step. Speed is read from `SimulationConfig` on every slice, and `step()`
+  advances exactly one event. Listeners are notified on the UI thread.
+- `SimulationConfig.simulationSpeed` (simulated time per wall-clock second).
+- `MyEngine` end-of-slice observers with per-species live counts.
+
+### Changed
+
+- `MyEngine.initialize()` runs only once, so repeated `run()` slices do not
+  reseed the population. The first tick is one interval in.
 - `SimulatorApp` window layout (header, Top Species, Arena, Statistics,
   controls) with placeholder panels and a dark `style.css` theme.
 - `.github/pull_request_template.md`: What/Verified/Checklist, matching
