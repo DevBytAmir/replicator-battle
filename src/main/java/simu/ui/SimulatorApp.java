@@ -25,6 +25,10 @@ public class SimulatorApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        new IntroSplash().show(7, () -> showMainWindow(primaryStage));
+    }
+
+    private void showMainWindow(Stage primaryStage) {
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(10));
 
