@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -18,7 +19,6 @@ import simu.data.ConfigSnapshot;
 import simu.data.SimulationRepository;
 import simu.data.TestRepository;
 import simu.model.SimulationConfig;
-
 import simu.model.MyEngine;
 
 /**
@@ -53,10 +53,11 @@ public class SimulatorApp extends Application {
         root.setLeft(createVoidSlicePanel());
         root.setCenter(createPlaceholder("Arena", 0, 0));
         root.setRight(createStatisticsPanel());
-        // Config, engine and controller are wired here; the control panel drives them.
-        MyEngine engine = new MyEngine();
-        SimulationController controller = new SimulationController(engine);
-        root.setBottom(new ControlPanel(controller));
+        root.setBottom(createControls());
+
+        controller = new SimulationController(new MyEngine(), repo);
+        controller.addListener(chartView);
+        controller.addListener(voidView);
 
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
         BorderPane.setMargin(root.getRight(), new Insets(0, 0, 0, 10));
@@ -69,6 +70,7 @@ public class SimulatorApp extends Application {
         primaryStage.setTitle("Replicator Battle");
         primaryStage.setScene(scene);
         primaryStage.show();
+        primaryStage.setOnCloseRequest(event -> controller.stop());
 
         // dev only: press F5 to reload the stylesheet, similar to just running it normally
         scene.setOnKeyPressed(event -> {
@@ -95,6 +97,33 @@ public class SimulatorApp extends Application {
         header.setPadding(new Insets(0, 0, 5, 0));
 
         return header;
+    }
+
+    private Node createControls() {
+        Button start = new Button("Start");
+        Button pause = new Button("Pause");
+        Button stop = new Button("Stop");
+        Button fastForward = new Button("Fast-forward");
+
+        start.setOnAction(e -> controller.start());
+        pause.setOnAction(e -> controller.pause());
+        stop.setOnAction(e -> controller.stop());
+        fastForward.setOnAction(e -> controller.fastForward());
+
+        HBox controls = new HBox(
+            start, pause, stop, fastForward
+        );
+
+        controls.setSpacing(10);
+        controls.setAlignment(Pos.CENTER);
+        controls.setPadding(new Insets(10, 0, 0, 0));
+
+        HBox.setHgrow(start, Priority.ALWAYS);
+        HBox.setHgrow(pause, Priority.ALWAYS);
+        HBox.setHgrow(stop, Priority.ALWAYS);
+        HBox.setHgrow(fastForward, Priority.ALWAYS);
+
+        return controls;
     }
 
     private Node createPlaceholder(String title,
@@ -124,10 +153,9 @@ public class SimulatorApp extends Application {
         NumberAxis yAxis = new NumberAxis();
         yAxis.setLabel("Population");
 
-        PopulationChartView chart =
-            new PopulationChartView(xAxis, yAxis);
+        chartView = new PopulationChartView(xAxis, yAxis);
 
-        VBox box = new VBox(new Label("Statistics"), chart);
+        VBox box = new VBox(new Label("Statistics"), chartView);
         box.setAlignment(Pos.TOP_CENTER);
         box.setPadding(new Insets(10));
         box.setSpacing(10);
@@ -137,18 +165,15 @@ public class SimulatorApp extends Application {
         Label titleLabel = (Label) box.getChildren().get(0);
         titleLabel.getStyleClass().add("panel-title");
 
-        VBox.setVgrow(chart, Priority.ALWAYS);
+        VBox.setVgrow(chartView, Priority.ALWAYS);
 
         return box;
     }
     private Node createVoidSlicePanel() {
 
-        VoidView voidSlice = new VoidView();
+        voidView = new VoidView();
 
-        VBox box = new VBox(
-            new Label("Slice of the Void"),
-            voidSlice
-        );
+        VBox box = new VBox(new Label("Slice of the Void"), voidView);
 
         box.setAlignment(Pos.TOP_CENTER);
         box.setPadding(new Insets(10));
@@ -160,7 +185,7 @@ public class SimulatorApp extends Application {
         Label titleLabel = (Label) box.getChildren().get(0);
         titleLabel.getStyleClass().add("panel-title");
 
-        VBox.setVgrow(voidSlice, Priority.ALWAYS);
+        VBox.setVgrow(voidView, Priority.ALWAYS);;
 
         return box;
     }

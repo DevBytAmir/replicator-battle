@@ -5,6 +5,11 @@ import simu.framework.Clock;
 import simu.model.MyEngine;
 import simu.model.SimulationConfig;
 
+import simu.data.ConfigSnapshot;
+import simu.data.PopulationSample;
+import simu.data.SimulationRepository;
+import java.util.ArrayList;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -39,18 +44,34 @@ public class SimulationController {
     // Worker-thread only: species seen so far, so extinct species get a 0 point once.
     private final Set<Integer> knownSpecies = new HashSet<>();
 
+    private final SimulationRepository repo;
+
+    // Filled on the worker thread, read in stop() only after the worker has been joined.
+    private final List<PopulationSample> samples = new ArrayList<>();
+    private String runId = "run-" + System.currentTimeMillis();
+
+
     private volatile boolean paused = true;
     private volatile boolean stepRequested = false;
     private volatile Thread worker;
 
     public SimulationController(MyEngine engine) {
-        this(engine, Platform::runLater);
+        this(engine, Platform::runLater, null);
+    }
+
+    public SimulationController(MyEngine engine, SimulationRepository repo) {
+        this(engine, Platform::runLater, repo);
+    }
+
+    public SimulationController(MyEngine engine, Executor uiExecutor) {
+        this(engine, uiExecutor, null);
     }
 
     /** @param uiExecutor runs listener notifications; the UI thread in the app. */
-    public SimulationController(MyEngine engine, Executor uiExecutor) {
+    public SimulationController(MyEngine engine, Executor uiExecutor, SimulationRepository repo) {
         this.engine = engine;
         this.uiExecutor = uiExecutor;
+        this.repo = repo;
         engine.addObserver(this::onPopulation);
     }
 
@@ -78,11 +99,12 @@ public class SimulationController {
         worker = null;
         if (old != null) {
             try {
-                old.join(); // wait out the current slice so two threads never drive the engine
+                old.join();// wait out the current slice so two threads never drive the engine
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
         }
+        persist();
     }
 
     /** While paused (or before the first start), advances exactly one event. */
@@ -126,11 +148,13 @@ public class SimulationController {
     private void onPopulation(double time, Map<Integer, Integer> liveCounts) {
         for (Map.Entry<Integer, Integer> entry : liveCounts.entrySet()) {
             pending.add(new SimulationSnapshot(time, entry.getKey(), entry.getValue()));
+            samples.add(new PopulationSample(time, entry.getKey(), entry.getValue()));
             knownSpecies.add(entry.getKey());
         }
         for (Integer id : knownSpecies) {
             if (!liveCounts.containsKey(id)) {
                 pending.add(new SimulationSnapshot(time, id, 0));
+                samples.add(new PopulationSample(time, id, 0));
             }
         }
     }
@@ -156,5 +180,25 @@ public class SimulationController {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    private void persist() {
+        if (repo == null) {
+            return;
+        }
+        try {
+            if (!samples.isEmpty()) {
+                repo.saveRun(runId, new ArrayList<>(samples));
+                samples.clear();
+                runId = "run-" + System.currentTimeMillis(); // next Start becomes a new run
+            }
+            repo.saveLastConfig(new ConfigSnapshot(SimulationConfig.getInstance().toMap()));
+        } catch (Exception e) {
+            e.printStackTrace(); // never block closing the window because of the database
+        }
+    }
+
+    public void fastForward() {
+        SimulationConfig.getInstance().setSimulationSpeed(1000.0); //placeholder value, can be changed later
     }
 }
