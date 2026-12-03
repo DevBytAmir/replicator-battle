@@ -25,7 +25,7 @@ public class SimulatorApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        new IntroSplash().show(7, () -> showMainWindow(primaryStage));
+        new IntroSplash().show(3, () -> showMainWindow(primaryStage));
     }
 
     private void showMainWindow(Stage primaryStage) {

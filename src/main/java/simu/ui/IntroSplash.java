@@ -27,7 +27,7 @@ public class IntroSplash {
         splash.show();
 
         try {
-            Media media = new Media(getClass().getResource("/battle.mp3").toExternalForm());
+            Media media = new Media(getClass().getResource("/battlehahanotreally.mp3").toExternalForm()); //wrong name to remove for now
             player = new MediaPlayer(media);
             player.play();
         } catch (Exception e) {
