@@ -30,6 +30,14 @@ public final class SimulationConfig {
     /** Simulated time units advanced per wall-clock second while running. */
     private double simulationSpeed = 10.0;
 
+    // Starting stats for the seed replicator. Rates are percentages in [0, 100].
+    private double seedReproductionRate = 1;
+    private double seedMutationRate = 0.5;
+    private double seedDeathRate = 0.1;
+    private double seedAttack = 1;
+    private double seedDefense = 1;
+    private double seedHp = 1;
+
     private SimulationConfig() {
         mutationMode = MutationMode.PER_STAT_INDEPENDENT;
     }
@@ -61,8 +69,63 @@ public final class SimulationConfig {
         return simulationSpeed;
     }
 
+    /** Values at or below zero are rejected and the speed stays unchanged. */
     public void setSimulationSpeed(double simulationSpeed) {
-        this.simulationSpeed = simulationSpeed;
+        if (simulationSpeed > 0) {
+            this.simulationSpeed = simulationSpeed;
+        }
+    }
+
+    public double getSeedReproductionRate() {
+        return seedReproductionRate;
+    }
+    public void setSeedReproductionRate(double v) {
+        seedReproductionRate = percent(v);
+    }
+
+    public double getSeedMutationRate() {
+        return seedMutationRate;
+    }
+    public void setSeedMutationRate(double v) {
+        seedMutationRate = percent(v);
+    }
+
+    public double getSeedDeathRate() {
+        return seedDeathRate;
+    }
+    public void setSeedDeathRate(double v) {
+        seedDeathRate = percent(v);
+    }
+
+    public double getSeedAttack() {
+        return seedAttack;
+    }
+    public void setSeedAttack(double v) {
+        seedAttack = nonNegative(v);
+    }
+
+    public double getSeedDefense() {
+        return seedDefense;
+    }
+    public void setSeedDefense(double v) {
+        seedDefense = nonNegative(v);
+    }
+
+    public double getSeedHp() {
+        return seedHp;
+    }
+    public void setSeedHp(double v) {
+        seedHp = nonNegative(v);
+    }
+
+    /** Clamps a percentage to [0, 100]. */
+    private static double percent(double v) {
+        return Math.max(0, Math.min(100, v));
+    }
+
+    /** Clamps an unbounded stat to >= 0. */
+    private static double nonNegative(double v) {
+        return Math.max(0, v);
     }
 
     public int getCarryingCapacity() {

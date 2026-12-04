@@ -7,7 +7,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -15,6 +14,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.chart.NumberAxis;
+
+import simu.model.MyEngine;
 
 /**
  * JavaFX entry point.
@@ -32,7 +33,10 @@ public class SimulatorApp extends Application {
         root.setLeft(createVoidSlicePanel());
         root.setCenter(createPlaceholder("Arena", 0, 0));
         root.setRight(createStatisticsPanel());
-        root.setBottom(createControls());
+        // Config, engine and controller are wired here; the control panel drives them.
+        MyEngine engine = new MyEngine();
+        SimulationController controller = new SimulationController(engine);
+        root.setBottom(new ControlPanel(controller));
 
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
         BorderPane.setMargin(root.getRight(), new Insets(0, 0, 0, 10));
@@ -59,28 +63,6 @@ public class SimulatorApp extends Application {
         header.setPadding(new Insets(0, 0, 5, 0));
 
         return header;
-    }
-
-    private Node createControls() {
-        Button start = new Button("Start");
-        Button pause = new Button("Pause");
-        Button stop = new Button("Stop");
-        Button fastForward = new Button("Fast-forward");
-
-        HBox controls = new HBox(
-            start, pause, stop, fastForward
-        );
-
-        controls.setSpacing(10);
-        controls.setAlignment(Pos.CENTER);
-        controls.setPadding(new Insets(10, 0, 0, 0));
-
-        HBox.setHgrow(start, Priority.ALWAYS);
-        HBox.setHgrow(pause, Priority.ALWAYS);
-        HBox.setHgrow(stop, Priority.ALWAYS);
-        HBox.setHgrow(fastForward, Priority.ALWAYS);
-
-        return controls;
     }
 
     private Node createPlaceholder(String title,

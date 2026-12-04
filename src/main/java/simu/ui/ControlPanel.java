@@ -25,9 +25,9 @@ import simu.model.SimulationConfig.PairingMode;
  */
 public class ControlPanel extends VBox {
 
-    /** Speed slider bounds for {@code tickInterval} (simulated time per tick). */
-    static final double MIN_TICK_INTERVAL = 0.1;
-    static final double MAX_TICK_INTERVAL = 10.0;
+    /** Speed slider bounds for {@code simulationSpeed} (simulated time per wall-clock second). */
+    static final double MIN_SPEED = 1.0;
+    static final double MAX_SPEED = 50.0;
 
     private enum RunState { IDLE, RUNNING, PAUSED }
 
@@ -43,8 +43,9 @@ public class ControlPanel extends VBox {
 
     private final TextField capacityField = new TextField();
     private final Label capacityError = new Label();
-    private final Slider speedSlider = new Slider(MIN_TICK_INTERVAL, MAX_TICK_INTERVAL, 1.0);
+    private final Slider speedSlider = new Slider(MIN_SPEED, MAX_SPEED, 10.0);
     private final Label speedValue = new Label();
+    private final TextField[] seedFields = new TextField[6];
 
     public ControlPanel(SimulationController controller) {
         this.controller = controller;
@@ -79,20 +80,67 @@ public class ControlPanel extends VBox {
         capacityField.setPrefColumnCount(6);
         capacityError.setStyle("-fx-text-fill: #c0392b;");
 
-        speedSlider.setValue(config.getTickInterval());
-        speedValue.setText(formatSpeed(config.getTickInterval()));
-        // Live: the engine reads tickInterval each tick, so this applies while running.
+        speedSlider.setValue(config.getSimulationSpeed());
+        speedValue.setText(formatSpeed(config.getSimulationSpeed()));
+        // Live: the controller reads simulationSpeed on every slice, so this applies while running.
         speedSlider.valueProperty().addListener((obs, oldV, newV) -> {
-            config.setTickInterval(newV.doubleValue());
+            config.setSimulationSpeed(newV.doubleValue());
             speedValue.setText(formatSpeed(newV.doubleValue()));
         });
 
         grid.addRow(0, new Label("Mutation mode"), mutationMode);
         grid.addRow(1, new Label("Pairing mode"), pairingMode);
         grid.addRow(2, new Label("Carrying capacity"), capacityField, capacityError);
-        grid.addRow(3, new Label("Tick interval"), speedSlider, speedValue);
+        grid.addRow(3, new Label("Speed"), speedSlider, speedValue);
         speedSlider.setPrefWidth(200);
+
+        String[] seedLabels = {"Seed reproduction %", "Seed mutation %", "Seed death %",
+            "Seed attack", "Seed defense", "Seed HP"};
+        double[] seedValues = {config.getSeedReproductionRate(), config.getSeedMutationRate(),
+            config.getSeedDeathRate(), config.getSeedAttack(), config.getSeedDefense(), config.getSeedHp()};
+        for (int i = 0; i < seedFields.length; i++) {
+            final int index = i;
+            TextField field = new TextField(formatSpeed(seedValues[i]));
+            field.setPrefColumnCount(6);
+            field.setOnAction(e -> applySeed(index, field));
+            field.focusedProperty().addListener((obs, was, focused) -> {
+                if (!focused) {
+                    applySeed(index, field);
+                }
+            });
+            seedFields[i] = field;
+            grid.addRow(4 + i, new Label(seedLabels[i]), field);
+        }
         return grid;
+    }
+
+    /** Accepts a number; clamps it through the config setter and shows the stored value back. */
+    private void applySeed(int index, TextField field) {
+        try {
+            double value = Double.parseDouble(field.getText().trim());
+            switch (index) {
+                case 0 -> config.setSeedReproductionRate(value);
+                case 1 -> config.setSeedMutationRate(value);
+                case 2 -> config.setSeedDeathRate(value);
+                case 3 -> config.setSeedAttack(value);
+                case 4 -> config.setSeedDefense(value);
+                default -> config.setSeedHp(value);
+            }
+        } catch (NumberFormatException e) {
+            // Ignore bad text; restore the stored value below.
+        }
+        field.setText(formatSpeed(storedSeed(index)));
+    }
+
+    private double storedSeed(int index) {
+        return switch (index) {
+            case 0 -> config.getSeedReproductionRate();
+            case 1 -> config.getSeedMutationRate();
+            case 2 -> config.getSeedDeathRate();
+            case 3 -> config.getSeedAttack();
+            case 4 -> config.getSeedDefense();
+            default -> config.getSeedHp();
+        };
     }
 
     /** Accepts only a whole number above zero; otherwise shows an error and restores the last valid value. */
@@ -149,7 +197,7 @@ public class ControlPanel extends VBox {
         stepButton.setDisable(state == RunState.RUNNING);
     }
 
-    private static String formatSpeed(double tickInterval) {
-        return String.format("%.2f", tickInterval);
+    private static String formatSpeed(double value) {
+        return String.format("%.2f", value);
     }
 }
