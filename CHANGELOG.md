@@ -14,8 +14,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   them in `ControlPanel`.
 - `SimulatorApp` builds the engine and controller and places `ControlPanel`
   at the bottom, replacing the placeholder buttons.
-- `LineageRegistry`added species lineage tracking.
-- `MutationStation`implemented the second mutation mode `ALL_TOGETHER`.
+- `LineageRegistry`: added species lineage tracking.
+- `MutationStation`: implemented the second mutation mode `ALL_TOGETHER`.
 - Added mutation magnitude configuration and trait validation.
 
 ### Fixed
