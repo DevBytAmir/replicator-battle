@@ -36,8 +36,8 @@ public class MutationStation implements Station {
     }
 
     /** Shift by a random signed amount of up to 25% of the original value. */
-    private double mutate(double originalValue) {
-        double percentage = random.nextDouble(25) / 100;
+    private double mutate(double originalValue, double magnitudeCap) {
+        double percentage = random.nextDouble() * magnitudeCap / 100.0;
         double change = originalValue * percentage;
 
         if (random.nextBoolean()) {
@@ -53,53 +53,114 @@ public class MutationStation implements Station {
 
     @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
-        boolean together = config.getMutationMode() == SimulationConfig.MutationMode.ALL_TOGETHER;
+        double magnitudeCap = config.getMutationMagnitudeCap();
         for (Replicator replicator : population) {
             double mutationRate = replicator.getMutationRate();
-            if (together) {
-                mutateTogether(replicator, mutationRate);
+            boolean changed;
+            if (config.getMutationMode()
+                == SimulationConfig.MutationMode.ALL_TOGETHER) {
+                changed = mutateTogether(replicator, mutationRate, magnitudeCap);
             } else {
-                mutatePerStat(replicator, mutationRate);
+                changed = mutatePerStat(replicator, mutationRate, magnitudeCap);
+            }
+            // A new species is created only if a trait actually changed.
+            if (changed) {
+                int previousSpeciesId = replicator.getSpeciesId();
+                int newSpeciesId = LineageRegistry.getInstance().registerMutation(previousSpeciesId);
+
+                replicator.setParentSpeciesId(previousSpeciesId);
+                replicator.setSpeciesId(newSpeciesId);
             }
         }
         return population;
     }
 
     /** Each trait rolls on its own. */
-    private void mutatePerStat(Replicator r, double mutationRate) {
+    private boolean  mutatePerStat(Replicator r, double mutationRate, double magnitudeCap) {
+        boolean changed = false;
+
         if (willMutate(mutationRate)) {
-            r.setMutationRate(clamp(mutate(r.getMutationRate()), MIN_RATE, MAX_RATE));
+            double oldValue = r.getMutationRate();
+            double newValue = clamp(mutate(oldValue, magnitudeCap), MIN_RATE, MAX_RATE);
+            r.setMutationRate(newValue);
+            changed |= oldValue != newValue;
         }
-        if (willMutate(r.getDeathRate())) {
-            r.setDeathRate(clamp(mutate(r.getDeathRate()), MIN_RATE, MAX_RATE));
-        }
-        if (willMutate(r.getReproductionRate())) {
-            r.setReproductionRate(clamp(mutate(r.getReproductionRate()), MIN_RATE, MAX_RATE));
-        }
+
         if (willMutate(mutationRate)) {
-            r.setAttack(Math.max(MIN_STAT, mutate(r.getAttack())));
+            double oldValue = r.getDeathRate();
+            double newValue = clamp(mutate(oldValue, magnitudeCap), MIN_RATE, MAX_RATE);
+            r.setDeathRate(newValue);
+            changed |= oldValue != newValue;
         }
+
         if (willMutate(mutationRate)) {
-            r.setDefense(Math.max(MIN_STAT, mutate(r.getDefense())));
+            double oldValue = r.getReproductionRate();
+            double newValue = clamp(mutate(oldValue, magnitudeCap), MIN_RATE, MAX_RATE);
+            r.setReproductionRate(newValue);
+            changed |= oldValue != newValue;
         }
+
         if (willMutate(mutationRate)) {
-            r.setHp(Math.max(MIN_STAT, mutate(r.getHp())));
+            double oldValue = r.getAttack();
+            double newValue = Math.max(MIN_STAT, mutate(oldValue, magnitudeCap));
+            r.setAttack(newValue);
+            changed |= oldValue != newValue;
         }
+
+        if (willMutate(mutationRate)) {
+            double oldValue = r.getDefense();
+            double newValue = Math.max(MIN_STAT, mutate(oldValue, magnitudeCap));
+            r.setDefense(newValue);
+            changed |= oldValue != newValue;
+        }
+
+        if (willMutate(mutationRate)) {
+            double oldValue = r.getHp();
+            double newValue = Math.max(MIN_STAT, mutate(oldValue, magnitudeCap));
+            r.setHp(newValue);
+            changed |= oldValue != newValue;
+        }
+
+        return changed;
     }
 
     /** One roll decides, and every trait is scaled by the same signed factor. */
-    private void mutateTogether(Replicator r, double mutationRate) {
+    private boolean mutateTogether(Replicator r, double mutationRate, double magnitudeCap) {
         if (!willMutate(mutationRate)) {
-            return;
+            return false;
         }
-        double magnitude = random.nextDouble(25) / 100;
-        double factor = random.nextBoolean() ? 1 + magnitude : 1 - magnitude;
+        boolean changed = false;
 
-        r.setMutationRate(clamp(r.getMutationRate() * factor, MIN_RATE, MAX_RATE));
-        r.setDeathRate(clamp(r.getDeathRate() * factor, MIN_RATE, MAX_RATE));
-        r.setReproductionRate(clamp(r.getReproductionRate() * factor, MIN_RATE, MAX_RATE));
-        r.setAttack(Math.max(MIN_STAT, r.getAttack() * factor));
-        r.setDefense(Math.max(MIN_STAT, r.getDefense() * factor));
-        r.setHp(Math.max(MIN_STAT, r.getHp() * factor));
+        double oldMutationRate = r.getMutationRate();
+        double newMutationRate = clamp(mutate(oldMutationRate, magnitudeCap), MIN_RATE, MAX_RATE);
+        r.setMutationRate(newMutationRate);
+        changed |= oldMutationRate != newMutationRate;
+
+        double oldDeathRate = r.getDeathRate();
+        double newDeathRate = clamp(mutate(oldDeathRate, magnitudeCap), MIN_RATE, MAX_RATE);
+        r.setDeathRate(newDeathRate);
+        changed |= oldDeathRate != newDeathRate;
+
+        double oldReproductionRate = r.getReproductionRate();
+        double newReproductionRate = clamp(mutate(oldReproductionRate, magnitudeCap), MIN_RATE, MAX_RATE);
+        r.setReproductionRate(newReproductionRate);
+        changed |= oldReproductionRate != newReproductionRate;
+
+        double oldAttack = r.getAttack();
+        double newAttack = Math.max(MIN_STAT, mutate(oldAttack, magnitudeCap));
+        r.setAttack(newAttack);
+        changed |= oldAttack != newAttack;
+
+        double oldDefense = r.getDefense();
+        double newDefense = Math.max(MIN_STAT, mutate(oldDefense, magnitudeCap));
+        r.setDefense(newDefense);
+        changed |= oldDefense != newDefense;
+
+        double oldHp = r.getHp();
+        double newHp = Math.max(MIN_STAT, mutate(oldHp, magnitudeCap));
+        r.setHp(newHp);
+        changed |= oldHp != newHp;
+
+        return changed;
     }
 }

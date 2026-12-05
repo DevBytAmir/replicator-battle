@@ -25,6 +25,8 @@ public final class SimulationConfig {
 
     private static SimulationConfig instance;
     private MutationMode mutationMode;
+    /** Maximum mutation magnitude as a percentage. Default is 25%. */
+    private double mutationMagnitudeCap = 25.0;
     private PairingMode pairingMode = PairingMode.NO_PARENT_CHILD;
     /** Simulated time between two consecutive TICK events. */
     private double tickInterval = 1.0;
@@ -42,7 +44,7 @@ public final class SimulationConfig {
     private double seedHp = 1;
 
     private SimulationConfig() {
-        mutationMode = MutationMode.PER_STAT_INDEPENDENT;
+        mutationMode = MutationMode.ALL_TOGETHER;
     }
 
     public static SimulationConfig getInstance() {
@@ -58,6 +60,18 @@ public final class SimulationConfig {
 
     public void setMutationMode(MutationMode mutationMode) {
         this.mutationMode = mutationMode;
+    }
+
+    public double getMutationMagnitudeCap() {
+        return mutationMagnitudeCap;
+    }
+
+    /**
+     * Sets the maximum mutation magnitude percentage.
+     * Accepted range: 0 to 100.
+     */
+    public void setMutationMagnitudeCap(double mutationMagnitudeCap) {
+        this.mutationMagnitudeCap = Math.max(0.0, Math.min(100.0, mutationMagnitudeCap));
     }
 
     public double getTickInterval() {

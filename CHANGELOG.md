@@ -14,6 +14,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   them in `ControlPanel`.
 - `SimulatorApp` builds the engine and controller and places `ControlPanel`
   at the bottom, replacing the placeholder buttons.
+- `LineageRegistry`: added species lineage tracking.
+- `MutationStation`: implemented the second mutation mode `ALL_TOGETHER`.
+- Added mutation magnitude configuration and trait validation.
 
 ### Fixed
 
@@ -61,7 +64,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `SimulationConfig`: getter and setter for the `MutationMode` enum.
 - MyEngine tick loop and SimulationConfig.tickInterval (#16, #17)
 - `DeathStation` implemented by using the same rolling logic as we do in `MutationStation`
-
+- `SimulationConfig` the mutation mode to be `ALL_TOGETHER` and added some methods surrounding mutation
 ### Changed
 
 - `MutationStation`: rates are kept within 0–100 and stats never go below 0.
