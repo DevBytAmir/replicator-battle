@@ -14,8 +14,15 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.chart.NumberAxis;
-
+import simu.data.ConfigSnapshot;
+import simu.data.SimulationRepository;
+import simu.data.TestRepository;
+import simu.model.SimulationConfig;
 import simu.model.MyEngine;
+import simu.framework.Trace;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * JavaFX entry point.
@@ -24,8 +31,29 @@ import simu.model.MyEngine;
  */
 public class SimulatorApp extends Application {
 
+    private PopulationChartView chartView;
+    private VoidView voidView;
+    private SimulationController controller;
+    private Label generationLabel;
+    private Label supplyLabel;
+    private final Map<Integer, Integer> liveCounts = new HashMap<>();
+    private static final int SUPPLY_CAPACITY = 100; //can be changed to a different value if needed
+
     @Override
     public void start(Stage primaryStage) {
+
+        Trace.setTraceLevel(Trace.Level.INFO);
+        SimulationRepository repo = new TestRepository(); // later to change:new SqliteSimulationRepository("db name")
+
+        try {
+            ConfigSnapshot last = repo.loadLastConfig();
+            if (last != null) {
+                SimulationConfig.getInstance().applyMap(last.getValues());
+            }
+        } catch (Exception e) {
+            e.printStackTrace(); // first run or unreadable file: keep the defaults
+        }
+
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(10));
 
@@ -33,13 +61,19 @@ public class SimulatorApp extends Application {
         root.setLeft(createVoidSlicePanel());
         root.setCenter(createPlaceholder("Arena", 0, 0));
         root.setRight(createStatisticsPanel());
-        // Config, engine and controller are wired here; the control panel drives them.
-        MyEngine engine = new MyEngine();
-        SimulationController controller = new SimulationController(engine);
-        root.setBottom(new ControlPanel(controller));
+
+        controller = new SimulationController(new MyEngine(), repo);
+        controller.addListener(chartView);
+        controller.addListener(voidView);
+        controller.addListener(snapshot -> updateHeader(snapshot));
+
+        ControlPanel controlPanel = new ControlPanel(controller);
+        root.setBottom(controlPanel);
 
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
         BorderPane.setMargin(root.getRight(), new Insets(0, 0, 0, 10));
+
+        primaryStage.setOnCloseRequest(event -> controller.stop());
 
         Scene scene = new Scene(root, 1000, 600);
         scene.getStylesheets().add("style.css");
@@ -50,16 +84,16 @@ public class SimulatorApp extends Application {
     }
 
     private Node createHeader() {
-        Label generation = new Label("Generation 0 - 00:00");
-        Label supply = new Label("Supply 0/100");
+        generationLabel = new Label("Generation 0 - 00:00");
+        supplyLabel = new Label("Supply 0/" + SUPPLY_CAPACITY);
 
-        generation.getStyleClass().add("header-label");
-        supply.getStyleClass().add("header-label");
+        generationLabel.getStyleClass().add("header-label");
+        supplyLabel.getStyleClass().add("header-label");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox header = new HBox(generation, spacer, supply);
+        HBox header = new HBox(generationLabel, spacer, supplyLabel);
         header.setPadding(new Insets(0, 0, 5, 0));
 
         return header;
@@ -92,10 +126,9 @@ public class SimulatorApp extends Application {
         NumberAxis yAxis = new NumberAxis();
         yAxis.setLabel("Population");
 
-        PopulationChartView chart =
-            new PopulationChartView(xAxis, yAxis);
+        chartView = new PopulationChartView(xAxis, yAxis);
 
-        VBox box = new VBox(new Label("Statistics"), chart);
+        VBox box = new VBox(new Label("Statistics"), chartView);
         box.setAlignment(Pos.TOP_CENTER);
         box.setPadding(new Insets(10));
         box.setSpacing(10);
@@ -105,18 +138,15 @@ public class SimulatorApp extends Application {
         Label titleLabel = (Label) box.getChildren().get(0);
         titleLabel.getStyleClass().add("panel-title");
 
-        VBox.setVgrow(chart, Priority.ALWAYS);
+        VBox.setVgrow(chartView, Priority.ALWAYS);
 
         return box;
     }
     private Node createVoidSlicePanel() {
 
-        VoidView voidSlice = new VoidView();
+        voidView = new VoidView();
 
-        VBox box = new VBox(
-            new Label("Slice of the Void"),
-            voidSlice
-        );
+        VBox box = new VBox(new Label("Slice of the Void"), voidView);
 
         box.setAlignment(Pos.TOP_CENTER);
         box.setPadding(new Insets(10));
@@ -128,9 +158,26 @@ public class SimulatorApp extends Application {
         Label titleLabel = (Label) box.getChildren().get(0);
         titleLabel.getStyleClass().add("panel-title");
 
-        VBox.setVgrow(voidSlice, Priority.ALWAYS);
+        VBox.setVgrow(voidView, Priority.ALWAYS);
 
         return box;
+    }
+
+    private void updateHeader(SimulationSnapshot snapshot) {
+        liveCounts.put(snapshot.getSpeciesId(), snapshot.getLiveCount());
+
+        int supply = 0;
+        for (int count : liveCounts.values()) {
+            supply += count;
+        }
+
+        double time = snapshot.getSimulatedTime();
+        int generation = (int) (time / SimulationConfig.getInstance().getTickInterval());
+        int minutes = (int) (time / 60);
+        int seconds = (int) (time % 60);
+
+        generationLabel.setText(String.format("Generation %d - %02d:%02d", generation, minutes, seconds));
+        supplyLabel.setText("Supply " + supply + "/" + SUPPLY_CAPACITY);
     }
 
 

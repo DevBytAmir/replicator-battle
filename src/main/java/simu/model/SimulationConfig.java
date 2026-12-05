@@ -1,5 +1,8 @@
 package simu.model;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Singleton holding every tunable simulation parameter.
  *
@@ -143,4 +146,29 @@ public final class SimulationConfig {
     public void setPairingMode(PairingMode pairingMode) {
         this.pairingMode = pairingMode;
     }
+
+    public Map<String, Double> toMap() {
+        Map<String, Double> m = new HashMap<>();
+        m.put("tickInterval", tickInterval);
+        m.put("mutationMode", (double) mutationMode.ordinal());
+        m.put("pairingMode", (double) getPairingMode().ordinal());
+        m.put("carryingCapacity", (double) getCarryingCapacity());
+        return m;
+    }
+
+    public void applyMap(Map<String, Double> m) {
+        if (m.containsKey("tickInterval")) {
+            tickInterval = m.get("tickInterval");
+        }
+        if (m.containsKey("mutationMode")) {
+            mutationMode = MutationMode.values()[m.get("mutationMode").intValue()];
+        }
+        if (m.containsKey("pairingMode")) {
+            pairingMode = PairingMode.values()[m.get("pairingMode").intValue()];
+        }
+        if (m.containsKey("carryingCapacity")) {
+            carryingCapacity = m.get("carryingCapacity").intValue();
+        }
+    }
+
 }

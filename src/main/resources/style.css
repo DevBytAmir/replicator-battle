@@ -39,6 +39,10 @@
     -fx-text-fill: -rb-redbright;
 }
 
+.panel .label {
+    -fx-text-fill: #1d1d3a;
+}
+
 .stat-name {
     -fx-text-fill: -rb-muted;
 }
