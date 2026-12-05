@@ -148,6 +148,8 @@ public final class SimulationConfig {
         java.util.Map<String, Double> m = new java.util.HashMap<>();
         m.put("tickInterval", tickInterval);
         m.put("mutationMode", (double) mutationMode.ordinal());
+        m.put("pairingMode", (double) getPairingMode().ordinal());
+        m.put("carryingCapacity", (double) getCarryingCapacity());
         return m;
     }
 
@@ -157,6 +159,12 @@ public final class SimulationConfig {
         }
         if (m.containsKey("mutationMode")) {
             mutationMode = MutationMode.values()[m.get("mutationMode").intValue()];
+        }
+        if (m.containsKey("pairingMode")) {
+            pairingMode = PairingMode.values()[m.get("pairingMode").intValue()];
+        }
+        if (m.containsKey("carryingCapacity")) {
+            carryingCapacity = m.get("carryingCapacity").intValue();
         }
     }
 

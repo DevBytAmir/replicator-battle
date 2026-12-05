@@ -59,12 +59,14 @@ public class SimulatorApp extends Application {
         root.setLeft(createVoidSlicePanel());
         root.setCenter(createPlaceholder("Arena", 0, 0));
         root.setRight(createStatisticsPanel());
-        root.setBottom(createControls());
 
         controller = new SimulationController(new MyEngine(), repo);
         controller.addListener(chartView);
         controller.addListener(voidView);
         controller.addListener(snapshot -> updateHeader(snapshot));
+
+        ControlPanel controlPanel = new ControlPanel(controller);
+        root.setBottom(controlPanel);
 
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
         BorderPane.setMargin(root.getRight(), new Insets(0, 0, 0, 10));
@@ -104,33 +106,6 @@ public class SimulatorApp extends Application {
         header.setPadding(new Insets(0, 0, 5, 0));
 
         return header;
-    }
-
-    private Node createControls() {
-        Button start = new Button("Start");
-        Button pause = new Button("Pause");
-        Button stop = new Button("Stop");
-        Button fastForward = new Button("Fast-forward");
-
-        start.setOnAction(e -> controller.start());
-        pause.setOnAction(e -> controller.pause());
-        stop.setOnAction(e -> controller.stop());
-        fastForward.setOnAction(e -> controller.fastForward());
-
-        HBox controls = new HBox(
-            start, pause, stop, fastForward
-        );
-
-        controls.setSpacing(10);
-        controls.setAlignment(Pos.CENTER);
-        controls.setPadding(new Insets(10, 0, 0, 0));
-
-        HBox.setHgrow(start, Priority.ALWAYS);
-        HBox.setHgrow(pause, Priority.ALWAYS);
-        HBox.setHgrow(stop, Priority.ALWAYS);
-        HBox.setHgrow(fastForward, Priority.ALWAYS);
-
-        return controls;
     }
 
     private Node createPlaceholder(String title,
