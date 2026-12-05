@@ -20,6 +20,7 @@ import simu.data.SimulationRepository;
 import simu.data.TestRepository;
 import simu.model.SimulationConfig;
 import simu.model.MyEngine;
+import simu.framework.Trace;
 
 /**
  * JavaFX entry point.
@@ -31,10 +32,15 @@ public class SimulatorApp extends Application {
     private PopulationChartView chartView;
     private VoidView voidView;
     private SimulationController controller;
+    private Label generationLabel;
+    private Label supplyLabel;
+    private final java.util.Map<Integer, Integer> liveCounts = new java.util.HashMap<>();
+    private static final int SUPPLY_CAPACITY = 100; //can be changed to a different value if needed
 
     @Override
     public void start(Stage primaryStage) {
 
+        Trace.setTraceLevel(Trace.Level.INFO);
         SimulationRepository repo = new TestRepository(); // later to change:new SqliteSimulationRepository("db name")
 
         try {
@@ -58,6 +64,7 @@ public class SimulatorApp extends Application {
         controller = new SimulationController(new MyEngine(), repo);
         controller.addListener(chartView);
         controller.addListener(voidView);
+        controller.addListener(snapshot -> updateHeader(snapshot));
 
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
         BorderPane.setMargin(root.getRight(), new Insets(0, 0, 0, 10));
@@ -84,16 +91,16 @@ public class SimulatorApp extends Application {
     }
 
     private Node createHeader() {
-        Label generation = new Label("Generation 0 - 00:00");
-        Label supply = new Label("Supply 0/100");
+        generationLabel = new Label("Generation 0 - 00:00");
+        supplyLabel = new Label("Supply 0/" + SUPPLY_CAPACITY);
 
-        generation.getStyleClass().add("header-label");
-        supply.getStyleClass().add("header-label");
+        generationLabel.getStyleClass().add("header-label");
+        supplyLabel.getStyleClass().add("header-label");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox header = new HBox(generation, spacer, supply);
+        HBox header = new HBox(generationLabel, spacer, supplyLabel);
         header.setPadding(new Insets(0, 0, 5, 0));
 
         return header;
@@ -188,6 +195,23 @@ public class SimulatorApp extends Application {
         VBox.setVgrow(voidView, Priority.ALWAYS);;
 
         return box;
+    }
+
+    private void updateHeader(SimulationSnapshot snapshot) {
+        liveCounts.put(snapshot.getSpeciesId(), snapshot.getLiveCount());
+
+        int supply = 0;
+        for (int count : liveCounts.values()) {
+            supply += count;
+        }
+
+        double time = snapshot.getSimulatedTime();
+        int generation = (int) (time / SimulationConfig.getInstance().getTickInterval());
+        int minutes = (int) (time / 60);
+        int seconds = (int) (time % 60);
+
+        generationLabel.setText(String.format("Generation %d - %02d:%02d", generation, minutes, seconds));
+        supplyLabel.setText("Supply " + supply + "/" + SUPPLY_CAPACITY);
     }
 
 
