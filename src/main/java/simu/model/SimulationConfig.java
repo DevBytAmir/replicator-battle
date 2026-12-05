@@ -1,5 +1,8 @@
 package simu.model;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Singleton holding every tunable simulation parameter.
  *
@@ -144,8 +147,8 @@ public final class SimulationConfig {
         this.pairingMode = pairingMode;
     }
 
-    public java.util.Map<String, Double> toMap() {
-        java.util.Map<String, Double> m = new java.util.HashMap<>();
+    public Map<String, Double> toMap() {
+        Map<String, Double> m = new HashMap<>();
         m.put("tickInterval", tickInterval);
         m.put("mutationMode", (double) mutationMode.ordinal());
         m.put("pairingMode", (double) getPairingMode().ordinal());
@@ -153,7 +156,7 @@ public final class SimulationConfig {
         return m;
     }
 
-    public void applyMap(java.util.Map<String, Double> m) {
+    public void applyMap(Map<String, Double> m) {
         if (m.containsKey("tickInterval")) {
             tickInterval = m.get("tickInterval");
         }

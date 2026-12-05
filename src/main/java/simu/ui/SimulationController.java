@@ -99,7 +99,7 @@ public class SimulationController {
         worker = null;
         if (old != null) {
             try {
-                old.join();// wait out the current slice so two threads never drive the engine
+                old.join(); // wait out the current slice so two threads never drive the engine
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -196,9 +196,5 @@ public class SimulationController {
         } catch (Exception e) {
             e.printStackTrace(); // never block closing the window because of the database
         }
-    }
-
-    public void fastForward() {
-        SimulationConfig.getInstance().setSimulationSpeed(1000.0); //placeholder value, can be changed later
     }
 }

@@ -7,7 +7,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -22,6 +21,9 @@ import simu.model.SimulationConfig;
 import simu.model.MyEngine;
 import simu.framework.Trace;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * JavaFX entry point.
  *
@@ -34,7 +36,7 @@ public class SimulatorApp extends Application {
     private SimulationController controller;
     private Label generationLabel;
     private Label supplyLabel;
-    private final java.util.Map<Integer, Integer> liveCounts = new java.util.HashMap<>();
+    private final Map<Integer, Integer> liveCounts = new HashMap<>();
     private static final int SUPPLY_CAPACITY = 100; //can be changed to a different value if needed
 
     @Override
@@ -79,17 +81,6 @@ public class SimulatorApp extends Application {
         primaryStage.setTitle("Replicator Battle");
         primaryStage.setScene(scene);
         primaryStage.show();
-        primaryStage.setOnCloseRequest(event -> controller.stop());
-
-        // dev only: press F5 to reload the stylesheet, similar to just running it normally
-        scene.setOnKeyPressed(event -> {
-            if (event.getCode() == javafx.scene.input.KeyCode.F5) {
-                String css = new java.io.File("src/main/resources/style.css").toURI().toString()
-                    + "?" + System.currentTimeMillis();
-                scene.getStylesheets().clear();
-                scene.getStylesheets().add(css);
-            }
-        });
     }
 
     private Node createHeader() {
@@ -167,7 +158,7 @@ public class SimulatorApp extends Application {
         Label titleLabel = (Label) box.getChildren().get(0);
         titleLabel.getStyleClass().add("panel-title");
 
-        VBox.setVgrow(voidView, Priority.ALWAYS);;
+        VBox.setVgrow(voidView, Priority.ALWAYS);
 
         return box;
     }
