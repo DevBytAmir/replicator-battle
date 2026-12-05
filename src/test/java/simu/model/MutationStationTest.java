@@ -61,15 +61,35 @@ class MutationStationTest {
     }
 
     @Test
-    void allTogetherKeepsTheRatioBetweenStats() {
+    void allTogetherMutatesEveryTraitIndependently() {
         config.setMutationMode(SimulationConfig.MutationMode.ALL_TOGETHER);
-        Replicator replicator = new Replicator(0, -1, -1, 0, 0.5, 100.0, 0.1, 10.0, 20.0, 30.0);
 
-        new MutationStation(new Random(5)).process(List.of(replicator), config);
+        Replicator replicator = new Replicator(
+            0, -1, -1, 0,
+            50.0, 100.0, 50.0,
+            10.0, 20.0, 30.0
+        );
 
-        // One shared factor scales every stat, so the ratios are unchanged.
-        assertEquals(0.5, replicator.getAttack() / replicator.getDefense(), DELTA);
-        assertEquals(2.0 / 3.0, replicator.getDefense() / replicator.getHp(), DELTA);
+        new MutationStation(new Random(5)).process(
+            List.of(replicator), config
+        );
+
+        // All traits should change after a successful ALL_TOGETHER roll.
+        assertNotEquals(100.0, replicator.getMutationRate());
+        assertNotEquals(50.0, replicator.getDeathRate());
+        assertNotEquals(50.0, replicator.getReproductionRate());
+
+        assertNotEquals(10.0, replicator.getAttack());
+        assertNotEquals(20.0, replicator.getDefense());
+        assertNotEquals(30.0, replicator.getHp());
+
+        // Different random magnitudes mean the original ratios
+        // should no longer be preserved.
+        assertNotEquals(
+            0.5,
+            replicator.getAttack() / replicator.getDefense(),
+            DELTA
+        );
     }
 
     @Test
