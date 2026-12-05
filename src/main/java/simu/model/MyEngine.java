@@ -54,7 +54,10 @@ public class MyEngine extends Engine {
         }
         initialized = true;
 
-        population.add(new Replicator(0, -1, -1, 0, 1, 0.5, 0.1, 1, 1, 1));
+        SimulationConfig config = SimulationConfig.getInstance();
+        population.add(new Replicator(0, -1, -1, 0,
+            config.getSeedReproductionRate(), config.getSeedMutationRate(), config.getSeedDeathRate(),
+            config.getSeedAttack(), config.getSeedDefense(), config.getSeedHp()));
         // First tick one interval in: Engine.run() can't process events at the current time.
         eventList.add(new Event(EventType.TICK,
             Clock.getInstance().getClock() + SimulationConfig.getInstance().getTickInterval()));

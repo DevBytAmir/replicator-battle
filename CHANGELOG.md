@@ -9,6 +9,16 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- Seed replicator settings in `SimulationConfig` (reproduction, mutation and
+  death rates, attack, defense, HP), clamped in the setters, and fields for
+  them in `ControlPanel`.
+- `SimulatorApp` builds the engine and controller and places `ControlPanel`
+  at the bottom, replacing the placeholder buttons.
+
+### Fixed
+
+- The speed slider now sets `simulationSpeed`, the value the controller reads
+  on every slice, so it changes the pace of a running simulation.
 - `SimulationController` background loop: start, pause, resume, stop and
   step. Speed is read from `SimulationConfig` on every slice, and `step()`
   advances exactly one event. Listeners are notified on the UI thread.
