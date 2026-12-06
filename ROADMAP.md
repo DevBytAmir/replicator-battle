@@ -47,7 +47,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 
 - [ ] #27 Define `SimulationRepository` interface and data classes (`simu.data`)
 - [ ] #28 Wire persistence into `SimulationController` and `SimulatorApp`
-- [ ] #29 Implement `SqliteSimulationRepository`
+- [x] #29 Implement `SqliteSimulationRepository`
 
 ## Backlog / stretch (not required for a working v1, no issue drafted yet)
 

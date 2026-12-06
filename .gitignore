@@ -40,3 +40,5 @@ $RECYCLE.BIN/
 
 *.log
 hs_err_pid*.log
+
+*.db
