@@ -106,5 +106,6 @@ event log lists kills, deaths, mutations and extinctions and can be filtered.
 ```bash
 mvn clean test       # clean matters: a stale class built by an IDE can otherwise be skipped
 mvn javafx:run       # launches simu.ui.SimulatorApp
+                     # add -Dreplicator.skipSplash=true to skip the startup splash
 mvn compile exec:java -Dexec.mainClass=test.Simulator   # console smoke test
 ```

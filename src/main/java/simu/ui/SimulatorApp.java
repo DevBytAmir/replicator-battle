@@ -36,6 +36,7 @@ public class SimulatorApp extends Application {
 
     private static final String DATABASE_FILE = "replicator-battle.db";
     private static final String DEFAULT_THEME = "style.css";
+    private static final double SPLASH_SECONDS = 3;
 
     private SqliteSimulationRepository repository;
     private SimulationController controller;
@@ -52,6 +53,10 @@ public class SimulatorApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        new IntroSplash().show(SPLASH_SECONDS, () -> showMainWindow(primaryStage));
+    }
+
+    private void showMainWindow(Stage primaryStage) {
         Trace.setTraceLevel(Trace.Level.WAR);
         repository = new SqliteSimulationRepository(DATABASE_FILE);
         restoreLastConfig();
@@ -111,6 +116,9 @@ public class SimulatorApp extends Application {
 
     @Override
     public void stop() {
+        if (controller == null) {
+            return; // closed during the splash, before the main window was built
+        }
         controller.stop();
         arena.stopAnimation();
         chart.stopAnimation();
