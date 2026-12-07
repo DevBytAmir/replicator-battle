@@ -1,7 +1,9 @@
 package simu.ui;
 
+import java.util.List;
 import java.util.Map;
 
+import simu.model.ReplicatorInfo;
 import simu.model.SimulationEvent;
 import simu.model.SpeciesStats;
 
@@ -21,6 +23,13 @@ public interface SimulationListener {
 
     /** Fresh per-species live counts and trait averages, once per slice. */
     default void onSpeciesStats(Map<Integer, SpeciesStats> stats) {
+    }
+
+    /**
+     * The living replicators after the latest slice, one entry each. When the population is very large this is
+     * an even sample (the same individuals from slice to slice) and {@code total} says how many are alive.
+     */
+    default void onReplicators(List<ReplicatorInfo> replicators, int total) {
     }
 
     /** The simulation reached the configured tick limit and paused itself. */

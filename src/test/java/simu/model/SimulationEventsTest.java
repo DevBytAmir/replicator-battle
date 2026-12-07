@@ -152,4 +152,46 @@ class SimulationEventsTest {
         assertEquals(3.0, Clock.getInstance().getClock(), 1e-9);
         assertEquals(List.of(2.0, 3.0), reported, "observers hear once per call that did something");
     }
+
+    @Test
+    void eventsNameTheIndividualsInvolved() {
+        ArenaStation arena = new ArenaStation(new StrengthFormula(), new Random(1));
+        arena.setEventSink(events::add);
+        Replicator strong = of(1, 1000, 0);
+        Replicator weak = of(2, 1, 0);
+        arena.process(new ArrayList<>(List.of(strong, weak, of(1, 1000, 0), of(2, 1, 0))), config);
+
+        SimulationEvent kill = events.get(0);
+        assertEquals(1, kill.speciesId());
+        assertTrue(kill.replicatorId() >= 0 && kill.otherReplicatorId() >= 0);
+        assertTrue(kill.replicatorId() != kill.otherReplicatorId());
+
+        events.clear();
+        DeathStation death = new DeathStation(new Random(1));
+        death.setEventSink(events::add);
+        Replicator doomed = of(3, 1, 100);
+        death.process(new ArrayList<>(List.of(doomed)), config);
+        assertEquals(doomed.getId(), events.get(0).replicatorId());
+        assertEquals(-1, events.get(0).otherReplicatorId());
+    }
+
+    @Test
+    void replicatorsListsEveryLivingReplicatorWithItsSpecies() {
+        MyEngine engine = new MyEngine(List.of());
+        engine.setSimulationTime(1);
+        engine.run();
+        engine.getPopulation().clear();
+        Replicator a = of(7, 10, 0);
+        Replicator b = of(8, 5, 0);
+        engine.getPopulation().add(a);
+        engine.getPopulation().add(b);
+
+        List<ReplicatorInfo> infos = engine.replicators();
+
+        assertEquals(2, infos.size());
+        assertEquals(a.getId(), infos.get(0).id());
+        assertEquals(7, infos.get(0).speciesId());
+        assertEquals(8, infos.get(1).speciesId());
+        assertEquals(10.0, infos.get(0).strength(), 1e-9);
+    }
 }

@@ -5,6 +5,7 @@ import simu.framework.Clock;
 import simu.model.EngineState;
 import simu.model.LineageRegistry;
 import simu.model.MyEngine;
+import simu.model.ReplicatorInfo;
 import simu.model.SimulationConfig;
 import simu.model.SimulationEvent;
 import simu.model.SpeciesStats;
@@ -40,6 +41,12 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public class SimulationController {
 
+    /** Most replicators sent to listeners per slice; larger populations are sampled evenly. */
+    static final int MAX_REPLICATORS = 500;
+
+    private record ReplicatorSample(List<ReplicatorInfo> replicators, int total) {
+    }
+
     /** Wall-clock pause between slices, in seconds. */
     private static final double SLICE_WALL_SECONDS = 0.04;
     /** After a stall the simulation catches up at most this many wall-clock seconds' worth of ticks at once (never less than one tick). */
@@ -51,6 +58,7 @@ public class SimulationController {
     private final ConcurrentLinkedQueue<SimulationSnapshot> pending = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<SimulationEvent> pendingEvents = new ConcurrentLinkedQueue<>();
     private final AtomicReference<Map<Integer, SpeciesStats>> pendingStats = new AtomicReference<>();
+    private final AtomicReference<ReplicatorSample> pendingReplicators = new AtomicReference<>();
 
     private final Object runLock = new Object();
 
@@ -211,10 +219,22 @@ public class SimulationController {
             return true;
         });
         pendingStats.set(engine.speciesStats());
+        pendingReplicators.set(sample(engine.replicators()));
+    }
+
+    private static ReplicatorSample sample(List<ReplicatorInfo> all) {
+        return new ReplicatorSample(evenSample(all), all.size());
+    }
+
+    /** Everything if it fits, otherwise every stride-th id, so the same individuals are chosen each slice. */
+    static List<ReplicatorInfo> evenSample(List<ReplicatorInfo> all) {
+        int stride = (all.size() + MAX_REPLICATORS - 1) / MAX_REPLICATORS;
+        return stride <= 1 ? all : all.stream().filter(r -> r.id() % stride == 0).toList();
     }
 
     private void publishPending() {
-        if (!pending.isEmpty() || !pendingEvents.isEmpty() || pendingStats.get() != null) {
+        if (!pending.isEmpty() || !pendingEvents.isEmpty() || pendingStats.get() != null
+            || pendingReplicators.get() != null) {
             uiExecutor.execute(this::dispatchPending);
         }
     }
@@ -236,6 +256,12 @@ public class SimulationController {
         if (stats != null) {
             for (SimulationListener listener : listeners) {
                 listener.onSpeciesStats(stats);
+            }
+        }
+        ReplicatorSample replicators = pendingReplicators.getAndSet(null);
+        if (replicators != null) {
+            for (SimulationListener listener : listeners) {
+                listener.onReplicators(replicators.replicators(), replicators.total());
             }
         }
     }
@@ -271,6 +297,7 @@ public class SimulationController {
             pending.clear();
             pendingEvents.clear();
             pendingStats.set(null);
+            pendingReplicators.set(null);
 
             engine = new MyEngine();
             wire(engine);
@@ -358,6 +385,7 @@ public class SimulationController {
                 knownSpecies.add(entry.getKey());
             }
             pendingStats.set(fresh.speciesStats());
+            pendingReplicators.set(sample(fresh.replicators()));
         }
         uiExecutor.execute(() -> {
             for (SimulationListener listener : listeners) {

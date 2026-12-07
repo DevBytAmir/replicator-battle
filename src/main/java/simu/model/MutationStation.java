@@ -79,7 +79,7 @@ public class MutationStation implements Station {
                 replicator.setParentSpeciesId(previousSpeciesId);
                 replicator.setSpeciesId(newSpeciesId);
                 sink.onEvent(new SimulationEvent(Clock.getInstance().getClock(),
-                    SimulationEvent.Type.MUTATION, newSpeciesId, previousSpeciesId));
+                    SimulationEvent.Type.MUTATION, newSpeciesId, previousSpeciesId, replicator.getId(), -1));
             }
         }
         return population;

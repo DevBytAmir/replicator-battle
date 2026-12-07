@@ -182,6 +182,16 @@ public class MyEngine extends Engine {
         }
     }
 
+    /** Every living replicator, one entry each. Call from the thread that drives the engine. */
+    public List<ReplicatorInfo> replicators() {
+        List<ReplicatorInfo> infos = new ArrayList<>(population.size());
+        for (Replicator r : population) {
+            infos.add(new ReplicatorInfo(r.getId(), r.getSpeciesId(), r.getParentId(), r.getAttack(), r.getDefense(),
+                r.getHp(), r.getGeneration()));
+        }
+        return infos;
+    }
+
     /** Everything needed to resume this run later, or null if it hasn't started yet. */
     public EngineState captureState() {
         if (!initialized) {

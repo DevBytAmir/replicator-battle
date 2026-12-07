@@ -49,6 +49,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   full simulation state, run-history and event-log CSV export, a resizable `SplitPane` layout, dark (teal)
   and light themes, and speed presets up to 200 ticks per second.
 - Controls for ceiling mode, "Stop at tick" and "End on dominance"; a confirmation before Reset.
+- Events name the individuals involved (`SimulationEvent.replicatorId` / `otherReplicatorId`), and listeners receive a
+  per-replicator view of the population (`ReplicatorInfo`, `SimulationListener.onReplicators`), sampled evenly above
+  500 replicators so a huge population can't flood the UI. (#55)
 
 ### Fixed
 

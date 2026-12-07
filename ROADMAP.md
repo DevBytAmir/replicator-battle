@@ -64,7 +64,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` → `CullSta
 
 ## 7. Open work
 
-- [ ] #55 Expose per-replicator state in the snapshot for the Arena
+- [x] #55 Expose per-replicator state in the snapshot for the Arena
 - [ ] #56 Arena view: replicator appearance (colors done; shape and size left)
 - [ ] #57 Arena view: show fights and removals (removals done; pair highlight left)
 - [ ] #58 Arena view: show replication (animation done; placement next to the parent left)

@@ -288,6 +288,44 @@ class SimulationControllerTest {
         SimulationConfig.getInstance().setMaxTicks(0);
     }
 
+    @Test
+    void listenersReceiveOneEntryPerLiveReplicator() throws InterruptedException {
+        List<Integer> totals = new CopyOnWriteArrayList<>();
+        List<Integer> sizes = new CopyOnWriteArrayList<>();
+        controller.addListener(new Recorder() {
+            @Override
+            public void onReplicators(List<simu.model.ReplicatorInfo> replicators, int total) {
+                sizes.add(replicators.size());
+                totals.add(total);
+            }
+        });
+        SimulationConfig.getInstance().setSeedReproductionRate(100);
+
+        controller.start();
+        waitUntil(() -> totals.stream().anyMatch(t -> t >= 8));
+        controller.stop();
+        SimulationConfig.getInstance().setSeedReproductionRate(1);
+
+        for (int i = 0; i < sizes.size(); i++) {
+            assertEquals(totals.get(i), sizes.get(i), "a small population is sent whole");
+        }
+    }
+
+    @Test
+    void aHugePopulationIsSampledEvenlyAndConsistently() {
+        List<simu.model.ReplicatorInfo> all = new java.util.ArrayList<>();
+        for (int id = 0; id < 1200; id++) {
+            all.add(new simu.model.ReplicatorInfo(id, 0, -1, 1, 1, 1, 0));
+        }
+
+        List<simu.model.ReplicatorInfo> sample = SimulationController.evenSample(all);
+
+        assertEquals(400, sample.size());
+        assertTrue(sample.stream().allMatch(r -> r.id() % 3 == 0));
+        assertEquals(sample, SimulationController.evenSample(all), "the same individuals every time");
+        assertEquals(all.subList(0, 500), SimulationController.evenSample(all.subList(0, 500)), "500 fit as they are");
+    }
+
     private static class Recorder implements SimulationListener {
         @Override
         public void onSnapshot(SimulationSnapshot snapshot) {

@@ -66,7 +66,7 @@ public class ArenaStation implements Station {
             Replicator loser = winner == first ? second : first;
             removed.add(loser);
             sink.onEvent(new SimulationEvent(Clock.getInstance().getClock(),
-                SimulationEvent.Type.KILL, winner.getSpeciesId(), loser.getSpeciesId()));
+                SimulationEvent.Type.KILL, winner.getSpeciesId(), loser.getSpeciesId(), winner.getId(), loser.getId()));
         }
 
         population.removeIf(removed::contains);

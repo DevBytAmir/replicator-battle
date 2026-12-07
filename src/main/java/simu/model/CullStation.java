@@ -51,7 +51,7 @@ public class CullStation implements Station {
         List<Replicator> culled = order.subList(0, excess);
         for (Replicator r : culled) {
             sink.onEvent(new SimulationEvent(Clock.getInstance().getClock(),
-                SimulationEvent.Type.CULL, r.getSpeciesId(), -1));
+                SimulationEvent.Type.CULL, r.getSpeciesId(), -1, r.getId(), -1));
         }
         population.removeAll(culled);
         return population;

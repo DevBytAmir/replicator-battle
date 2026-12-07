@@ -45,7 +45,7 @@ public class DeathStation implements Station {
                 return false;
             }
             sink.onEvent(new SimulationEvent(Clock.getInstance().getClock(),
-                SimulationEvent.Type.DEATH, replicator.getSpeciesId(), -1));
+                SimulationEvent.Type.DEATH, replicator.getSpeciesId(), -1, replicator.getId(), -1));
             return true;
         });
         return population;
