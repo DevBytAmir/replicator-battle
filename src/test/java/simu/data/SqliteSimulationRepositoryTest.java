@@ -170,4 +170,38 @@ class SqliteSimulationRepositoryTest {
             assertNull(reopened.loadState("missing"));
         }
     }
+
+    @Test
+    void appendedSamplesExtendARunInOrderAndCreateItIfNeeded() {
+        String databasePath = temporaryDirectory.resolve("append.db").toString();
+
+        try (SqliteSimulationRepository repository = new SqliteSimulationRepository(databasePath)) {
+            repository.appendRunSamples("run-a", List.of(new PopulationSample(1.0, 0, 5), new PopulationSample(2.0, 0, 6)));
+            repository.appendRunSamples("run-a", List.of(new PopulationSample(3.0, 1, 2)));
+
+            List<PopulationSample> loaded = repository.loadRun("run-a");
+
+            assertEquals(3, loaded.size());
+            assertEquals(3.0, loaded.get(2).getTime(), 1e-9);
+            assertEquals(1, loaded.get(2).getSpeciesId());
+            assertEquals(List.of("run-a"), repository.listRunIds());
+        }
+    }
+
+    @Test
+    void deletingARunRemovesItAndItsSamplesAndIgnoresUnknownRuns() {
+        String databasePath = temporaryDirectory.resolve("delete.db").toString();
+
+        try (SqliteSimulationRepository repository = new SqliteSimulationRepository(databasePath)) {
+            repository.appendRunSamples("gone", List.of(new PopulationSample(1.0, 0, 5)));
+            repository.appendRunSamples("kept", List.of(new PopulationSample(1.0, 0, 9)));
+
+            repository.deleteRun("gone");
+            repository.deleteRun("never-existed");
+
+            assertEquals(List.of("kept"), repository.listRunIds());
+            assertEquals(0, repository.loadRun("gone").size());
+            assertEquals(1, repository.loadRun("kept").size());
+        }
+    }
 }

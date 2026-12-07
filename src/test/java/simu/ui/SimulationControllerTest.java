@@ -326,6 +326,52 @@ class SimulationControllerTest {
         assertEquals(all.subList(0, 500), SimulationController.evenSample(all.subList(0, 500)), "500 fit as they are");
     }
 
+    @Test
+    void theSampleBufferStaysBoundedOverALongRunWithoutLosingAnything(@TempDir Path dir) throws InterruptedException {
+        SimulationConfig.getInstance().setSimulationSpeed(200);
+        SimulationConfig.getInstance().setSeedReproductionRate(30);
+        try (SqliteSimulationRepository repo = new SqliteSimulationRepository(dir.resolve("f.db").toString())) {
+            SimulationController bounded = new SimulationController(new MyEngine(), Runnable::run, repo);
+            bounded.setFlushThreshold(40);
+            AtomicInteger delivered = new AtomicInteger();
+            AtomicInteger peakBuffered = new AtomicInteger();
+            bounded.addListener(new Recorder() {
+                @Override
+                public void onSnapshot(SimulationSnapshot snapshot) {
+                    delivered.incrementAndGet();
+                    peakBuffered.accumulateAndGet(bounded.bufferedSamples(), Math::max);
+                }
+            });
+
+            bounded.start();
+            waitUntil(() -> delivered.get() > 400);
+            List<simu.data.PopulationSample> midRun = bounded.snapshotSamples();
+            bounded.stop();
+
+            assertTrue(peakBuffered.get() < 40 + 60, "buffer peaked at " + peakBuffered.get() + " for a threshold of 40");
+            assertTrue(midRun.size() >= 400, "the export still sees the whole run so far");
+            String runId = repo.listRunIds().get(0);
+            assertEquals(delivered.get(), repo.loadRun(runId).size(), "every sample made it to the repository");
+        }
+        SimulationConfig.getInstance().setSeedReproductionRate(1);
+    }
+
+    @Test
+    void resetAlsoRemovesTheCurrentRunsAlreadyWrittenPart(@TempDir Path dir) throws InterruptedException {
+        SimulationConfig.getInstance().setSimulationSpeed(200);
+        try (SqliteSimulationRepository repo = new SqliteSimulationRepository(dir.resolve("g.db").toString())) {
+            SimulationController flushing = new SimulationController(new MyEngine(), Runnable::run, repo);
+            flushing.setFlushThreshold(5);
+            flushing.start();
+            waitUntil(() -> !repo.listRunIds().isEmpty());
+
+            flushing.reset();
+
+            assertTrue(repo.listRunIds().isEmpty());
+            assertTrue(flushing.snapshotSamples().isEmpty());
+        }
+    }
+
     private static class Recorder implements SimulationListener {
         @Override
         public void onSnapshot(SimulationSnapshot snapshot) {

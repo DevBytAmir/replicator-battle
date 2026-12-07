@@ -15,6 +15,15 @@ public interface SimulationRepository {
 
     void saveRun(String runId, List<PopulationSample> samples);
 
+    /**
+     * Adds samples to the end of a run, creating the run if it doesn't exist yet. Lets a long run be written in
+     * pieces instead of held in memory until it ends.
+     */
+    void appendRunSamples(String runId, List<PopulationSample> samples);
+
+    /** Removes a run and its samples; does nothing if there is no such run. */
+    void deleteRun(String runId);
+
     List<String> listRunIds();
 
     List<PopulationSample> loadRun(String runId);

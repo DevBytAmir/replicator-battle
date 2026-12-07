@@ -148,6 +148,58 @@ public class SqliteSimulationRepository implements SimulationRepository, AutoClo
     }
 
     @Override
+    public void appendRunSamples(String runId, List<PopulationSample> samples) {
+        try {
+            connection.setAutoCommit(false);
+            try (PreparedStatement insertRun = connection.prepareStatement(
+                "INSERT OR IGNORE INTO runs (run_id) VALUES (?)")) {
+                insertRun.setString(1, runId);
+                insertRun.executeUpdate();
+            }
+            int next;
+            try (PreparedStatement count = connection.prepareStatement(
+                "SELECT COALESCE(MAX(sample_index) + 1, 0) FROM run_samples WHERE run_id = ?")) {
+                count.setString(1, runId);
+                try (ResultSet results = count.executeQuery()) {
+                    results.next();
+                    next = results.getInt(1);
+                }
+            }
+            try (PreparedStatement insertSample = connection.prepareStatement("""
+                    INSERT INTO run_samples
+                    (run_id, sample_index, time, species_id, live_count)
+                    VALUES (?, ?, ?, ?, ?)
+                    """)) {
+                for (PopulationSample sample : samples) {
+                    insertSample.setString(1, runId);
+                    insertSample.setInt(2, next++);
+                    insertSample.setDouble(3, sample.getTime());
+                    insertSample.setInt(4, sample.getSpeciesId());
+                    insertSample.setInt(5, sample.getLiveCount());
+                    insertSample.addBatch();
+                }
+                insertSample.executeBatch();
+            }
+            connection.commit();
+        } catch (SQLException e) {
+            rollback();
+            throw new IllegalStateException("Could not append to simulation run", e);
+        } finally {
+            restoreAutoCommit();
+        }
+    }
+
+    @Override
+    public void deleteRun(String runId) {
+        try (PreparedStatement delete = connection.prepareStatement("DELETE FROM runs WHERE run_id = ?")) {
+            delete.setString(1, runId);
+            delete.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not delete simulation run", e);
+        }
+    }
+
+    @Override
     public List<String> listRunIds() {
         List<String> runIds = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(

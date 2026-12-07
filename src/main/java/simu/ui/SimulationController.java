@@ -47,6 +47,9 @@ public class SimulationController {
     private record ReplicatorSample(List<ReplicatorInfo> replicators, int total) {
     }
 
+    /** Samples held in memory before they are written to the repository. */
+    static final int DEFAULT_FLUSH_THRESHOLD = 5000;
+
     /** Wall-clock pause between slices, in seconds. */
     private static final double SLICE_WALL_SECONDS = 0.04;
     /** After a stall the simulation catches up at most this many wall-clock seconds' worth of ticks at once (never less than one tick). */
@@ -66,6 +69,10 @@ public class SimulationController {
     private final Set<Integer> knownSpecies = new HashSet<>();
     // Guarded by runLock.
     private final List<PopulationSample> samples = new ArrayList<>();
+    // Guarded by runLock. Once the buffer holds this many samples it is appended to the repository and emptied.
+    private int flushThreshold = DEFAULT_FLUSH_THRESHOLD;
+    // Guarded by runLock. Whether part of the current run is already in the repository.
+    private boolean flushedAny = false;
 
     private final SimulationRepository repo;
     private String runId = "run-" + System.currentTimeMillis();
@@ -220,6 +227,54 @@ public class SimulationController {
         });
         pendingStats.set(engine.speciesStats());
         pendingReplicators.set(sample(engine.replicators()));
+        if (repo != null && samples.size() >= flushThreshold) {
+            flushSamples();
+        }
+    }
+
+    // Caller holds runLock. Keeps the samples in memory if the repository refuses them.
+    private boolean flushSamples() {
+        if (repo == null) {
+            return false;
+        }
+        try {
+            if (!samples.isEmpty()) {
+                repo.appendRunSamples(runId, new ArrayList<>(samples));
+                samples.clear();
+                flushedAny = true;
+            }
+            return true;
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // Caller holds runLock. Throws away the current run, including any part already written.
+    private void discardRun() {
+        if (flushedAny && repo != null) {
+            try {
+                repo.deleteRun(runId);
+            } catch (IllegalStateException e) {
+                e.printStackTrace();
+            }
+        }
+        samples.clear();
+        flushedAny = false;
+    }
+
+    /** Package-private for tests: how many samples are waiting in memory. */
+    int bufferedSamples() {
+        synchronized (runLock) {
+            return samples.size();
+        }
+    }
+
+    /** Package-private for tests: how many samples to hold before writing them out. */
+    void setFlushThreshold(int threshold) {
+        synchronized (runLock) {
+            flushThreshold = threshold;
+        }
     }
 
     private static ReplicatorSample sample(List<ReplicatorInfo> all) {
@@ -284,7 +339,7 @@ public class SimulationController {
     public synchronized void reset() {
         stopWorker();
         synchronized (runLock) {
-            samples.clear();
+            discardRun();
         }
         runId = "run-" + System.currentTimeMillis();
         clearEngineAndNotify();
@@ -314,7 +369,7 @@ public class SimulationController {
 
     /**
      * Checkpoints the current run and config to disk without ending the run: unlike
-     * {@link #stop()}, this keeps the in-memory samples and run ID, so the run carries on.
+     * {@link #stop()}, this keeps the run ID, so the run carries on and later samples are added to it.
      * Safe while running: it waits for the current slice to finish first.
      */
     public synchronized boolean saveNow() {
@@ -323,8 +378,8 @@ public class SimulationController {
         }
         try {
             synchronized (runLock) {
-                if (!samples.isEmpty()) {
-                    repo.saveRun(runId, new ArrayList<>(samples));
+                if (!flushSamples()) {
+                    return false;
                 }
             }
             repo.saveLastConfig(new ConfigSnapshot(SimulationConfig.getInstance().toMap()));
@@ -368,7 +423,7 @@ public class SimulationController {
         paused = true;
         MyEngine fresh;
         synchronized (runLock) {
-            samples.clear();
+            discardRun();
             knownSpecies.clear();
             pending.clear();
             pendingEvents.clear();
@@ -395,9 +450,15 @@ public class SimulationController {
         uiExecutor.execute(this::dispatchPending);
     }
 
+    /** The whole current run's population history: the part already written plus what is still buffered. */
     public List<PopulationSample> snapshotSamples() {
         synchronized (runLock) {
-            return new ArrayList<>(samples);
+            List<PopulationSample> all = new ArrayList<>();
+            if (flushedAny && repo != null) {
+                all.addAll(repo.loadRun(runId));
+            }
+            all.addAll(samples);
+            return all;
         }
     }
 
@@ -406,10 +467,11 @@ public class SimulationController {
             return;
         }
         try {
-            if (!samples.isEmpty()) {
-                repo.saveRun(runId, new ArrayList<>(samples));
-                samples.clear();
-                runId = "run-" + System.currentTimeMillis(); // next Start becomes a new run
+            synchronized (runLock) {
+                if (flushSamples() && flushedAny) {
+                    runId = "run-" + System.currentTimeMillis(); // next Start becomes a new run
+                    flushedAny = false;
+                }
             }
             repo.saveLastConfig(new ConfigSnapshot(SimulationConfig.getInstance().toMap()));
         } catch (Exception e) {
