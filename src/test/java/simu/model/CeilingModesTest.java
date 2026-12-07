@@ -166,9 +166,6 @@ class CeilingModesTest {
     void densityDependentDeathSettlesAWholeSimulationNearCapacityInsteadOfRunningAway() {
         config.setCarryingCapacity(50);
         config.setCeilingMode(CeilingMode.DENSITY_DEPENDENT_DEATH);
-        config.setSeedReproductionRate(25);
-        config.setSeedDeathRate(1);
-        config.setSeedMutationRate(0);
         AtomicInteger peak = new AtomicInteger();
         AtomicInteger last = new AtomicInteger();
         Clock.getInstance().setClock(0);
@@ -178,14 +175,19 @@ class CeilingModesTest {
             peak.accumulateAndGet(total, Math::max);
             last.set(total);
         });
+        // Start from a founding population: a lone founder can die out by chance before it ever breeds.
+        engine.setSimulationTime(1);
+        engine.run();
+        engine.getPopulation().clear();
+        for (int i = 0; i < 40; i++) {
+            engine.getPopulation().add(new Replicator(0, -1, -1, 0, 25, 0, 1, 1, 1, 1));
+        }
         engine.setSimulationTime(400);
 
         engine.run();
 
         assertTrue(peak.get() < 50 * 3, "peaked at " + peak.get() + " for a capacity of 50");
         assertTrue(last.get() > 10, "the population survives, near the capacity (ended at " + last.get() + ")");
-        config.setSeedDeathRate(0.1);
-        config.setSeedMutationRate(0.5);
     }
 
     @Test
