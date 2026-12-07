@@ -95,7 +95,8 @@ flowchart LR
 
 Shortcuts: `Space` start/pause/resume, `S` step, `R` reset, `Ctrl+S` save,
 `Ctrl+O` resume a save, `Ctrl+E` setup, `Ctrl+L` lineage tree, `Ctrl+R` run results. The Arena draws every living replicator: the shape and color show its species, the
-size shows its strength, and a line marks each fight. The leaderboard
+size shows its strength, a line and rings mark each fight, a newborn appears beside its parent, and a mutation
+changes a replicator's shape and color with a pulse. The leaderboard
 selects a species (its traits and Arena record show in the details tab); the
 event log lists kills, deaths, mutations and extinctions and can be filtered.
 

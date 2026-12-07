@@ -27,7 +27,9 @@ import simu.model.SimulationEvent;
  * The Arena: one shape per living replicator. A species has its own shape and color, and a replicator's
  * size shows its strength relative to the rest. Dots drift around and bounce off the walls; newcomers grow
  * in, the dead shrink away (with an optional explosion), and a fight draws a line from the killer to its
- * victim for a moment (a few per update, so a mass cull doesn't bury the arena).
+ * victim for a moment, with rings around the pair (a few per update, so a mass cull doesn't bury the arena); a
+ * culled replicator flashes a ring. A newborn appears beside its parent with a line between them, and a replicator that
+ * mutates changes to its new species' shape and color with a pulse.
  *
  * Everything is painted on a single canvas. Giving each replicator its own scene-graph node made every birth
  * and death trigger a CSS pass over the whole stylesheet, which stalled the UI once populations reached the
@@ -39,7 +41,18 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     private static final double MIN_SIZE = 0.55;
     private static final double SIZE_RANGE = 1.0;
     private static final double FADE_SECONDS = 0.35;
-    private static final double FIGHT_SECONDS = 0.4;
+    private static final double FIGHT_SECONDS = 0.8;
+    private static final double FLASH_SECONDS = 0.5;
+    private static final double BIRTH_SECONDS = 0.8;
+    private static final double MUTATION_SECONDS = 0.7;
+    private static final int MAX_LINKS = 12;
+    private static final int LINKS_PER_UPDATE = 4;
+    private static final double BIRTH_DISTANCE = 22;
+    // Newborns shoot out from the parent at up to this many times normal speed, easing off over a second.
+    private static final double BIRTH_BOOST = 2.5;
+    private static final double WANDER = 1.6;
+    private static final Color WINNER_RING = Color.LIMEGREEN;
+    private static final Color LOSER_RING = Color.TOMATO;
     private static final int MAX_FIGHT_LINES = 20;
     private static final int FIGHTS_PER_UPDATE = 5;
     private static final double EXPLOSION_SIZE = 40;
@@ -47,6 +60,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
 
     private final Map<Integer, Dot> dots = new HashMap<>();
     private final List<Fight> fights = new ArrayList<>();
+    private final List<Link> links = new ArrayList<>();
     private final Map<ReplicatorLook.Shape, double[]> cornerCache = new HashMap<>();
     private final Random random = new Random();
     private final Canvas canvas = new Canvas();
@@ -58,6 +72,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     private boolean moving = true;
     private long lastFrameNanos = 0;
     private int fightsThisUpdate = 0;
+    private int linksThisUpdate = 0;
 
     public PopulationDisplay() {
         setMinSize(200, 200);
@@ -120,12 +135,20 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     public void onReset() {
         dots.clear();
         fights.clear();
+        links.clear();
         sampleNote.setVisible(false);
         render();
     }
 
     @Override
     public void onEvent(SimulationEvent event) {
+        if (event.type() == SimulationEvent.Type.CULL) {
+            Dot culled = dots.get(event.replicatorId());
+            if (culled != null) {
+                culled.flash = FLASH_SECONDS;
+            }
+            return;
+        }
         if (event.type() != SimulationEvent.Type.KILL || fights.size() >= MAX_FIGHT_LINES
             || fightsThisUpdate >= FIGHTS_PER_UPDATE) {
             return;
@@ -142,12 +165,19 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     @Override
     public void onReplicators(List<ReplicatorInfo> replicators, int total) {
         fightsThisUpdate = 0;
+        linksThisUpdate = 0;
         double[] sizes = ReplicatorLook.sizeFractions(replicators.stream().mapToDouble(ReplicatorInfo::strength).toArray());
         Set<Integer> present = new HashSet<>();
         for (int i = 0; i < replicators.size(); i++) {
             ReplicatorInfo info = replicators.get(i);
             present.add(info.id());
-            Dot dot = dots.computeIfAbsent(info.id(), id -> spawn(info));
+            Dot dot = dots.get(info.id());
+            if (dot == null) {
+                dot = spawn(info);
+                dots.put(info.id(), dot);
+            } else if (dot.speciesId != info.speciesId()) {
+                dot.changeSpecies(info.speciesId(), cornerCache);
+            }
             dot.sizeFraction = sizes[i];
         }
         for (Dot dot : dots.values()) {
@@ -159,18 +189,27 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         sampleNote.setText(String.format(Locale.ROOT, "Showing %d of %d replicators", replicators.size(), total));
     }
 
+    // A newborn appears beside its parent when the parent is on screen, with a line linking the two for a moment.
     private Dot spawn(ReplicatorInfo info) {
         double width = Math.max(getWidth(), 200);
         double height = Math.max(getHeight(), 200);
         double angle = random.nextDouble() * Math.PI * 2;
         double speed = 40 + random.nextDouble() * 70;
-        ReplicatorLook.Shape look = ReplicatorLook.shapeFor(info.speciesId());
-        double[] corners = cornerCache.computeIfAbsent(look, l -> ReplicatorLook.corners(l, BASE_RADIUS * 1.2));
-        Color color = UiHelpers.speciesColor(info.speciesId());
+        Dot parent = dots.get(info.parentId());
+        double x = BASE_RADIUS + random.nextDouble() * (width - 2 * BASE_RADIUS);
+        double y = BASE_RADIUS + random.nextDouble() * (height - 2 * BASE_RADIUS);
+        if (parent != null) {
+            x = Math.max(BASE_RADIUS, Math.min(width - BASE_RADIUS, parent.x + Math.cos(angle) * BIRTH_DISTANCE));
+            y = Math.max(BASE_RADIUS, Math.min(height - BASE_RADIUS, parent.y + Math.sin(angle) * BIRTH_DISTANCE));
+        }
 
-        return new Dot(info.id(), info.speciesId(), look, corners, color,
-            BASE_RADIUS + random.nextDouble() * (width - 2 * BASE_RADIUS),
-            BASE_RADIUS + random.nextDouble() * (height - 2 * BASE_RADIUS), Math.cos(angle) * speed, Math.sin(angle) * speed);
+        Dot dot = new Dot(info.id(), info.speciesId(), x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, cornerCache);
+        dot.born = BIRTH_SECONDS;
+        if (parent != null && links.size() < MAX_LINKS && linksThisUpdate < LINKS_PER_UPDATE) {
+            links.add(new Link(parent, dot));
+            linksThisUpdate++;
+        }
+        return dot;
     }
 
     private void startDying(Dot dot) {
@@ -210,8 +249,15 @@ public class PopulationDisplay extends Pane implements SimulationListener {
                 dot.presence = Math.min(1, dot.presence + dt / FADE_SECONDS);
             }
             if (moving && room) {
-                dot.x += dot.vx * dt;
-                dot.y += dot.vy * dt;
+                double turn = (random.nextDouble() - 0.5) * 2 * WANDER * dt;
+                double cos = Math.cos(turn);
+                double sin = Math.sin(turn);
+                double vx = dot.vx * cos - dot.vy * sin;
+                dot.vy = dot.vx * sin + dot.vy * cos;
+                dot.vx = vx;
+                double boost = 1 + BIRTH_BOOST * Math.min(1, dot.born / BIRTH_SECONDS);
+                dot.x += dot.vx * boost * dt;
+                dot.y += dot.vy * boost * dt;
                 if (dot.x <= BASE_RADIUS || dot.x >= width - BASE_RADIUS) {
                     dot.vx *= -1;
                 }
@@ -224,22 +270,40 @@ public class PopulationDisplay extends Pane implements SimulationListener {
             return false;
         });
         fights.removeIf(fight -> (fight.age += dt) >= FIGHT_SECONDS);
+        links.removeIf(link -> (link.age += dt) >= BIRTH_SECONDS);
+        for (Dot dot : dots.values()) {
+            dot.flash = Math.max(0, dot.flash - dt);
+            dot.born = Math.max(0, dot.born - dt);
+            dot.mutated = Math.max(0, dot.mutated - dt);
+        }
     }
 
     private void render() {
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        gc.setLineWidth(1.5);
         for (Fight fight : fights) {
-            gc.setGlobalAlpha(0.8 * (1 - fight.age / FIGHT_SECONDS));
+            double fade = 1 - fight.age / FIGHT_SECONDS;
+            gc.setGlobalAlpha(fade);
+            gc.setLineWidth(2.5);
             gc.setStroke(fight.winner.color);
             gc.strokeLine(fight.winner.x, fight.winner.y, fight.loser.x, fight.loser.y);
+            gc.setLineWidth(2);
+            ring(fight.winner, WINNER_RING, 11);
+            ring(fight.loser, LOSER_RING, 11);
+        }
+
+        gc.setLineWidth(1.5);
+        for (Link link : links) {
+            gc.setGlobalAlpha(0.9 * (1 - link.age / BIRTH_SECONDS));
+            gc.setStroke(link.child.color);
+            gc.strokeLine(link.parent.x, link.parent.y, link.child.x, link.child.y);
         }
 
         gc.setLineWidth(0.8);
         for (Dot dot : dots.values()) {
             double ease = dot.presence * dot.presence * (3 - 2 * dot.presence);
-            double scale = (MIN_SIZE + SIZE_RANGE * dot.sizeFraction) * (0.3 + 0.7 * ease);
+            double pulse = dot.mutated > 0 ? 1 + 0.5 * Math.sin(Math.PI * (1 - dot.mutated / MUTATION_SECONDS)) : 1;
+            double scale = (MIN_SIZE + SIZE_RANGE * dot.sizeFraction) * (0.3 + 0.7 * ease) * pulse;
             gc.setGlobalAlpha(ease);
             gc.setFill(dot.color);
             gc.setStroke(dot.stroke);
@@ -259,15 +323,42 @@ public class PopulationDisplay extends Pane implements SimulationListener {
                 gc.strokePolygon(xs, ys, n);
             }
         }
+        gc.setLineWidth(2);
+        for (Dot dot : dots.values()) {
+            if (dot.born > 0) {
+                double progress = 1 - dot.born / BIRTH_SECONDS;
+                gc.setGlobalAlpha(1 - progress);
+                ring(dot, dot.color, 4 + 12 * progress);
+            }
+            if (dot.mutated > 0) {
+                double progress = 1 - dot.mutated / MUTATION_SECONDS;
+                gc.setGlobalAlpha(1 - progress);
+                gc.setLineWidth(3);
+                ring(dot, dot.color, 8 + 18 * progress);
+                ring(dot, Color.WHITE, 5 + 10 * progress);
+                gc.setLineWidth(2);
+            }
+            if (dot.flash > 0) {
+                double progress = 1 - dot.flash / FLASH_SECONDS;
+                gc.setGlobalAlpha(1 - progress);
+                ring(dot, LOSER_RING, 6 + 14 * progress);
+            }
+        }
         gc.setGlobalAlpha(1);
+    }
+
+    private void ring(Dot dot, Color color, double radius) {
+        gc.setStroke(color);
+        gc.strokeOval(dot.x - radius, dot.y - radius, 2 * radius, 2 * radius);
     }
 
     private static final class Dot {
         private final int id;
-        private final ReplicatorLook.Shape look;
-        private final double[] corners;
-        private final Color color;
-        private final Color stroke;
+        private int speciesId;
+        private ReplicatorLook.Shape look;
+        private double[] corners;
+        private Color color;
+        private Color stroke;
         private double x;
         private double y;
         // Pixels per second, so speed doesn't depend on the monitor's refresh rate.
@@ -277,18 +368,43 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         private double presence = 0;
         private double sizeFraction = 0.5;
         private boolean dying = false;
+        // Seconds left of each effect: the ring that marks a cull, a birth, and a mutation.
+        private double flash = 0;
+        private double born = 0;
+        private double mutated = 0;
 
-        Dot(int id, int speciesId, ReplicatorLook.Shape look, double[] corners, Color color,
-                double x, double y, double vx, double vy) {
+        Dot(int id, int speciesId, double x, double y, double vx, double vy, Map<ReplicatorLook.Shape, double[]> cache) {
             this.id = id;
-            this.look = look;
-            this.corners = corners;
-            this.color = color;
-            this.stroke = color.darker();
             this.x = x;
             this.y = y;
             this.vx = vx;
             this.vy = vy;
+            apply(speciesId, cache);
+        }
+
+        // A mutation makes a new species, so the dot takes on its shape and color and pulses.
+        void changeSpecies(int newSpeciesId, Map<ReplicatorLook.Shape, double[]> cache) {
+            apply(newSpeciesId, cache);
+            mutated = MUTATION_SECONDS;
+        }
+
+        private void apply(int newSpeciesId, Map<ReplicatorLook.Shape, double[]> cache) {
+            speciesId = newSpeciesId;
+            look = ReplicatorLook.shapeFor(newSpeciesId);
+            corners = cache.computeIfAbsent(look, l -> ReplicatorLook.corners(l, BASE_RADIUS * 1.2));
+            color = UiHelpers.speciesColor(newSpeciesId);
+            stroke = color.darker();
+        }
+    }
+
+    private static final class Link {
+        private final Dot parent;
+        private final Dot child;
+        private double age = 0;
+
+        Link(Dot parent, Dot child) {
+            this.parent = parent;
+            this.child = child;
         }
     }
 

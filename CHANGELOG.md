@@ -55,6 +55,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - The Arena draws one shape per living replicator: a shape and color per species, a size that shows its strength
   relative to the rest, and a short line from the killer to its victim when a fight happens. (#56, #57)
 - `SimulationRepository.appendRunSamples` and `deleteRun`, so a run can be written in pieces. (#62)
+- Arena animations for every kind of change: fights get a brighter, longer line with a green ring on the winner and a red ring
+  on the loser, culled replicators flash a ring, a newborn pops out beside its parent with a line between them, and a replicator
+  that mutates takes on its new species' shape and color with a pulse. (#58)
 
 ### Fixed
 
@@ -87,6 +90,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   now rises toward the reproduction rate as the population nears capacity, so births and deaths balance at the capacity.
 - Per-replicator samples for the UI are taken from the population directly (`MyEngine.replicators(max)`) instead of copying
   every replicator first, so a very large population costs no more per slice than a small one.
+- Arena dots kept their original species' shape and color after mutating into a new species; they now change with it.
 
 ### Changed
 
