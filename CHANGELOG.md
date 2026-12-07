@@ -60,6 +60,10 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   that mutates takes on its new species' shape and color with a pulse. (#58)
 - Effects menu in the menu bar: fight lines and rings, cull flashes, births, mutation pulses and explosions can each be switched off,
   with "Turn all on" and "Turn all off". The Explosions checkbox moved there from the control bar.
+- Startup splash: a poster with music shows for 3 seconds before the main window, and a click or any key skips it. Based on Tara's
+  original, with a screen-fit poster, a fade-out, no crash if the poster or music is missing or can't be played (the splash is then
+  silent or skipped), and `-Dreplicator.skipSplash=true` to skip it. The music is a 6-second WAV: JavaFX's MP3 support needs codecs
+  many Linux systems lack, and the original 108-second MP3 was 4 MB for a 3-second splash.
 
 ### Fixed
 
