@@ -31,7 +31,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 ## 3. JavaFX visualization
 
 - [x] #20 Define the `SimulationSnapshot` data shape
-- [ ] #21 Implement `PopulationChartView`
+- [x] #21 Implement `PopulationChartView`
 - [x] #22 Species leaderboard (replaces the planned `VoidView`)
 - [ ] #23 Implement `SimulatorApp` layout and wiring
 

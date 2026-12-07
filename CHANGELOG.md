@@ -61,9 +61,15 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - The controller re-reported every species that ever existed on every tick, slowing long runs; each
   extinct species is now reported once.
 - The leaderboard rebuilt its rows constantly, so the first click on a species never registered.
+- The population chart showed a 2-second window and redrew every frame, so it flickered and had no readable
+  axis; it now shows a 120-tick window of the biggest species, redrawn about 8 times a second.
+- Arena dots moved a fixed distance per frame, so their speed followed the monitor's refresh rate; they now
+  move by elapsed time and fade in and out. Explosions play on death only.
 
 ### Changed
 
+- The UI uses ticks everywhere (header, chart axis, event log, CSV) instead of a tick count next to a
+  mm:ss clock that showed the same number.
 - Removed the unused `TestRepository` stub.
 - `ArenaStation` only runs in the Arena fights ceiling mode; `SpawnStation` and `DeathStation` honour
   the other modes. `SpawnStation` now reads the config, so its tests pass a real one.

@@ -1,249 +1,209 @@
-
 package simu.ui;
 
-import java.util.Map;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.List;
+import java.util.Map;
 
 import javafx.animation.AnimationTimer;
 import javafx.scene.Node;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.paint.Color;
 
-public class PopulationChartView extends LineChart<Number, Number>
-    implements SimulationListener {
+/**
+ * Population over time for the largest species. Shows a sliding window of the last
+ * {@value #WINDOW_TICKS} ticks and only the {@value #MAX_SERIES} biggest species (the leaderboard
+ * lists the rest), so the plot stays readable however many species exist.
+ *
+ * Snapshots are collected as they arrive but the chart is redrawn only about 8 times a second;
+ * redrawing every frame flickers.
+ */
+public class PopulationChartView extends LineChart<Number, Number> implements SimulationListener {
 
-    private static final double TIME_WINDOW = 2.0;
-    private static final double TICK_UNIT = 0.2;
+    private static final int WINDOW_TICKS = 120;
+    private static final int MAX_SERIES = 8;
+    private static final int MAX_POINTS_PER_SPECIES = 600;
+    private static final long REFRESH_NANOS = 125_000_000L;
 
-    private static final int MAX_POINTS_PER_SERIES = 300;
-
-    // One chart series per species
-    private final Map<Integer, XYChart.Series<Number, Number>> speciesSeries =
-        new HashMap<>();
-
-    // Latest snapshot waiting to be processed for each species
-    private final ConcurrentHashMap<Integer, SimulationSnapshot> pendingUpdates =
-        new ConcurrentHashMap<>();
+    private final Map<Integer, SimulationSnapshot> pending = new HashMap<>();
+    // (time, count) points per species inside the window, oldest first.
+    private final Map<Integer, Deque<double[]>> history = new HashMap<>();
+    private final Map<Integer, Integer> latestCount = new HashMap<>();
+    private final Map<Integer, XYChart.Series<Number, Number>> shown = new HashMap<>();
 
     private final AnimationTimer animationTimer;
-
+    private long lastRefresh = 0;
     private double latestTime = 0;
+    private double appliedTickUnit = -1;
 
     public PopulationChartView(NumberAxis xAxis, NumberAxis yAxis) {
         super(xAxis, yAxis);
 
-        setTitle("Population Over Time");
-        setLegendVisible(true);
-
+        setTitle(null);
+        setLegendVisible(false);
         setAnimated(false);
         setCreateSymbols(false);
-
         setAlternativeRowFillVisible(false);
         setHorizontalGridLinesVisible(true);
-        setVerticalGridLinesVisible(true);
+        setVerticalGridLinesVisible(false);
 
-        // Configure X-axis
         xAxis.setAutoRanging(false);
+        xAxis.setMinorTickCount(0);
+        xAxis.setAnimated(false);
+        double window = WINDOW_TICKS;
         xAxis.setLowerBound(0);
-        xAxis.setUpperBound(TIME_WINDOW);
-        xAxis.setTickUnit(TICK_UNIT);
+        xAxis.setUpperBound(window);
+        applyTickUnit(xAxis, window);
 
-        // Configure Y-axis
         yAxis.setAutoRanging(true);
+        yAxis.setForceZeroInRange(true);
+        yAxis.setMinorTickCount(0);
+        yAxis.setAnimated(false);
 
-        // Process updates once per JavaFX frame
         animationTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                processPendingUpdates();
+                if (now - lastRefresh >= REFRESH_NANOS) {
+                    lastRefresh = now;
+                    refresh();
+                }
             }
         };
-
         animationTimer.start();
     }
 
     @Override
     public void onSnapshot(SimulationSnapshot snapshot) {
-
-        // Called by the simulation thread.
-        // Keep only the latest update for each species.
-        pendingUpdates.put(snapshot.getSpeciesId(), snapshot);
+        pending.put(snapshot.getSpeciesId(), snapshot);
     }
 
-    private void processPendingUpdates() {
-
-        boolean receivedUpdates = false;
-
-        for (Map.Entry<Integer, SimulationSnapshot> entry
-            : pendingUpdates.entrySet()) {
-
-            int speciesId = entry.getKey();
-            SimulationSnapshot snapshot = entry.getValue();
-
-            // Remove only if this is still the latest snapshot.
-            if (pendingUpdates.remove(speciesId, snapshot)) {
-
-                receivedUpdates = true;
-
-                latestTime = Math.max(
-                    latestTime,
-                    snapshot.getSimulatedTime()
-                );
-
-                updateSpecies(
-                    speciesId,
-                    snapshot.getSimulatedTime(),
-                    snapshot.getLiveCount()
-                );
-            }
-        }
-
-        if (receivedUpdates) {
-            updateXAxis();
-            removeOldPoints();
-            applySeriesColors();
-        }
-    }
-
-    private void updateSpecies(
-        int speciesId,
-        double time,
-        int population) {
-
-        XYChart.Series<Number, Number> series =
-            speciesSeries.computeIfAbsent(speciesId, id -> {
-
-                XYChart.Series<Number, Number> newSeries =
-                    new XYChart.Series<>();
-
-                newSeries.setName("Species " + id);
-
-                getData().add(newSeries);
-
-                return newSeries;
-            });
-
-        var data = series.getData();
-
-        // Avoid duplicate timestamps
-        if (!data.isEmpty()) {
-
-            XYChart.Data<Number, Number> lastPoint =
-                data.get(data.size() - 1);
-
-            double lastTime =
-                lastPoint.getXValue().doubleValue();
-
-            if (time < lastTime) {
-                return;
-            }
-
-            if (time == lastTime) {
-                lastPoint.setYValue(population);
-                return;
-            }
-        }
-
-        data.add(new XYChart.Data<>(time, population));
-
-        // Limit the number of points
-        while (data.size() > MAX_POINTS_PER_SERIES) {
-            data.remove(0);
-        }
-    }
-
-    private void updateXAxis() {
-
+    @Override
+    public void onReset() {
+        pending.clear();
+        history.clear();
+        latestCount.clear();
+        shown.clear();
+        getData().clear();
+        latestTime = 0;
         NumberAxis xAxis = (NumberAxis) getXAxis();
-
-        double minTime = Math.max(0, latestTime - TIME_WINDOW);
-        double maxTime = Math.max(TIME_WINDOW, latestTime);
-
-        xAxis.setLowerBound(minTime);
-        xAxis.setUpperBound(maxTime);
-    }
-
-    private void removeOldPoints() {
-
-        double minTime = Math.max(0, latestTime - TIME_WINDOW);
-
-        for (XYChart.Series<Number, Number> series
-            : speciesSeries.values()) {
-
-            var data = series.getData();
-
-            while (!data.isEmpty()) {
-
-                double pointTime = data.get(0)
-                    .getXValue()
-                    .doubleValue();
-
-                if (pointTime >= minTime) {
-                    break;
-                }
-
-                data.remove(0);
-            }
-
-            while (data.size() > MAX_POINTS_PER_SERIES) {
-                data.remove(0);
-            }
-        }
-    }
-
-    // Get the same colour used by VoidView
-    private Color getSpeciesColor(int speciesId) {
-        return SpeciesColors.forSpecies(speciesId);
-    }
-
-    private String toHex(Color color) {
-
-        return String.format(
-            "#%02X%02X%02X",
-            (int) Math.round(color.getRed() * 255),
-            (int) Math.round(color.getGreen() * 255),
-            (int) Math.round(color.getBlue() * 255)
-        );
-    }
-
-    // Apply matching colours to chart lines and legend symbols
-    private void applySeriesColors() {
-
-        for (Map.Entry<Integer, XYChart.Series<Number, Number>> entry
-            : speciesSeries.entrySet()) {
-
-            int speciesId = entry.getKey();
-
-            XYChart.Series<Number, Number> series = entry.getValue();
-
-            String color = toHex(getSpeciesColor(speciesId));
-
-            Node seriesNode = series.getNode();
-
-            if (seriesNode != null) {
-                seriesNode.setStyle(
-                    "-fx-stroke: " + color + ";"
-                );
-            }
-
-            // Colour any data symbols if JavaFX creates them
-            for (XYChart.Data<Number, Number> point : series.getData()) {
-
-                Node node = point.getNode();
-
-                if (node != null) {
-                    node.setStyle(
-                        "-fx-background-color: " + color + ";"
-                    );
-                }
-            }
-        }
+        double window = WINDOW_TICKS;
+        xAxis.setLowerBound(0);
+        xAxis.setUpperBound(window);
+        applyTickUnit(xAxis, window);
     }
 
     public void stopAnimation() {
         animationTimer.stop();
+    }
+
+    private void refresh() {
+        if (pending.isEmpty()) {
+            return;
+        }
+        pending.values().forEach(this::record);
+        pending.clear();
+
+        double window = WINDOW_TICKS;
+        double minTime = Math.max(0, latestTime - window);
+        pruneHistory(minTime);
+        syncSeries();
+
+        NumberAxis xAxis = (NumberAxis) getXAxis();
+        xAxis.setLowerBound(minTime);
+        xAxis.setUpperBound(Math.max(window, latestTime));
+        applyTickUnit(xAxis, window);
+        colorSeries();
+    }
+
+    private void record(SimulationSnapshot snap) {
+        int id = snap.getSpeciesId();
+        double time = Ticks.of(snap.getSimulatedTime());
+        latestTime = Math.max(latestTime, time);
+        latestCount.put(id, snap.getLiveCount());
+
+        Deque<double[]> points = history.computeIfAbsent(id, k -> new ArrayDeque<>());
+        double[] last = points.peekLast();
+        if (last != null && time < last[0]) {
+            return;
+        }
+        if (last != null && time == last[0]) {
+            last[1] = snap.getLiveCount();
+            return;
+        }
+        points.addLast(new double[] {time, snap.getLiveCount()});
+        while (points.size() > MAX_POINTS_PER_SPECIES) {
+            points.removeFirst();
+        }
+    }
+
+    private void pruneHistory(double minTime) {
+        history.entrySet().removeIf(entry -> {
+            Deque<double[]> points = entry.getValue();
+            while (!points.isEmpty() && points.peekFirst()[0] < minTime) {
+                points.removeFirst();
+            }
+            boolean gone = points.isEmpty() || (latestCount.getOrDefault(entry.getKey(), 0) == 0
+                && points.peekLast()[0] < minTime);
+            if (gone) {
+                latestCount.remove(entry.getKey());
+            }
+            return gone;
+        });
+    }
+
+    private void syncSeries() {
+        List<Integer> ranked = new ArrayList<>();
+        for (Map.Entry<Integer, Integer> e : latestCount.entrySet()) {
+            if (e.getValue() > 0 && history.containsKey(e.getKey())) {
+                ranked.add(e.getKey());
+            }
+        }
+        ranked.sort(Comparator.comparingInt((Integer id) -> latestCount.get(id)).reversed());
+        final List<Integer> top = ranked.size() > MAX_SERIES ? ranked.subList(0, MAX_SERIES) : ranked;
+
+        shown.entrySet().removeIf(entry -> {
+            if (top.contains(entry.getKey())) {
+                return false;
+            }
+            getData().remove(entry.getValue());
+            return true;
+        });
+
+        for (int id : top) {
+            XYChart.Series<Number, Number> series = shown.get(id);
+            if (series == null) {
+                series = new XYChart.Series<>();
+                series.setName("Species " + id);
+                shown.put(id, series);
+                getData().add(series);
+            }
+            List<XYChart.Data<Number, Number>> data = new ArrayList<>();
+            for (double[] p : history.get(id)) {
+                data.add(new XYChart.Data<>(p[0], p[1]));
+            }
+            series.getData().setAll(data);
+        }
+    }
+
+    private void colorSeries() {
+        for (Map.Entry<Integer, XYChart.Series<Number, Number>> entry : shown.entrySet()) {
+            Node line = entry.getValue().getNode();
+            if (line != null) {
+                line.setStyle("-fx-stroke: " + UiHelpers.webColor(UiHelpers.speciesColor(entry.getKey()))
+                    + "; -fx-stroke-width: 2px;");
+            }
+        }
+    }
+
+    private void applyTickUnit(NumberAxis axis, double window) {
+        double step = ChartScale.tickStep(window);
+        if (step != appliedTickUnit) {
+            appliedTickUnit = step;
+            axis.setTickUnit(step);
+        }
     }
 }

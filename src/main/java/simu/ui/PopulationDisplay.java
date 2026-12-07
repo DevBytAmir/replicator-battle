@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import javafx.animation.AnimationTimer;
 import javafx.animation.PauseTransition;
@@ -18,30 +16,27 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
+import simu.model.LineageRegistry;
 
 public class PopulationDisplay extends Pane implements SimulationListener {
 
     private static final int MAX_DOTS = 100;
     private static final double DOT_RADIUS = 5;
     private boolean explosionsEnabled = false;
+    private volatile boolean moving = true;
     private static final double EXPLOSION_SIZE = 40;
     private static final double EXPLOSION_DURATION = 700;
+    private static final double FADE_SECONDS = 0.35;
 
-    // Latest populations received from the simulation
-    private final Map<Integer, Integer> pendingPopulations =
-        new ConcurrentHashMap<>();
-
-    private final Map<Integer, Integer> populations =
-        new HashMap<>();
-
-    private final AtomicBoolean populationsDirty =
-        new AtomicBoolean(false);
+    private final Map<Integer, Integer> populations = new HashMap<>();
+    private boolean populationsDirty = false;
 
     private final List<Dot> dots = new ArrayList<>();
 
     private final Random random = new Random();
 
     private final AnimationTimer animationTimer;
+    private long lastFrameNanos = 0;
 
     private final Image explosionImage;
 
@@ -50,7 +45,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         setMinSize(200, 200);
         setPrefSize(600, 400);
 
-        setStyle("-fx-background-color: white;");
+        getStyleClass().add("arena-canvas");
 
         // Load GIF once
         var resource = getClass().getResource(
@@ -74,59 +69,75 @@ public class PopulationDisplay extends Pane implements SimulationListener {
             @Override
             public void handle(long now) {
 
-                // Process latest population data
-                if (populationsDirty.getAndSet(false)) {
+                double dt = lastFrameNanos == 0
+                    ? 0
+                    : Math.min(0.05, (now - lastFrameNanos) / 1_000_000_000.0);
+                lastFrameNanos = now;
 
-                    populations.clear();
-                    populations.putAll(pendingPopulations);
-
+                if (populationsDirty) {
+                    populationsDirty = false;
                     updateDots();
                 }
 
-                // Animate dots
-                moveDots();
+                animateDots(dt);
             }
         };
 
         animationTimer.start();
     }
 
-    //toggle
     public void setExplosionsEnabled(boolean enabled) {
         this.explosionsEnabled = enabled;
+    }
+
+    /** Freezes/resumes dot movement; doesn't stop the timer (snapshots may still arrive while paused). */
+    public void setMoving(boolean moving) {
+        this.moving = moving;
+    }
+
+    @Override
+    public void onReset() {
+        populations.clear();
+        for (Dot dot : dots) {
+            getChildren().remove(dot.circle);
+        }
+        dots.clear();
     }
 
     private static class Dot {
 
         Circle circle;
 
-        double dx;
-        double dy;
+        // Velocity in pixels per second, so speed doesn't depend on the monitor's refresh rate.
+        double vx;
+        double vy;
 
         int speciesId;
 
-        Dot(Circle circle, double dx, double dy, int speciesId) {
+        // 0 -> 1 while the dot grows in; 1 -> 0 while a dying dot fades out.
+        double presence = 0;
+        boolean dying = false;
+
+        Dot(Circle circle, double vx, double vy, int speciesId) {
 
             this.circle = circle;
-            this.dx = dx;
-            this.dy = dy;
+            this.vx = vx;
+            this.vy = vy;
             this.speciesId = speciesId;
         }
     }
 
-    // Receive simulation updates
     @Override
     public void onSnapshot(SimulationSnapshot snapshot) {
 
-        pendingPopulations.put(
-            snapshot.getSpeciesId(),
-            Math.max(0, snapshot.getLiveCount())
-        );
-
-        populationsDirty.set(true);
+        if (snapshot.getLiveCount() > 0) {
+            populations.put(snapshot.getSpeciesId(), snapshot.getLiveCount());
+        } else {
+            populations.remove(snapshot.getSpeciesId());
+        }
+        populationsDirty = true;
     }
 
-    // Update dots to match actual populations
     private void updateDots() {
 
         Map<Integer, Integer> sorted = new TreeMap<>(populations);
@@ -192,7 +203,9 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         Map<Integer, Integer> currentCounts = new HashMap<>();
 
         for (Dot dot : dots) {
-            currentCounts.merge(dot.speciesId, 1, Integer::sum);
+            if (!dot.dying) {
+                currentCounts.merge(dot.speciesId, 1, Integer::sum);
+            }
         }
 
         // Add or remove dots to match target populations
@@ -215,25 +228,13 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         }
 
         // Remove dots belonging to species no longer present
-        for (int i = dots.size() - 1; i >= 0; i--) {
-
-            Dot dot = dots.get(i);
-
-            if (!targetCounts.containsKey(dot.speciesId)) {
-
-                showExplosion(
-                    dot.circle.getCenterX(),
-                    dot.circle.getCenterY()
-                );
-
-                getChildren().remove(dot.circle);
-
-                dots.remove(i);
+        for (Dot dot : dots) {
+            if (!dot.dying && !targetCounts.containsKey(dot.speciesId)) {
+                startDying(dot);
             }
         }
     }
 
-    // Create a new dot
     private void addDot(int speciesId) {
 
         Circle circle = new Circle(
@@ -255,7 +256,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         );
 
         double angle = random.nextDouble() * Math.PI * 2;
-        double speed = 1 + random.nextDouble() * 2;
+        double speed = 40 + random.nextDouble() * 70;
 
         Dot dot = new Dot(
             circle,
@@ -264,42 +265,31 @@ public class PopulationDisplay extends Pane implements SimulationListener {
             speciesId
         );
 
+        // Starts invisible and grows in (see animateDots) instead of popping into existence.
+        circle.setOpacity(0);
+        circle.setScaleX(0.3);
+        circle.setScaleY(0.3);
+
         dots.add(dot);
 
         getChildren().add(circle);
-
-        // Explosion when a new dot appears
-        showExplosion(
-            circle.getCenterX(),
-            circle.getCenterY()
-        );
     }
 
-    // Remove one dot of a particular species
     private void removeDot(int speciesId) {
 
-        for (int i = 0; i < dots.size(); i++) {
-
-            Dot dot = dots.get(i);
-
-            if (dot.speciesId == speciesId) {
-
-                // Explosion at the dot's last position
-                showExplosion(
-                    dot.circle.getCenterX(),
-                    dot.circle.getCenterY()
-                );
-
-                getChildren().remove(dot.circle);
-
-                dots.remove(i);
-
+        for (Dot dot : dots) {
+            if (dot.speciesId == speciesId && !dot.dying) {
+                startDying(dot);
                 return;
             }
         }
     }
 
-    // explode
+    private void startDying(Dot dot) {
+        dot.dying = true;
+        showExplosion(dot.circle.getCenterX(), dot.circle.getCenterY());
+    }
+
     private void showExplosion(double x, double y) {
         if (!explosionsEnabled || explosionImage == null || explosionImage.isError()) {
             return;
@@ -329,54 +319,54 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         removalTimer.play();
     }
 
-    // Consistent colours with VoidView
     private Color getSpeciesColor(int speciesId) {
-        return SpeciesColors.forSpecies(speciesId);
+        return Color.web(LineageRegistry.getInstance().getColor(speciesId));
     }
 
-    // Move all dots
-    private void moveDots() {
+    // Advance every dot by the elapsed time: movement (unless frozen) and grow-in / fade-out.
+    private void animateDots(double dt) {
 
         double width = getWidth();
         double height = getHeight();
+        boolean room = width > DOT_RADIUS * 2 && height > DOT_RADIUS * 2;
 
-        if (width <= DOT_RADIUS * 2 ||
-            height <= DOT_RADIUS * 2) {
-            return;
-        }
+        for (int i = dots.size() - 1; i >= 0; i--) {
 
-        for (Dot dot : dots) {
-
+            Dot dot = dots.get(i);
             Circle circle = dot.circle;
 
-            double x = circle.getCenterX() + dot.dx;
-            double y = circle.getCenterY() + dot.dy;
+            if (dot.dying) {
+                dot.presence -= dt / FADE_SECONDS;
+                if (dot.presence <= 0) {
+                    getChildren().remove(circle);
+                    dots.remove(i);
+                    continue;
+                }
+            } else if (dot.presence < 1) {
+                dot.presence = Math.min(1, dot.presence + dt / FADE_SECONDS);
+            }
+            double ease = dot.presence * dot.presence * (3 - 2 * dot.presence);
+            circle.setOpacity(ease);
+            double scale = 0.3 + 0.7 * ease;
+            circle.setScaleX(scale);
+            circle.setScaleY(scale);
 
-            // Horizontal collision
-            if (x <= DOT_RADIUS ||
-                x >= width - DOT_RADIUS) {
-                dot.dx *= -1;
+            if (!moving || !room) {
+                continue;
             }
 
-            // Vertical collision
-            if (y <= DOT_RADIUS ||
-                y >= height - DOT_RADIUS) {
-                dot.dy *= -1;
+            double x = circle.getCenterX() + dot.vx * dt;
+            double y = circle.getCenterY() + dot.vy * dt;
+
+            if (x <= DOT_RADIUS || x >= width - DOT_RADIUS) {
+                dot.vx *= -1;
+            }
+            if (y <= DOT_RADIUS || y >= height - DOT_RADIUS) {
+                dot.vy *= -1;
             }
 
-            // Keep dots inside the display
-            x = Math.max(
-                DOT_RADIUS,
-                Math.min(width - DOT_RADIUS, x)
-            );
-
-            y = Math.max(
-                DOT_RADIUS,
-                Math.min(height - DOT_RADIUS, y)
-            );
-
-            circle.setCenterX(x);
-            circle.setCenterY(y);
+            circle.setCenterX(Math.max(DOT_RADIUS, Math.min(width - DOT_RADIUS, x)));
+            circle.setCenterY(Math.max(DOT_RADIUS, Math.min(height - DOT_RADIUS, y)));
         }
     }
 
