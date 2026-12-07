@@ -20,8 +20,6 @@ import java.util.Map;
  *
  * Methods are synchronized because the worker thread registers new
  * species while the UI thread reads them.
- *
- * See issue #9.
  */
 public final class LineageRegistry {
 
@@ -41,6 +39,11 @@ public final class LineageRegistry {
         reset();
     }
 
+    /**
+     * Returns the single registry.
+     *
+     * @return the registry
+     */
     public static synchronized LineageRegistry getInstance() {
         if (instance == null) {
             instance = new LineageRegistry();
@@ -48,6 +51,12 @@ public final class LineageRegistry {
         return instance;
     }
 
+    /**
+     * Registers a new species that mutated from {@code parentSpeciesId}, and gives it a color.
+     *
+     * @param parentSpeciesId the species the new one mutates from
+     * @return the new species' id
+     */
     public synchronized int registerMutation(int parentSpeciesId) {
         if (!lineage.containsKey(parentSpeciesId)) {
             throw new IllegalArgumentException("Unknown parent species: " + parentSpeciesId);
@@ -139,6 +148,13 @@ public final class LineageRegistry {
         colors.put(0, hsbToHex(210f, ROOT_SATURATION, ROOT_BRIGHTNESS));
     }
 
+    /**
+     * Replaces the whole registry with a saved one.
+     *
+     * @param savedLineage species id to parent species id
+     * @param savedColors species id to "#RRGGBB"
+     * @param savedNextSpeciesId the id the next new species gets
+     */
     public synchronized void restore(Map<Integer, Integer> savedLineage, Map<Integer, String> savedColors,
             int savedNextSpeciesId) {
         lineage.clear();
@@ -148,14 +164,30 @@ public final class LineageRegistry {
         nextSpeciesId = savedNextSpeciesId;
     }
 
+    /**
+     * Returns an unmodifiable copy of every species' color.
+     *
+     * @return species id to "#RRGGBB"
+     */
     public synchronized Map<Integer, String> getColorMap() {
         return Collections.unmodifiableMap(new HashMap<>(colors));
     }
 
+    /**
+     * Returns the id the next new species will get.
+     *
+     * @return the next id
+     */
     public synchronized int getNextSpeciesId() {
         return nextSpeciesId;
     }
 
+    /**
+     * Returns the species a species mutated from.
+     *
+     * @param speciesId the species
+     * @return the parent species id, or -1 for the seed species
+     */
     public synchronized int getParentSpeciesId(int speciesId) {
         Integer parentId = lineage.get(speciesId);
         if (parentId == null) {
@@ -164,12 +196,21 @@ public final class LineageRegistry {
         return parentId;
     }
 
-    /** An unmodifiable copy of the lineage at the time of the call. */
+    /**
+     * An unmodifiable copy of the lineage at the time of the call.
+     *
+     * @return species id to parent species id
+     */
     public synchronized Map<Integer, Integer> getLineageMap() {
         return Collections.unmodifiableMap(new HashMap<>(lineage));
     }
 
-    /** Display color for a species, as "#RRGGBB". */
+    /**
+     * Display color for a species, as "#RRGGBB".
+     *
+     * @param speciesId the species
+     * @return the color
+     */
     public synchronized String getColor(int speciesId) {
         String color = colors.get(speciesId);
         if (color == null) {

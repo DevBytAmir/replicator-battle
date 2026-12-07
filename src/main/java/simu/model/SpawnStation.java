@@ -10,12 +10,14 @@ import java.util.Collections;
  * decoupled from combat, any replicator can reproduce regardless of
  * whether it ever fights. A clone is eligible for this same tick's Arena
  * and Death, no grace period.
- * See issue #7.
  */
 public class SpawnStation implements Station {
 
     private final Random random;
 
+    /**
+     * Creates a spawn station.
+     */
     public SpawnStation() {
         this(new Random());
     }

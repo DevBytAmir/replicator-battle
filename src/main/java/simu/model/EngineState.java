@@ -17,6 +17,9 @@ import java.util.Map;
 public record EngineState(double clock, int nextReplicatorId, int nextSpeciesId,
         Map<Integer, Integer> lineage, Map<Integer, String> colors, List<ReplicatorState> replicators) {
 
+    /**
+     * Copies the maps and the list, so a state can never change after it has been created.
+     */
     public EngineState {
         lineage = Map.copyOf(lineage);
         colors = Map.copyOf(colors);

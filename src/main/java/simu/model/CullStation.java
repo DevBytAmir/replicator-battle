@@ -19,6 +19,11 @@ public class CullStation implements Station {
     private final Random random;
     private EventSink sink = event -> { };
 
+    /**
+     * Creates a cull station that ranks replicators with {@code formula}.
+     *
+     * @param formula the formula that scores a replicator in a fight
+     */
     public CullStation(ArenaFormula formula) {
         this(formula, new Random());
     }

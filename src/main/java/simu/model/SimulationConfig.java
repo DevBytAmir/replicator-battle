@@ -5,13 +5,16 @@ import java.util.Map;
 
 /**
  * Singleton holding every tunable simulation parameter.
- *
- * See issue #15.
  */
 public final class SimulationConfig {
 
+    /**
+     * How a mutating replicator's traits change.
+     */
     public enum MutationMode {
+        /** One roll decides whether a replicator mutates, and then all of its traits change together. */
         ALL_TOGETHER,
+        /** Each trait rolls for mutation on its own. */
         PER_STAT_INDEPENDENT
     }
 
@@ -105,6 +108,11 @@ public final class SimulationConfig {
         mutationMode = MutationMode.ALL_TOGETHER;
     }
 
+    /**
+     * Returns the single configuration.
+     *
+     * @return the configuration
+     */
     public static SimulationConfig getInstance() {
         if (instance == null) {
             instance = new SimulationConfig();
@@ -112,14 +120,29 @@ public final class SimulationConfig {
         return instance;
     }
 
+    /**
+     * Returns how a mutating replicator's traits change.
+     *
+     * @return the mutation mode
+     */
     public MutationMode getMutationMode() {
         return mutationMode;
     }
 
+    /**
+     * Sets how a mutating replicator's traits change.
+     *
+     * @param mutationMode the mode
+     */
     public void setMutationMode(MutationMode mutationMode) {
         this.mutationMode = mutationMode;
     }
 
+    /**
+     * Returns the most a single mutation can change a trait, as a percentage of its value.
+     *
+     * @return the mutation magnitude cap
+     */
     public double getMutationMagnitudeCap() {
         return mutationMagnitudeCap;
     }
@@ -127,68 +150,149 @@ public final class SimulationConfig {
     /**
      * Sets the maximum mutation magnitude percentage.
      * Accepted range: 0 to 100.
+     *
+     * @param mutationMagnitudeCap the largest change, in percent
      */
     public void setMutationMagnitudeCap(double mutationMagnitudeCap) {
         this.mutationMagnitudeCap = Math.max(0.0, Math.min(100.0, mutationMagnitudeCap));
     }
 
+    /**
+     * Returns the simulated time between two ticks.
+     *
+     * @return the tick interval
+     */
     public double getTickInterval() {
         return tickInterval;
     }
 
+    /**
+     * Sets the simulated time between two ticks.
+     *
+     * @param tickInterval the simulated time per tick, used to give each row its tick number
+     */
     public void setTickInterval(double tickInterval) {
         this.tickInterval = tickInterval;
     }
 
+    /**
+     * Returns how many ticks are simulated per real second.
+     *
+     * @return the simulation speed
+     */
     public double getSimulationSpeed() {
         return simulationSpeed;
     }
 
-    /** Values at or below zero are rejected and the speed stays unchanged. */
+    /**
+     * Values at or below zero are rejected and the speed stays unchanged.
+     *
+     * @param simulationSpeed ticks per real second
+     */
     public void setSimulationSpeed(double simulationSpeed) {
         if (simulationSpeed > 0) {
             this.simulationSpeed = simulationSpeed;
         }
     }
 
+    /**
+     * Returns the starting reproduction rate, as a percentage.
+     *
+     * @return the seed reproduction rate
+     */
     public double getSeedReproductionRate() {
         return seedReproductionRate;
     }
+    /**
+     * Sets the starting reproduction rate, clamped to 0 to 100.
+     *
+     * @param v the requested value
+     */
     public void setSeedReproductionRate(double v) {
         seedReproductionRate = percent(v);
     }
 
+    /**
+     * Returns the starting mutation rate, as a percentage.
+     *
+     * @return the seed mutation rate
+     */
     public double getSeedMutationRate() {
         return seedMutationRate;
     }
+    /**
+     * Sets the starting mutation rate, clamped to 0 to 100.
+     *
+     * @param v the requested value
+     */
     public void setSeedMutationRate(double v) {
         seedMutationRate = percent(v);
     }
 
+    /**
+     * Returns the starting death rate, as a percentage.
+     *
+     * @return the seed death rate
+     */
     public double getSeedDeathRate() {
         return seedDeathRate;
     }
+    /**
+     * Sets the starting death rate, clamped to 0 to 100.
+     *
+     * @param v the requested value
+     */
     public void setSeedDeathRate(double v) {
         seedDeathRate = percent(v);
     }
 
+    /**
+     * Returns the attack the seed replicator starts with.
+     *
+     * @return the seed attack
+     */
     public double getSeedAttack() {
         return seedAttack;
     }
+    /**
+     * Sets the starting attack, floored at 0.
+     *
+     * @param v the requested value
+     */
     public void setSeedAttack(double v) {
         seedAttack = nonNegative(v);
     }
 
+    /**
+     * Returns the defense the seed replicator starts with.
+     *
+     * @return the seed defense
+     */
     public double getSeedDefense() {
         return seedDefense;
     }
+    /**
+     * Sets the starting defense, floored at 0.
+     *
+     * @param v the requested value
+     */
     public void setSeedDefense(double v) {
         seedDefense = nonNegative(v);
     }
 
+    /**
+     * Returns the HP the seed replicator starts with.
+     *
+     * @return the seed hp
+     */
     public double getSeedHp() {
         return seedHp;
     }
+    /**
+     * Sets the starting HP, floored at 0.
+     *
+     * @param v the requested value
+     */
     public void setSeedHp(double v) {
         seedHp = nonNegative(v);
     }
@@ -203,64 +307,137 @@ public final class SimulationConfig {
         return Math.max(0, v);
     }
 
+    /**
+     * Returns the population size the ceiling mode keeps the simulation at or under.
+     *
+     * @return the carrying capacity
+     */
     public int getCarryingCapacity() {
         return carryingCapacity;
     }
 
+    /**
+     * Sets the population size the ceiling mode keeps the simulation at or under.
+     *
+     * @param carryingCapacity the population size to hold
+     */
     public void setCarryingCapacity(int carryingCapacity) {
         this.carryingCapacity = carryingCapacity;
     }
 
+    /**
+     * Returns how replicators are matched against each other in the Arena.
+     *
+     * @return the pairing mode
+     */
     public PairingMode getPairingMode() {
         return pairingMode;
     }
 
+    /**
+     * Sets how replicators are matched against each other in the Arena.
+     *
+     * @param pairingMode the mode
+     */
     public void setPairingMode(PairingMode pairingMode) {
         this.pairingMode = pairingMode;
     }
 
+    /**
+     * Returns how the population is kept at the carrying capacity.
+     *
+     * @return the ceiling mode
+     */
     public CeilingMode getCeilingMode() {
         return ceilingMode;
     }
 
+    /**
+     * Returns whether and how rarer species are helped to coexist.
+     *
+     * @return the diversity mode
+     */
     public DiversityMode getDiversityMode() {
         return diversityMode;
     }
 
+    /**
+     * Sets whether and how rarer species are helped to coexist. Takes effect on the next tick.
+     *
+     * @param diversityMode the mode
+     */
     public void setDiversityMode(DiversityMode diversityMode) {
         this.diversityMode = diversityMode;
     }
 
+    /**
+     * Sets how the population is kept at the carrying capacity. Takes effect on the next tick.
+     *
+     * @param ceilingMode the mode
+     */
     public void setCeilingMode(CeilingMode ceilingMode) {
         this.ceilingMode = ceilingMode;
     }
 
+    /**
+     * Returns whether a run pauses itself once one species has dominated for a long stretch.
+     *
+     * @return true if it does
+     */
     public boolean isEndOnDominance() {
         return endOnDominance;
     }
 
+    /**
+     * Sets whether a run pauses itself once one species has dominated for a long stretch.
+     *
+     * @param endOnDominance the end on dominance
+     */
     public void setEndOnDominance(boolean endOnDominance) {
         this.endOnDominance = endOnDominance;
     }
 
+    /**
+     * Returns the tick at which a run ends by itself; 0 means no limit.
+     *
+     * @return the max ticks
+     */
     public int getMaxTicks() {
         return maxTicks;
     }
 
-    /** Negative values are treated as 0 (no limit). */
+    /**
+     * Negative values are treated as 0 (no limit).
+     *
+     * @param maxTicks the tick limit
+     */
     public void setMaxTicks(int maxTicks) {
         this.maxTicks = Math.max(0, maxTicks);
     }
 
+    /**
+     * Returns the soft ceiling for attack, defense and HP; 0 means off.
+     *
+     * @return the soft ceiling
+     */
     public double getSoftCeiling() {
         return softCeiling;
     }
 
-    /** Negative values are treated as 0 (off). */
+    /**
+     * Negative values are treated as 0 (off).
+     *
+     * @param softCeiling the ceiling
+     */
     public void setSoftCeiling(double softCeiling) {
         this.softCeiling = nonNegative(softCeiling);
     }
 
+    /**
+     * Returns every setting as numbers, ready to be saved.
+     *
+     * @return the settings, keyed by name
+     */
     public Map<String, Double> toMap() {
         Map<String, Double> m = new HashMap<>();
         m.put("softCeiling", softCeiling);
@@ -276,6 +453,11 @@ public final class SimulationConfig {
         return m;
     }
 
+    /**
+     * Applies saved settings; keys that are missing leave the current value alone.
+     *
+     * @param m the m
+     */
     public void applyMap(Map<String, Double> m) {
         if (m.containsKey("tickInterval")) {
             tickInterval = m.get("tickInterval");

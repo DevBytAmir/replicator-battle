@@ -22,6 +22,10 @@ import javafx.util.Duration;
  */
 public class IntroSplash {
 
+    /** Creates a splash that is shown with {@link #show(double, Runnable)}. */
+    public IntroSplash() {
+    }
+
     private static final double MAX_POSTER_WIDTH = 960;
     private static final double SCREEN_SHARE = 0.8;
     private static final double FADE_OUT_SECONDS = 0.6;
@@ -33,7 +37,12 @@ public class IntroSplash {
     private Timeline fade;
     private boolean finished;
 
-    /** Shows the splash for {@code seconds}, then calls {@code onFinished} exactly once. */
+    /**
+     * Shows the splash for {@code seconds}, then calls {@code onFinished} exactly once.
+     *
+     * @param seconds how long the splash stays up before it closes by itself
+     * @param onFinished called once the splash has closed, however it closed
+     */
     public void show(double seconds, Runnable onFinished) {
         var posterUrl = getClass().getResource("/simu/ui/poster.png");
         if (posterUrl == null || Boolean.getBoolean("replicator.skipSplash")) {

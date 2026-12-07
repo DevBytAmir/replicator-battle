@@ -21,6 +21,10 @@ import simu.model.SpeciesStats;
  */
 public class RunStatistics implements SimulationListener {
 
+    /** Creates empty statistics, ready to be registered as a listener. */
+    public RunStatistics() {
+    }
+
     /** Share of the living population the top species must hold for it to count as dominating. */
     static final double DOMINANCE_SHARE = 0.9;
     /** How many consecutive ticks that share must be held. */
@@ -29,7 +33,14 @@ public class RunStatistics implements SimulationListener {
     private static final int DOMINANCE_MIN_POPULATION = 10;
 
     /** How a run ended. */
-    public enum EndKind { LIMIT, EXTINCTION, DOMINANCE }
+    public enum EndKind {
+        /** The tick limit was reached. */
+        LIMIT,
+        /** Every replicator died. */
+        EXTINCTION,
+        /** One species held most of the population for long enough. */
+        DOMINANCE
+    }
 
     /**
      * A run ending.
@@ -58,6 +69,11 @@ public class RunStatistics implements SimulationListener {
     private boolean reportedDominance;
     private long dominanceSince = -1;
 
+    /**
+     * Sets what happens when the run reaches one of its endings.
+     *
+     * @param onEnd receives the ending when it happens
+     */
     public void setOnEnd(Consumer<End> onEnd) {
         this.onEnd = onEnd;
     }
@@ -141,12 +157,20 @@ public class RunStatistics implements SimulationListener {
         dominanceSince = -1;
     }
 
-    /** Whether anything has been recorded yet. */
+    /**
+     * Whether anything has been recorded yet.
+     *
+     * @return true once a tick has been recorded
+     */
     public boolean hasData() {
         return !records.isEmpty();
     }
 
-    /** The results so far, or null if nothing has run. */
+    /**
+     * The results so far, or null if nothing has run.
+     *
+     * @return the summary, or null
+     */
     public RunSummary summarize() {
         if (records.isEmpty()) {
             return null;

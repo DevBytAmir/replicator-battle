@@ -36,6 +36,13 @@ public class SoapBonus {
     private final ScaleTransition pulseAnimation;
     private boolean enabled = false;
 
+    /**
+     * Creates the bonus, which appears over {@code arena} while the simulation is running.
+     *
+     * @param arena the Arena the animation draws over
+     * @param onCollected called when the bar of soap is clicked
+     * @param simulationRunning tells whether the simulation is running; the bonus only appears while it is
+     */
     public SoapBonus(Pane arena, Runnable onCollected, BooleanSupplier simulationRunning) {
         this.arena = arena;
         this.simulationRunning = simulationRunning;
@@ -83,11 +90,20 @@ public class SoapBonus {
         }
     }
 
+    /**
+     * Returns whether the bonus may appear.
+     *
+     * @return true if it may appear
+     */
     public boolean isEnabled() {
         return enabled;
     }
 
-    /** Turning it off also takes away any soap that is showing. */
+    /**
+     * Turning it off also takes away any soap that is showing.
+     *
+     * @param enabled true to let it appear
+     */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
         if (!enabled) {
@@ -119,6 +135,9 @@ public class SoapBonus {
         soap.setScaleY(1.0);
     }
 
+    /**
+     * Stops the timers and removes any bar of soap on screen.
+     */
     public void stop() {
         appearanceTimer.stop();
         hide();

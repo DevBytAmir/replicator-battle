@@ -40,6 +40,12 @@ public class PopulationChartView extends LineChart<Number, Number> implements Si
     private double latestTime = 0;
     private double appliedTickUnit = -1;
 
+    /**
+     * Creates the chart on the given axes.
+     *
+     * @param xAxis the horizontal (tick) axis
+     * @param yAxis the vertical (population) axis
+     */
     public PopulationChartView(NumberAxis xAxis, NumberAxis yAxis) {
         super(xAxis, yAxis);
 
@@ -96,6 +102,9 @@ public class PopulationChartView extends LineChart<Number, Number> implements Si
         applyTickUnit(xAxis, window);
     }
 
+    /**
+     * Stops the refresh timer. Call when the application closes.
+     */
     public void stopAnimation() {
         animationTimer.stop();
     }

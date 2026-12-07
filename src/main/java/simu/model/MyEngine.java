@@ -16,13 +16,17 @@ import java.util.TreeMap;
 /**
  * Owns the seed population and an ordered list of {@link Station}s. Each
  * tick runs the whole population through the pipeline once, in order.
- *
- * See issues #16 and #17.
  */
 public class MyEngine extends Engine {
 
     /** Receives per-species live counts at the end of every run slice. */
     public interface PopulationObserver {
+        /**
+         * Called with the live count of every species.
+         *
+         * @param time the simulated time
+         * @param liveCountsBySpecies living replicators per species id
+         */
         void onPopulation(double time, Map<Integer, Integer> liveCountsBySpecies);
     }
 
@@ -33,6 +37,9 @@ public class MyEngine extends Engine {
     private boolean initialized = false;
     private boolean suppressResults = false;
 
+    /**
+     * Creates an engine with the five stations in their fixed order.
+     */
     public MyEngine() {
         this(List.of(
             new MutationStation(),
@@ -55,10 +62,20 @@ public class MyEngine extends Engine {
         }
     }
 
+    /**
+     * Registers a receiver for the events the stations report.
+     *
+     * @param sink where to report events
+     */
     public void addEventSink(EventSink sink) {
         eventSinks.add(sink);
     }
 
+    /**
+     * Registers an observer of the per-species live counts.
+     *
+     * @param observer the observer
+     */
     public void addObserver(PopulationObserver observer) {
         observers.add(observer);
     }
@@ -119,6 +136,7 @@ public class MyEngine extends Engine {
      * to the observers once. Unlike {@code run()}, which always finishes the event that crosses
      * its end time, this never overshoots, so the tick rate follows the target exactly.
      *
+     * @param target the simulated time to run up to
      * @return whether any event ran
      */
     public boolean runUntil(double target) {
@@ -139,7 +157,11 @@ public class MyEngine extends Engine {
         return ran;
     }
 
-    /** Live replicators per species, ordered by species id. Extinct species are omitted. */
+    /**
+     * Live replicators per species, ordered by species id. Extinct species are omitted.
+     *
+     * @return species id to living count
+     */
     public Map<Integer, Integer> liveCountsBySpecies() {
         Map<Integer, Integer> counts = new TreeMap<>();
         for (Replicator r : population) {
@@ -148,7 +170,11 @@ public class MyEngine extends Engine {
         return counts;
     }
 
-    /** Per-species live count and trait averages. Call from the thread that drives the engine. */
+    /**
+     * Per-species live count and trait averages. Call from the thread that drives the engine.
+     *
+     * @return species id to its averages
+     */
     public Map<Integer, SpeciesStats> speciesStats() {
         Map<Integer, Totals> totals = new HashMap<>();
         for (Replicator r : population) {
@@ -186,7 +212,11 @@ public class MyEngine extends Engine {
         }
     }
 
-    /** Every living replicator, one entry each. Call from the thread that drives the engine. */
+    /**
+     * Every living replicator, one entry each. Call from the thread that drives the engine.
+     *
+     * @return the living replicators
+     */
     public List<ReplicatorInfo> replicators() {
         return replicators(Integer.MAX_VALUE);
     }
@@ -195,6 +225,9 @@ public class MyEngine extends Engine {
      * At most about {@code max} living replicators: all of them if they fit, otherwise every stride-th id, so the
      * same individuals are chosen from one call to the next. Only the chosen ones are copied, so this stays cheap
      * however large the population grows.
+     *
+     * @param max the most replicators to return
+     * @return the living replicators
      */
     public List<ReplicatorInfo> replicators(int max) {
         int stride = max >= population.size() ? 1 : (int) ((population.size() + (long) max - 1) / max);
@@ -213,6 +246,8 @@ public class MyEngine extends Engine {
      * Removes about {@code fraction} of the living replicators at random, but never the last one, and reports each
      * as a WIPE event. Call from the thread that drives the engine.
      *
+     * @param fraction the share of the living replicators to remove, from 0 to 1
+     * @param random the source of randomness
      * @return how many were removed
      */
     public int wipe(double fraction, Random random) {
@@ -234,12 +269,20 @@ public class MyEngine extends Engine {
         return removable;
     }
 
-    /** How many replicators are alive. */
+    /**
+     * How many replicators are alive.
+     *
+     * @return the living count
+     */
     public int livePopulation() {
         return population.size();
     }
 
-    /** Everything needed to resume this run later, or null if it hasn't started yet. */
+    /**
+     * Everything needed to resume this run later, or null if it hasn't started yet.
+     *
+     * @return the state
+     */
     public EngineState captureState() {
         if (!initialized) {
             return null;
@@ -253,7 +296,11 @@ public class MyEngine extends Engine {
             registry.getNextSpeciesId(), registry.getLineageMap(), registry.getColorMap(), saved);
     }
 
-    /** Replaces this (fresh) engine's state with a saved one and schedules the next tick after it. */
+    /**
+     * Replaces this (fresh) engine's state with a saved one and schedules the next tick after it.
+     *
+     * @param state the state to restore
+     */
     public void restoreState(EngineState state) {
         LineageRegistry.getInstance().restore(state.lineage(), state.colors(), state.nextSpeciesId());
         Replicator.setNextId(state.nextReplicatorId());
@@ -267,7 +314,11 @@ public class MyEngine extends Engine {
             state.clock() + SimulationConfig.getInstance().getTickInterval()));
     }
 
-    /** Time of the next scheduled event; used to advance exactly one event. */
+    /**
+     * Time of the next scheduled event; used to advance exactly one event.
+     *
+     * @return the simulated time of the next event
+     */
     public double nextEventTime() {
         initialize(); // no-op after the first call; the event list is empty until then
         return eventList.getNextEventTime();

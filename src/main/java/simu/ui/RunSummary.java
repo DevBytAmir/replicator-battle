@@ -50,7 +50,11 @@ public record RunSummary(long ticks, int speciesCreated, int speciesAlive, int k
     public record SpeciesLine(int speciesId, boolean alive, int population, int peakPopulation, long firstTick,
             long lastTick, int kills, int lost, int naturalDeaths, int offspring, SpeciesStats traits) {
 
-        /** How many ticks the species existed for. */
+        /**
+         * How many ticks the species existed for.
+         *
+         * @return the number of ticks
+         */
         public long lifespan() {
             return lastTick - firstTick;
         }

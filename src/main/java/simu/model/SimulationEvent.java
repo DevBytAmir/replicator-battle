@@ -14,7 +14,14 @@ package simu.model;
 public record SimulationEvent(double time, Type type, int speciesId, int otherSpeciesId, int replicatorId,
         int otherReplicatorId) {
 
-    /** An event that is not tied to particular individuals, such as an extinction. */
+    /**
+     * An event that is not tied to particular individuals, such as an extinction.
+     *
+     * @param time the simulated time of the event
+     * @param type what happened
+     * @param speciesId the species the event is about
+     * @param otherSpeciesId the second species involved, or -1 if there is none
+     */
     public SimulationEvent(double time, Type type, int speciesId, int otherSpeciesId) {
         this(time, type, speciesId, otherSpeciesId, -1, -1);
     }

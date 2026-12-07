@@ -28,8 +28,6 @@ import simu.model.SimulationConfig.PairingMode;
  * locked while a run is active) and the control bar (run buttons plus settings that are safe to
  * change mid-run). Config changes are written straight to the singleton; the engine reads them
  * each tick.
- *
- * See issue #24.
  */
 public class ControlPanel {
 
@@ -88,16 +86,30 @@ public class ControlPanel {
     private PopulationDisplay populationDisplay;
     private Supplier<Runnable> onStop = () -> () -> { };
 
+    /**
+     * Creates the panel and builds its Setup section, driving the given controller.
+     *
+     * @param controller the controller that runs the simulation
+     */
     public ControlPanel(SimulationController controller) {
         this.controller = controller;
         buildSetupSection();
     }
 
+    /**
+     * Sets the Arena to animate while the run moves, and to freeze while it is paused.
+     *
+     * @param populationDisplay the Arena display
+     */
     public void setPopulationDisplay(PopulationDisplay populationDisplay) {
         this.populationDisplay = populationDisplay;
     }
 
-    /** The seed values; they only matter before a run starts, so they lock while one is active. */
+    /**
+     * The seed values; they only matter before a run starts, so they lock while one is active.
+     *
+     * @return the section, to be shown in the Setup dialog
+     */
     public VBox getSetupSection() {
         return setupSection;
     }
@@ -111,6 +123,9 @@ public class ControlPanel {
         }
     }
 
+    /**
+     * Starts a run. Does nothing unless the panel is idle.
+     */
     public void start() {
         if (state != RunState.IDLE) {
             return;
@@ -123,6 +138,9 @@ public class ControlPanel {
         updateButtons();
     }
 
+    /**
+     * Freezes the run in place; nothing is saved. Does nothing unless a run is active.
+     */
     public void pause() {
         if (state != RunState.RUNNING) {
             return;
@@ -133,6 +151,9 @@ public class ControlPanel {
         updateButtons();
     }
 
+    /**
+     * Continues a paused run. Does nothing unless a run is paused.
+     */
     public void resume() {
         if (state != RunState.PAUSED) {
             return;
@@ -146,6 +167,8 @@ public class ControlPanel {
     /**
      * Called just before a stop clears the board, so results can still be captured. The returned
      * action runs once the stop has finished (the run saved, the board cleared).
+     *
+     * @param onStop supplies, just before a stop clears the board, the action to run once the stop has finished
      */
     public void setOnStop(Supplier<Runnable> onStop) {
         this.onStop = onStop;
@@ -167,6 +190,9 @@ public class ControlPanel {
         afterStop.run();
     }
 
+    /**
+     * Advances exactly one tick, leaving the run paused. Does nothing while a run is active.
+     */
     public void step() {
         if (state == RunState.RUNNING) {
             return;
@@ -220,7 +246,11 @@ public class ControlPanel {
         diversityMode.setValue(config.getDiversityMode());
     }
 
-    /** Run controls plus settings that are safe to change while the simulation is live. */
+    /**
+     * Run controls plus settings that are safe to change while the simulation is live.
+     *
+     * @return the bar, to be placed at the bottom of the window
+     */
     public VBox getLiveControlBar() {
         VBox bar = new VBox(8, buildRunButtons(), buildLiveSettings());
         bar.setAlignment(Pos.CENTER);

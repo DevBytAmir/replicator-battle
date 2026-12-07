@@ -37,8 +37,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * only ever see the engine and sample list between slices. Snapshots, events and stats are
  * queued by the worker and delivered to listeners on the UI executor (the JavaFX thread by
  * default).
- *
- * See issue #25.
  */
 public class SimulationController {
 
@@ -83,19 +81,42 @@ public class SimulationController {
     private volatile boolean resync = true;
     private volatile Thread worker;
 
+    /**
+     * Creates a controller that notifies listeners on the JavaFX thread and does not save anything.
+     *
+     * @param engine the engine to run
+     */
     public SimulationController(MyEngine engine) {
         this(engine, Platform::runLater, null);
     }
 
+    /**
+     * Creates a controller with the given persistence, notifying listeners on the JavaFX thread.
+     *
+     * @param engine the engine to run
+     * @param repo where runs and saves are persisted, or null for none
+     */
     public SimulationController(MyEngine engine, SimulationRepository repo) {
         this(engine, Platform::runLater, repo);
     }
 
+    /**
+     * Creates a controller with the given persistence, notifying listeners on the JavaFX thread.
+     *
+     * @param engine the engine to run
+     * @param uiExecutor runs listener notifications; the UI thread in the app
+     */
     public SimulationController(MyEngine engine, Executor uiExecutor) {
         this(engine, uiExecutor, null);
     }
 
-    /** @param uiExecutor runs listener notifications; the UI thread in the app. */
+    /**
+     * Creates a controller.
+     *
+     * @param engine the engine to run
+     * @param uiExecutor runs listener notifications; the UI thread in the app
+     * @param repo where runs and saves are persisted, or null for none
+     */
     public SimulationController(MyEngine engine, Executor uiExecutor, SimulationRepository repo) {
         this.engine = engine;
         this.uiExecutor = uiExecutor;
@@ -108,6 +129,11 @@ public class SimulationController {
         target.addEventSink(pendingEvents::add);
     }
 
+    /**
+     * Registers a listener for snapshots, events and statistics.
+     *
+     * @param listener the listener
+     */
     public void addListener(SimulationListener listener) {
         listeners.add(listener);
     }
@@ -119,10 +145,16 @@ public class SimulationController {
         ensureWorker();
     }
 
+    /**
+     * Pauses the run; nothing is saved.
+     */
     public void pause() {
         paused = true;
     }
 
+    /**
+     * Continues a paused run.
+     */
     public void resume() {
         start();
     }
@@ -362,6 +394,8 @@ public class SimulationController {
      * Checkpoints the current run and config to disk without ending the run: unlike
      * {@link #stop()}, this keeps the run ID, so the run carries on and later samples are added to it.
      * Safe while running: it waits for the current slice to finish first.
+     *
+     * @return true if the run was saved; false if there is no repository or saving failed
      */
     public synchronized boolean saveNow() {
         if (repo == null) {
@@ -384,6 +418,9 @@ public class SimulationController {
     /**
      * Saves a full, resumable snapshot under {@code name} (plus the run history and config, as
      * {@link #saveNow()} does). Returns false if there is no repository or nothing has run yet.
+     *
+     * @param name the name to save the state under
+     * @return true if the state was saved
      */
     public synchronized boolean saveState(String name) {
         if (repo == null) {
@@ -408,6 +445,8 @@ public class SimulationController {
     /**
      * Replaces the simulation with a saved state, paused at its saved time. Views are cleared and
      * then shown the restored population; press Resume to carry on.
+     *
+     * @param state the state to restore
      */
     public synchronized void restoreState(EngineState state) {
         stopWorker();
@@ -445,6 +484,7 @@ public class SimulationController {
      * Removes about {@code fraction} of the living replicators at random (never the last one) and shows the result at
      * once. Works whether or not the simulation is running.
      *
+     * @param fraction the share of the living replicators to remove, from 0 to 1
      * @return how many were removed
      */
     public int wipe(double fraction) {
@@ -461,12 +501,20 @@ public class SimulationController {
         return removed;
     }
 
-    /** Whether the simulation is currently advancing by itself. */
+    /**
+     * Whether the simulation is currently advancing by itself.
+     *
+     * @return true while running
+     */
     public boolean isRunning() {
         return worker != null && !paused;
     }
 
-    /** The whole current run's population history: the part already written plus what is still buffered. */
+    /**
+     * The whole current run's population history: the part already written plus what is still buffered.
+     *
+     * @return the samples
+     */
     public List<PopulationSample> snapshotSamples() {
         synchronized (runLock) {
             List<PopulationSample> all = new ArrayList<>();

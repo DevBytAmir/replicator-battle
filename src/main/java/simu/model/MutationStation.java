@@ -11,8 +11,6 @@ import simu.framework.Clock;
  * configurable magnitude cap, then clamps to each trait's valid range.
  * Two modes: all traits together, or each trait independently (see
  * {@code SimulationConfig.getMutationMode()}).
- *
- * See issue #8.
  */
 public class MutationStation implements Station {
 
@@ -25,6 +23,9 @@ public class MutationStation implements Station {
     private final Random random;
     private EventSink sink = event -> { };
 
+    /**
+     * Creates a mutation station.
+     */
     public MutationStation() {
         this(new Random());
     }

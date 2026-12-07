@@ -18,12 +18,15 @@ import simu.model.EngineState;
  * {@link SimulationRepository} backed by an embedded SQLite database
  * (via {@code org.xerial:sqlite-jdbc}): a single file, no server, works
  * the same on every machine.
- *
- * See issue #29.
  */
 public class SqliteSimulationRepository implements SimulationRepository, AutoCloseable {
     private final Connection connection;
 
+    /**
+     * Opens, and if need be creates, the database file.
+     *
+     * @param databaseFilePath the path of the SQLite file
+     */
     public SqliteSimulationRepository(String databaseFilePath) {
         Connection conn = null;
         try {
