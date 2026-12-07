@@ -20,19 +20,6 @@ public class PopulationChartView extends LineChart<Number, Number>
 
     private static final int MAX_POINTS_PER_SERIES = 300;
 
-    // Same colours as VoidView
-    private static final Color[] SPECIES_COLORS = {
-        Color.RED,
-        Color.BLUE,
-        Color.GREEN,
-        Color.ORANGE,
-        Color.PURPLE,
-        Color.CYAN,
-        Color.YELLOW,
-        Color.PINK,
-        Color.BROWN
-    };
-
     // One chart series per species
     private final Map<Integer, XYChart.Series<Number, Number>> speciesSeries =
         new HashMap<>();
@@ -209,10 +196,7 @@ public class PopulationChartView extends LineChart<Number, Number>
 
     // Get the same colour used by VoidView
     private Color getSpeciesColor(int speciesId) {
-
-        return SPECIES_COLORS[
-            Math.floorMod(speciesId, SPECIES_COLORS.length)
-            ];
+        return SpeciesColors.forSpecies(speciesId);
     }
 
     private String toHex(Color color) {

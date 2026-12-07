@@ -17,6 +17,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `LineageRegistry`: added species lineage tracking.
 - `MutationStation`: implemented the second mutation mode `ALL_TOGETHER`.
 - Added mutation magnitude configuration and trait validation.
+- Added SQLite-backed simulation run persistence.
+- Added saving and loading of the last-used configuration.
+- Added automatic database schema creation and connection cleanup.
 
 ### Fixed
 

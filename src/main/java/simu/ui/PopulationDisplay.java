@@ -23,19 +23,9 @@ public class PopulationDisplay extends Pane implements SimulationListener {
 
     private static final int MAX_DOTS = 100;
     private static final double DOT_RADIUS = 5;
-    private boolean explosionsEnabled = true;
+    private boolean explosionsEnabled = false;
     private static final double EXPLOSION_SIZE = 40;
     private static final double EXPLOSION_DURATION = 700;
-
-    private static final Color[] SPECIES_COLORS = {
-        Color.DODGERBLUE,
-        Color.ORANGE,
-        Color.MEDIUMPURPLE,
-        Color.MEDIUMSEAGREEN,
-        Color.CRIMSON,
-        Color.GOLD,
-        Color.TEAL
-    };
 
     // Latest populations received from the simulation
     private final Map<Integer, Integer> pendingPopulations =
@@ -104,7 +94,6 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     //toggle
     public void setExplosionsEnabled(boolean enabled) {
         this.explosionsEnabled = enabled;
-        System.out.println("PopulationDisplay explosions: " + enabled);
     }
 
     private static class Dot {
@@ -312,10 +301,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
 
     // explode
     private void showExplosion(double x, double y) {
-        if (!explosionsEnabled || explosionImage == null) {
-            return;
-        }
-        if (explosionImage == null || explosionImage.isError()) {
+        if (!explosionsEnabled || explosionImage == null || explosionImage.isError()) {
             return;
         }
 
@@ -345,10 +331,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
 
     // Consistent colours with VoidView
     private Color getSpeciesColor(int speciesId) {
-
-        return SPECIES_COLORS[
-            Math.floorMod(speciesId, SPECIES_COLORS.length)
-            ];
+        return SpeciesColors.forSpecies(speciesId);
     }
 
     // Move all dots

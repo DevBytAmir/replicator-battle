@@ -202,14 +202,9 @@ public class ControlPanel extends VBox {
                 explosionsEnabled ? "Explosions: On" : "Explosions: Off"
             );
 
-            System.out.println("Button clicked. Explosions: " + explosionsEnabled);
-
-            if (populationDisplay == null) {
-                System.err.println("ERROR: PopulationDisplay is null!");
-                return;
+            if (populationDisplay != null) {
+                populationDisplay.setExplosionsEnabled(explosionsEnabled);
             }
-
-            populationDisplay.setExplosionsEnabled(explosionsEnabled);
         });
         return new HBox(8, startButton, pauseButton, resumeButton, stopButton, stepButton, explosionsButton);
     }

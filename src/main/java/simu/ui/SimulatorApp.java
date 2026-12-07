@@ -15,14 +15,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.chart.NumberAxis;
 import simu.data.ConfigSnapshot;
 import simu.data.SimulationRepository;
-import simu.data.TestRepository;
 import simu.model.SimulationConfig;
 import simu.model.MyEngine;
 import simu.framework.Trace;
-import javafx.scene.paint.Color;
-import javafx.scene.Node;
-import javafx.scene.shape.Path;
-import javafx.scene.shape.Circle;
+import simu.data.SqliteSimulationRepository;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,12 +38,15 @@ public class SimulatorApp extends Application {
     private Label supplyLabel;
     private final Map<Integer, Integer> liveCounts = new HashMap<>();
     private static final int SUPPLY_CAPACITY = 100; //can be changed to a different value if needed
+    private SqliteSimulationRepository repository;
 
     @Override
     public void start(Stage primaryStage) {
 
+        repository = new SqliteSimulationRepository("replicator-battle.db"); // Initialize database repo
+
         Trace.setTraceLevel(Trace.Level.INFO);
-        SimulationRepository repo = new TestRepository(); // later to change:new SqliteSimulationRepository("db name")
+        SimulationRepository repo = repository;
 
         try {
             ConfigSnapshot last = repo.loadLastConfig();
@@ -80,7 +79,12 @@ public class SimulatorApp extends Application {
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
         BorderPane.setMargin(root.getRight(), new Insets(0, 0, 0, 10));
 
-        primaryStage.setOnCloseRequest(event -> {controller.stop(); populationDisplay.stopAnimation();});
+        primaryStage.setOnCloseRequest(event -> {
+            controller.stop();
+            populationDisplay.stopAnimation();
+            chartView.stopAnimation();
+            voidView.stopAnimation();
+        });
 
         Scene scene = new Scene(root, 1000, 600);
         scene.getStylesheets().add("style.css");
@@ -202,6 +206,13 @@ public class SimulatorApp extends Application {
                 "Supply " + finalSupply + "/" + SUPPLY_CAPACITY
             );
         });
+    }
+
+    @Override
+    public void stop() {
+        if (repository != null) {
+            repository.close();
+        }
     }
 
 

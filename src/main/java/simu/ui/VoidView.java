@@ -27,16 +27,6 @@ import javafx.scene.shape.Circle;
  */
 public class VoidView extends Pane implements SimulationListener {
 
-    private static final Color[] SPECIES_COLORS = {
-        Color.DODGERBLUE,
-        Color.ORANGE,
-        Color.MEDIUMSEAGREEN,
-        Color.MEDIUMPURPLE,
-        Color.CRIMSON,
-        Color.GOLD,
-        Color.TEAL
-    };
-
     // Latest population updates received from simulation
     private final Map<Integer, Integer> pendingPopulations =
         new ConcurrentHashMap<>();
@@ -371,12 +361,7 @@ public class VoidView extends Pane implements SimulationListener {
      */
     private Color getSpeciesColor(int speciesId) {
 
-        return SPECIES_COLORS[
-            Math.floorMod(
-                speciesId,
-                SPECIES_COLORS.length
-            )
-            ];
+        return SpeciesColors.forSpecies(speciesId);
     }
 
     /**
