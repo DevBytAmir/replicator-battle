@@ -65,8 +65,8 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` → `CullSta
 ## 7. Open work
 
 - [x] #55 Expose per-replicator state in the snapshot for the Arena
-- [ ] #56 Arena view: replicator appearance (colors done; shape and size left)
-- [ ] #57 Arena view: show fights and removals (removals done; pair highlight left)
+- [x] #56 Arena view: replicator appearance (shape per species, size by strength)
+- [x] #57 Arena view: show fights and removals (fight lines, fading removals)
 - [ ] #58 Arena view: show replication (animation done; placement next to the parent left)
 - [ ] #60 Soft ceiling on unbounded traits (the mutation cap is done)
 - [ ] #61 `ControlPanel`: mutation cap and soft ceiling fields, clamp message for seed values

@@ -52,6 +52,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - Events name the individuals involved (`SimulationEvent.replicatorId` / `otherReplicatorId`), and listeners receive a
   per-replicator view of the population (`ReplicatorInfo`, `SimulationListener.onReplicators`), sampled evenly above
   500 replicators so a huge population can't flood the UI. (#55)
+- The Arena draws one shape per living replicator: a shape and color per species, a size that shows its strength
+  relative to the rest, and a short line from the killer to its victim when a fight happens. (#56, #57)
 
 ### Fixed
 
@@ -72,6 +74,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   axis; it now shows a 120-tick window of the biggest species, redrawn about 8 times a second.
 - Arena dots moved a fixed distance per frame, so their speed followed the monitor's refresh rate; they now
   move by elapsed time and fade in and out. Explosions play on death only.
+- Arena dots were proportional stand-ins (at most 100) rather than the replicators themselves.
 
 ### Changed
 
