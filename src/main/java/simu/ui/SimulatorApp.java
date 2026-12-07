@@ -1,4 +1,3 @@
-
 package simu.ui;
 
 import javafx.application.Application;
@@ -20,9 +19,14 @@ import simu.data.TestRepository;
 import simu.model.SimulationConfig;
 import simu.model.MyEngine;
 import simu.framework.Trace;
+import javafx.scene.paint.Color;
+import javafx.scene.Node;
+import javafx.scene.shape.Path;
+import javafx.scene.shape.Circle;
 
 import java.util.HashMap;
 import java.util.Map;
+
 
 /**
  * JavaFX entry point.
@@ -59,21 +63,24 @@ public class SimulatorApp extends Application {
 
         root.setTop(createHeader());
         root.setLeft(createVoidSlicePanel());
-        root.setCenter(createPlaceholder("Arena", 0, 0));
+        PopulationDisplay populationDisplay = new PopulationDisplay();
+        root.setCenter(populationDisplay);
         root.setRight(createStatisticsPanel());
 
         controller = new SimulationController(new MyEngine(), repo);
         controller.addListener(chartView);
         controller.addListener(voidView);
+        controller.addListener(populationDisplay);
         controller.addListener(snapshot -> updateHeader(snapshot));
 
         ControlPanel controlPanel = new ControlPanel(controller);
+        controlPanel.setPopulationDisplay(populationDisplay);
         root.setBottom(controlPanel);
 
         BorderPane.setMargin(root.getLeft(), new Insets(0, 10, 0, 0));
         BorderPane.setMargin(root.getRight(), new Insets(0, 0, 0, 10));
 
-        primaryStage.setOnCloseRequest(event -> controller.stop());
+        primaryStage.setOnCloseRequest(event -> {controller.stop(); populationDisplay.stopAnimation();});
 
         Scene scene = new Scene(root, 1000, 600);
         scene.getStylesheets().add("style.css");
@@ -164,6 +171,7 @@ public class SimulatorApp extends Application {
     }
 
     private void updateHeader(SimulationSnapshot snapshot) {
+
         liveCounts.put(snapshot.getSpeciesId(), snapshot.getLiveCount());
 
         int supply = 0;
@@ -172,12 +180,28 @@ public class SimulatorApp extends Application {
         }
 
         double time = snapshot.getSimulatedTime();
-        int generation = (int) (time / SimulationConfig.getInstance().getTickInterval());
+
+        int generation = (int) (
+            time / SimulationConfig.getInstance().getTickInterval()
+        );
+
         int minutes = (int) (time / 60);
         int seconds = (int) (time % 60);
 
-        generationLabel.setText(String.format("Generation %d - %02d:%02d", generation, minutes, seconds));
-        supplyLabel.setText("Supply " + supply + "/" + SUPPLY_CAPACITY);
+        int finalSupply = supply;
+
+        javafx.application.Platform.runLater(() -> {
+            generationLabel.setText(
+                String.format(
+                    "Generation %d - %02d:%02d",
+                    generation, minutes, seconds
+                )
+            );
+
+            supplyLabel.setText(
+                "Supply " + finalSupply + "/" + SUPPLY_CAPACITY
+            );
+        });
     }
 
 

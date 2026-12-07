@@ -4,7 +4,10 @@ package simu.ui;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
+import javafx.animation.AnimationTimer;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -19,6 +22,8 @@ import javafx.scene.shape.Circle;
  *
  * The largest population is highlighted at the top.
  * All species are displayed vertically below it.
+ *
+ * UI elements are reused instead of recreated for every snapshot.
  */
 public class VoidView extends Pane implements SimulationListener {
 
@@ -32,57 +37,134 @@ public class VoidView extends Pane implements SimulationListener {
         Color.TEAL
     };
 
-    private final Map<Integer, Integer> populations = new HashMap<>();
+    // Latest population updates received from simulation
+    private final Map<Integer, Integer> pendingPopulations =
+        new ConcurrentHashMap<>();
 
-    private final VBox content = new VBox(8);
+    // Populations currently displayed (JavaFX thread only)
+    private final Map<Integer, Integer> populations =
+        new HashMap<>();
+
+    // Existing UI elements for each species
+    private final Map<Integer, SpeciesView> speciesViews =
+        new HashMap<>();
+
+    private final AtomicBoolean populationsDirty =
+        new AtomicBoolean(false);
+
     private final Pane dominantPane = new Pane();
+
     private final VBox speciesList = new VBox(12);
-    private final ScrollPane scrollPane = new ScrollPane(speciesList);
+
+    private final ScrollPane scrollPane =
+        new ScrollPane(speciesList);
 
     private Circle dominantCircle;
     private Label dominantLabel;
+    private Tooltip dominantTooltip;
+
+    private final AnimationTimer updateTimer;
 
     public VoidView() {
+
         setMinSize(100, 100);
         setPrefSize(220, 400);
 
-        content.setAlignment(Pos.TOP_CENTER);
+        speciesList.setAlignment(Pos.TOP_CENTER);
 
         scrollPane.setFitToWidth(true);
+
         scrollPane.setHbarPolicy(
             ScrollPane.ScrollBarPolicy.NEVER
         );
-        scrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
 
-        content.getChildren().addAll(
+        scrollPane.setStyle(
+            "-fx-background: transparent;" +
+                "-fx-background-color: transparent;"
+        );
+
+        getChildren().addAll(
             dominantPane,
             scrollPane
         );
 
-        getChildren().add(content);
+        // Create dominant species elements only once
+        createDominantElements();
 
-        // Placeholder populations
-        // populations.put(1, 100);
-        // populations.put(2, 60);
-        // populations.put(3, 30);
-        // populations.put(4, 15);
+        // Process incoming updates at most once per animation frame
+        updateTimer = new AnimationTimer() {
 
-        redraw();
+            @Override
+            public void handle(long now) {
+
+                if (populationsDirty.getAndSet(false)) {
+
+                    populations.clear();
+
+                    populations.putAll(pendingPopulations);
+
+                    updateDisplay();
+                }
+            }
+        };
+
+        updateTimer.start();
     }
 
+    /**
+     * Stores the latest snapshot.
+     *
+     * Can safely be called from the simulation thread.
+     */
     @Override
     public void onSnapshot(SimulationSnapshot snapshot) {
-        populations.put(
+
+        pendingPopulations.put(
             snapshot.getSpeciesId(),
-            snapshot.getLiveCount()
+            Math.max(0, snapshot.getLiveCount())
         );
 
-        redraw();
+        populationsDirty.set(true);
     }
 
-    private void redraw() {
-        dominantPane.getChildren().clear();
-        speciesList.getChildren().clear();
+    /**
+     * Creates the dominant species UI elements once.
+     */
+    private void createDominantElements() {
+
+        dominantCircle = new Circle(
+            35,
+            Color.GRAY
+        );
+
+        dominantCircle.setStroke(Color.WHITE);
+        dominantCircle.setStrokeWidth(2);
+
+        dominantTooltip = new Tooltip(
+            "No dominant species"
+        );
+
+        Tooltip.install(
+            dominantCircle,
+            dominantTooltip
+        );
+
+        dominantLabel = new Label(
+            "No dominant species"
+        );
+
+        dominantPane.getChildren().addAll(
+            dominantCircle,
+            dominantLabel
+        );
+    }
+
+    /**
+     * Updates the existing UI elements.
+     *
+     * Does not recreate circles, labels or tooltips.
+     */
+    private void updateDisplay() {
 
         Map<Integer, Integer> sorted =
             new TreeMap<>(populations);
@@ -90,110 +172,232 @@ public class VoidView extends Pane implements SimulationListener {
         int dominantId = -1;
         int largestPopulation = 0;
 
+        // Find dominant species
         for (Map.Entry<Integer, Integer> entry : sorted.entrySet()) {
+
             if (entry.getValue() > largestPopulation) {
+
                 largestPopulation = entry.getValue();
+
                 dominantId = entry.getKey();
             }
         }
 
-        // Dominant species at the top
-        if (dominantId != -1) {
-            dominantCircle = new Circle(
-                35,
-                getSpeciesColor(dominantId)
-            );
+        // Update dominant species
+        updateDominant(
+            dominantId,
+            largestPopulation
+        );
 
-            dominantCircle.setStroke(Color.WHITE);
-            dominantCircle.setStrokeWidth(2);
-
-            Tooltip.install(
-                dominantCircle,
-                new Tooltip(
-                    "Species " + dominantId +
-                        "\nPopulation: " + largestPopulation
-                )
-            );
-
-            dominantLabel = new Label(
-                "Dominant: Species " + dominantId
-            );
-
-            dominantPane.getChildren().addAll(
-                dominantCircle,
-                dominantLabel
-            );
-        } else {
-            dominantCircle = null;
-            dominantLabel = null;
-        }
-
-        // Species list underneath
+        // Update species list
         for (Map.Entry<Integer, Integer> entry : sorted.entrySet()) {
 
             int speciesId = entry.getKey();
+
             int population = entry.getValue();
 
-            if (population <= 0) {
-                continue;
-            }
-
-            double radius = largestPopulation > 0
-                ? 30.0 * Math.sqrt(
-                (double) population / largestPopulation
-            )
-                : 0;
-
-            Circle circle = new Circle(
-                radius,
-                getSpeciesColor(speciesId)
+            updateSpecies(
+                speciesId,
+                population,
+                largestPopulation
             );
-
-            circle.setStroke(Color.WHITE);
-            circle.setStrokeWidth(1.5);
-
-            Tooltip.install(
-                circle,
-                new Tooltip(
-                    "Species " + speciesId +
-                        "\nPopulation: " + population
-                )
-            );
-
-            Label label = new Label(
-                "Species " + speciesId + ": " + population
-            );
-
-            VBox row = new VBox(4, circle, label);
-            row.setAlignment(Pos.CENTER);
-
-            speciesList.getChildren().add(row);
         }
-
-        requestLayout();
     }
 
+    /**
+     * Updates the dominant species display.
+     */
+    private void updateDominant(
+        int speciesId,
+        int population
+    ) {
+
+        if (speciesId == -1 || population <= 0) {
+
+            dominantCircle.setVisible(false);
+
+            dominantLabel.setText("No dominant species");
+
+            dominantTooltip.setText(
+                "No dominant species"
+            );
+
+            return;
+        }
+
+        dominantCircle.setVisible(true);
+
+        dominantCircle.setFill(
+            getSpeciesColor(speciesId)
+        );
+
+        dominantLabel.setText(
+            "Dominant: Species " + speciesId
+        );
+
+        dominantTooltip.setText(
+            "Species " + speciesId +
+                "\nPopulation: " + population
+        );
+    }
+
+    /**
+     * Creates a species row only when it does not exist.
+     * Otherwise, updates the existing row.
+     */
+    private void updateSpecies(
+        int speciesId,
+        int population,
+        int largestPopulation
+    ) {
+
+        SpeciesView view = speciesViews.get(speciesId);
+
+        // Create UI elements only once per species
+        if (view == null) {
+
+            view = createSpeciesView(speciesId);
+
+            speciesViews.put(speciesId, view);
+
+            speciesList.getChildren().add(view.row);
+        }
+
+        // Hide species with no living population
+        if (population <= 0) {
+
+            view.row.setVisible(false);
+
+            view.row.setManaged(false);
+
+            return;
+        }
+
+        view.row.setVisible(true);
+
+        view.row.setManaged(true);
+
+        // Scale circle relative to largest population
+        double radius = largestPopulation > 0
+            ? 30.0 * Math.sqrt(
+            (double) population / largestPopulation
+        )
+            : 0;
+
+        view.circle.setRadius(radius);
+
+        view.label.setText(
+            "Species " + speciesId + ": " + population
+        );
+
+        view.tooltip.setText(
+            "Species " + speciesId +
+                "\nPopulation: " + population
+        );
+    }
+
+    /**
+     * Creates and stores the UI elements for one species.
+     */
+    private SpeciesView createSpeciesView(int speciesId) {
+
+        Circle circle = new Circle(
+            30,
+            getSpeciesColor(speciesId)
+        );
+
+        circle.setStroke(Color.WHITE);
+
+        circle.setStrokeWidth(1.5);
+
+        Tooltip tooltip = new Tooltip(
+            "Species " + speciesId
+        );
+
+        Tooltip.install(circle, tooltip);
+
+        Label label = new Label(
+            "Species " + speciesId + ": 0"
+        );
+
+        VBox row = new VBox(
+            4,
+            circle,
+            label
+        );
+
+        row.setAlignment(Pos.CENTER);
+
+        return new SpeciesView(
+            circle,
+            label,
+            tooltip,
+            row
+        );
+    }
+
+    /**
+     * Stores reusable JavaFX elements for one species.
+     */
+    private static class SpeciesView {
+
+        final Circle circle;
+
+        final Label label;
+
+        final Tooltip tooltip;
+
+        final VBox row;
+
+        SpeciesView(
+            Circle circle,
+            Label label,
+            Tooltip tooltip,
+            VBox row
+        ) {
+
+            this.circle = circle;
+
+            this.label = label;
+
+            this.tooltip = tooltip;
+
+            this.row = row;
+        }
+    }
+
+    /**
+     * Returns consistent species colors.
+     */
     private Color getSpeciesColor(int speciesId) {
+
         return SPECIES_COLORS[
-            Math.floorMod(speciesId, SPECIES_COLORS.length)
+            Math.floorMod(
+                speciesId,
+                SPECIES_COLORS.length
+            )
             ];
     }
 
+    /**
+     * Positions the dominant display and species list.
+     */
     @Override
     protected void layoutChildren() {
+
         double width = getWidth();
+
         double height = getHeight();
 
         double dominantHeight = height * 0.35;
 
-        content.resizeRelocate(0, 0, width, height);
-
-        dominantPane.setMinSize(width, dominantHeight);
         dominantPane.resizeRelocate(
-            0, 0, width, dominantHeight
+            0,
+            0,
+            width,
+            dominantHeight
         );
 
-        scrollPane.setMinSize(width, height - dominantHeight);
         scrollPane.resizeRelocate(
             0,
             dominantHeight,
@@ -201,18 +405,26 @@ public class VoidView extends Pane implements SimulationListener {
             height - dominantHeight
         );
 
-        if (dominantCircle != null) {
-            dominantCircle.setCenterX(width / 2);
-            dominantCircle.setCenterY(dominantHeight / 2);
+        // Position dominant circle
+        dominantCircle.setCenterX(width / 2);
 
-            dominantCircle.setRadius(
-                Math.min(35, dominantHeight * 0.35)
-            );
-        }
+        dominantCircle.setCenterY(dominantHeight / 2);
 
-        if (dominantLabel != null) {
-            dominantLabel.setLayoutX(5);
-            dominantLabel.setLayoutY(5);
-        }
+        dominantCircle.setRadius(
+            Math.min(35, dominantHeight * 0.35)
+        );
+
+        // Position dominant label
+        dominantLabel.setLayoutX(5);
+
+        dominantLabel.setLayoutY(5);
+    }
+
+    /**
+     * Stop updates when application closes.
+     */
+    public void stopAnimation() {
+
+        updateTimer.stop();
     }
 }
