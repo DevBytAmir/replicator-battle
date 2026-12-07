@@ -23,6 +23,7 @@ import simu.model.SimulationConfig.PairingMode;
  *
  * See issue #24.
  */
+
 public class ControlPanel extends VBox {
 
     /** Speed slider bounds for {@code simulationSpeed} (simulated time per wall-clock second). */
@@ -41,18 +42,27 @@ public class ControlPanel extends VBox {
     private final Button stopButton = new Button("Stop");
     private final Button stepButton = new Button("Step");
 
+    private final Button explosionsButton = new Button("Explosions: Off");
+
     private final TextField capacityField = new TextField();
     private final Label capacityError = new Label();
     private final Slider speedSlider = new Slider(MIN_SPEED, MAX_SPEED, 10.0);
     private final Label speedValue = new Label();
     private final TextField[] seedFields = new TextField[6];
-
+    private boolean explosionsEnabled = false;
+    private PopulationDisplay populationDisplay;
     public ControlPanel(SimulationController controller) {
         this.controller = controller;
         setSpacing(12);
         setPadding(new Insets(12));
         getChildren().addAll(buildConfigSection(), buildRunSection());
         updateButtons();
+    }
+    public void setPopulationDisplay(PopulationDisplay populationDisplay) {
+        this.populationDisplay = populationDisplay;
+        if (this.populationDisplay != null) {
+            this.populationDisplay.setExplosionsEnabled(explosionsEnabled);
+        }
     }
 
     private GridPane buildConfigSection() {
@@ -185,7 +195,18 @@ public class ControlPanel extends VBox {
             controller.step();
             updateButtons();
         });
-        return new HBox(8, startButton, pauseButton, resumeButton, stopButton, stepButton);
+        explosionsButton.setOnAction(e -> {
+            explosionsEnabled = !explosionsEnabled;
+
+            explosionsButton.setText(
+                explosionsEnabled ? "Explosions: On" : "Explosions: Off"
+            );
+
+            if (populationDisplay != null) {
+                populationDisplay.setExplosionsEnabled(explosionsEnabled);
+            }
+        });
+        return new HBox(8, startButton, pauseButton, resumeButton, stopButton, stepButton, explosionsButton);
     }
 
     /** Step is available whenever the simulation is not running; the others follow the run state. */
