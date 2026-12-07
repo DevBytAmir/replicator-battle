@@ -82,7 +82,7 @@ public class SimulatorApp extends Application {
         lineageWindow = new LineageTreeWindow(scene);
         resultsWindow = new RunResultsWindow(scene, runStatistics::summarize);
         AppMenu menu = new AppMenu(scene, controller, repository, controlPanel, eventLog, lineageWindow,
-            theme -> scene.getStylesheets().setAll(theme), resultsWindow::show);
+            theme -> scene.getStylesheets().setAll(theme), resultsWindow::show, arena);
         controlPanel.setOnStop(() -> {
             RunSummary summary = runStatistics.summarize();
             return summary == null ? () -> { }

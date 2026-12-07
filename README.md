@@ -91,6 +91,7 @@ flowchart LR
 | **File > Resume saved simulation** | Reopens a save paused at its saved time. |
 | **File > Export...** | Run history and the event log as CSV. |
 | **View > Run results** | Live window: the winner so far, its evolved traits, run totals and top species. |
+| **Effects** | Switch each Arena animation (fights, culls, births, mutations, explosions) on or off. |
 | **View > Lineage tree** | Every species as a tree of who mutated from whom. |
 
 Shortcuts: `Space` start/pause/resume, `S` step, `R` reset, `Ctrl+S` save,

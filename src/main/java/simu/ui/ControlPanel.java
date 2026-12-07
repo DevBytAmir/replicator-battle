@@ -60,7 +60,6 @@ public class ControlPanel {
     private final ComboBox<MutationMode> mutationMode = new ComboBox<>();
     private final ComboBox<PairingMode> pairingMode = new ComboBox<>();
     private final ComboBox<CeilingMode> ceilingMode = new ComboBox<>();
-    private final CheckBox explosionsToggle = new CheckBox("Explosions");
     private final CheckBox endOnDominance = new CheckBox("End on dominance");
 
     private final TextField capacityField = new TextField();
@@ -71,7 +70,6 @@ public class ControlPanel {
     private final TextField[] seedFields = new TextField[6];
     private final VBox setupSection = new VBox(10);
     private final Label setupLockedNotice = new Label();
-    private boolean explosionsEnabled = false;
     private boolean hasRun = false;
     private PopulationDisplay populationDisplay;
     private Supplier<Runnable> onStop = () -> () -> { };
@@ -83,9 +81,6 @@ public class ControlPanel {
 
     public void setPopulationDisplay(PopulationDisplay populationDisplay) {
         this.populationDisplay = populationDisplay;
-        if (this.populationDisplay != null) {
-            this.populationDisplay.setExplosionsEnabled(explosionsEnabled);
-        }
     }
 
     /** The seed values; they only matter before a run starts, so they lock while one is active. */
@@ -312,18 +307,9 @@ public class ControlPanel {
         endOnDominance.setTooltip(new Tooltip("Pause and show the results once one species has held 90% of the "
             + "population for 250 ticks in a row."));
 
-        explosionsToggle.setSelected(explosionsEnabled);
-        explosionsToggle.setOnAction(e -> {
-            explosionsEnabled = explosionsToggle.isSelected();
-            if (populationDisplay != null) {
-                populationDisplay.setExplosionsEnabled(explosionsEnabled);
-            }
-        });
-
         HBox row1 = new HBox(10,
             UiHelpers.fieldRow("Mutation mode", "How a mutated child's stats are derived from its parent.", mutationMode),
             UiHelpers.fieldRow("Pairing mode", "How replicators are matched against each other in the Arena.", pairingMode),
-            explosionsToggle,
             endOnDominance
         );
         HBox row2 = new HBox(16,

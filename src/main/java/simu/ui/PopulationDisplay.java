@@ -1,6 +1,7 @@
 package simu.ui;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -28,7 +29,7 @@ import simu.model.SimulationEvent;
  * size shows its strength relative to the rest. Dots drift around and bounce off the walls; newcomers grow
  * in, the dead shrink away (with an optional explosion), and a fight draws a line from the killer to its
  * victim for a moment, with rings around the pair (a few per update, so a mass cull doesn't bury the arena); a
- * culled replicator flashes a ring. A newborn appears beside its parent with a line between them, and a replicator that
+ * culled replicator flashes a ring. Each of these can be switched off (see {@link ArenaEffect}). A newborn appears beside its parent with a line between them, and a replicator that
  * mutates changes to its new species' shape and color with a pulse.
  *
  * Everything is painted on a single canvas. Giving each replicator its own scene-graph node made every birth
@@ -68,7 +69,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     private final Label sampleNote = new Label();
     private final AnimationTimer animationTimer;
     private final Image explosionImage;
-    private boolean explosionsEnabled = false;
+    private final EnumSet<ArenaEffect> effects = ArenaEffect.defaults();
     private boolean moving = true;
     private long lastFrameNanos = 0;
     private int fightsThisUpdate = 0;
@@ -114,8 +115,16 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         super.layoutChildren();
     }
 
-    public void setExplosionsEnabled(boolean enabled) {
-        this.explosionsEnabled = enabled;
+    public void setEffect(ArenaEffect effect, boolean enabled) {
+        if (enabled) {
+            effects.add(effect);
+        } else {
+            effects.remove(effect);
+        }
+    }
+
+    public boolean isEffect(ArenaEffect effect) {
+        return effects.contains(effect);
     }
 
     /** Freezes or resumes drifting; fades and fight lines still finish. */
@@ -144,12 +153,13 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     public void onEvent(SimulationEvent event) {
         if (event.type() == SimulationEvent.Type.CULL) {
             Dot culled = dots.get(event.replicatorId());
-            if (culled != null) {
+            if (culled != null && effects.contains(ArenaEffect.CULLS)) {
                 culled.flash = FLASH_SECONDS;
             }
             return;
         }
-        if (event.type() != SimulationEvent.Type.KILL || fights.size() >= MAX_FIGHT_LINES
+        if (event.type() != SimulationEvent.Type.KILL || !effects.contains(ArenaEffect.FIGHTS)
+            || fights.size() >= MAX_FIGHT_LINES
             || fightsThisUpdate >= FIGHTS_PER_UPDATE) {
             return;
         }
@@ -176,7 +186,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
                 dot = spawn(info);
                 dots.put(info.id(), dot);
             } else if (dot.speciesId != info.speciesId()) {
-                dot.changeSpecies(info.speciesId(), cornerCache);
+                dot.changeSpecies(info.speciesId(), cornerCache, effects.contains(ArenaEffect.MUTATIONS));
             }
             dot.sizeFraction = sizes[i];
         }
@@ -195,7 +205,8 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         double height = Math.max(getHeight(), 200);
         double angle = random.nextDouble() * Math.PI * 2;
         double speed = 40 + random.nextDouble() * 70;
-        Dot parent = dots.get(info.parentId());
+        boolean birthEffect = effects.contains(ArenaEffect.BIRTHS);
+        Dot parent = birthEffect ? dots.get(info.parentId()) : null;
         double x = BASE_RADIUS + random.nextDouble() * (width - 2 * BASE_RADIUS);
         double y = BASE_RADIUS + random.nextDouble() * (height - 2 * BASE_RADIUS);
         if (parent != null) {
@@ -204,7 +215,9 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         }
 
         Dot dot = new Dot(info.id(), info.speciesId(), x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, cornerCache);
-        dot.born = BIRTH_SECONDS;
+        if (birthEffect) {
+            dot.born = BIRTH_SECONDS;
+        }
         if (parent != null && links.size() < MAX_LINKS && linksThisUpdate < LINKS_PER_UPDATE) {
             links.add(new Link(parent, dot));
             linksThisUpdate++;
@@ -214,7 +227,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
 
     private void startDying(Dot dot) {
         dot.dying = true;
-        if (explosionsEnabled && explosionImage != null && !explosionImage.isError()) {
+        if (effects.contains(ArenaEffect.EXPLOSIONS) && explosionImage != null && !explosionImage.isError()) {
             explode(dot.x, dot.y);
         }
     }
@@ -383,9 +396,11 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         }
 
         // A mutation makes a new species, so the dot takes on its shape and color and pulses.
-        void changeSpecies(int newSpeciesId, Map<ReplicatorLook.Shape, double[]> cache) {
+        void changeSpecies(int newSpeciesId, Map<ReplicatorLook.Shape, double[]> cache, boolean pulse) {
             apply(newSpeciesId, cache);
-            mutated = MUTATION_SECONDS;
+            if (pulse) {
+                mutated = MUTATION_SECONDS;
+            }
         }
 
         private void apply(int newSpeciesId, Map<ReplicatorLook.Shape, double[]> cache) {

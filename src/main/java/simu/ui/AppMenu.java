@@ -2,6 +2,7 @@ package simu.ui;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -12,6 +13,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
@@ -44,10 +46,11 @@ final class AppMenu {
     private final LineageTreeWindow lineageWindow;
     private final Consumer<String> applyTheme;
     private final Runnable showSummary;
+    private final PopulationDisplay arena;
 
     AppMenu(Scene scene, SimulationController controller, SimulationRepository repo, ControlPanel controlPanel,
             EventLogPanel eventLog, LineageTreeWindow lineageWindow, Consumer<String> applyTheme,
-            Runnable showSummary) {
+            Runnable showSummary, PopulationDisplay arena) {
         this.scene = scene;
         this.controller = controller;
         this.repo = repo;
@@ -56,10 +59,11 @@ final class AppMenu {
         this.lineageWindow = lineageWindow;
         this.applyTheme = applyTheme;
         this.showSummary = showSummary;
+        this.arena = arena;
     }
 
     MenuBar build() {
-        return new MenuBar(fileMenu(), setupMenu(), viewMenu(), helpMenu());
+        return new MenuBar(fileMenu(), setupMenu(), viewMenu(), effectsMenu(), helpMenu());
     }
 
     private Menu fileMenu() {
@@ -93,6 +97,31 @@ final class AppMenu {
         return new Menu("View", null, item("Run results...", KeyCode.R, showSummary),
             item("Lineage tree...", KeyCode.L, lineageWindow::show),
             new Menu("Theme", null, dark, light));
+    }
+
+    private Menu effectsMenu() {
+        List<CheckMenuItem> toggles = new ArrayList<>();
+        for (ArenaEffect effect : ArenaEffect.values()) {
+            CheckMenuItem toggle = new CheckMenuItem(effect.label());
+            toggle.setSelected(arena.isEffect(effect));
+            toggle.setOnAction(e -> arena.setEffect(effect, toggle.isSelected()));
+            toggles.add(toggle);
+        }
+        MenuItem allOn = item("Turn all on", null, () -> setAllEffects(toggles, true));
+        MenuItem allOff = item("Turn all off", null, () -> setAllEffects(toggles, false));
+
+        Menu menu = new Menu("Effects");
+        menu.getItems().addAll(toggles);
+        menu.getItems().addAll(new SeparatorMenuItem(), allOn, allOff);
+        return menu;
+    }
+
+    private void setAllEffects(List<CheckMenuItem> toggles, boolean on) {
+        ArenaEffect[] effects = ArenaEffect.values();
+        for (int i = 0; i < effects.length; i++) {
+            toggles.get(i).setSelected(on);
+            arena.setEffect(effects[i], on);
+        }
     }
 
     private Menu helpMenu() {

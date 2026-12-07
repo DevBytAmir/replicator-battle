@@ -58,6 +58,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - Arena animations for every kind of change: fights get a brighter, longer line with a green ring on the winner and a red ring
   on the loser, culled replicators flash a ring, a newborn pops out beside its parent with a line between them, and a replicator
   that mutates takes on its new species' shape and color with a pulse. (#58)
+- Effects menu in the menu bar: fight lines and rings, cull flashes, births, mutation pulses and explosions can each be switched off,
+  with "Turn all on" and "Turn all off". The Explosions checkbox moved there from the control bar.
 
 ### Fixed
 
