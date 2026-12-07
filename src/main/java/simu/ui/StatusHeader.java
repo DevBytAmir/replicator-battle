@@ -21,6 +21,9 @@ public class StatusHeader extends HBox implements SimulationListener {
     private final Label leader = new Label(NO_LEADER);
     private final Label supply = new Label();
 
+    /**
+     * Creates the header, showing nothing until the first update.
+     */
     public StatusHeader() {
         super(20);
         for (Label label : new Label[] {tick, leader, supply}) {

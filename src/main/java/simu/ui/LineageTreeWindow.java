@@ -41,6 +41,11 @@ public class LineageTreeWindow implements SimulationListener {
     private Map<Integer, SpeciesStats> live = Map.of();
     private boolean revealLiving = true;
 
+    /**
+     * Creates the window, owned by the main window and styled like it.
+     *
+     * @param owner the main scene, whose stylesheets the window shares
+     */
     public LineageTreeWindow(Scene owner) {
         tree.setCellFactory(v -> new SpeciesCell());
         VBox.setVgrow(tree, Priority.ALWAYS);
@@ -69,6 +74,9 @@ public class LineageTreeWindow implements SimulationListener {
         stage.setOnHidden(e -> refresher.stop());
     }
 
+    /**
+     * Refreshes the tree, shows the window and brings it to the front.
+     */
     public void show() {
         refresh();
         refresher.play();
@@ -93,6 +101,9 @@ public class LineageTreeWindow implements SimulationListener {
         }
     }
 
+    /**
+     * Closes the window.
+     */
     public void close() {
         stage.close();
     }

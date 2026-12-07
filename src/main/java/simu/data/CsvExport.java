@@ -16,7 +16,14 @@ public final class CsvExport {
     private CsvExport() {
     }
 
-    /** @param tickInterval simulated time per tick, to give each row its tick number */
+    /**
+     * Writes the population samples to a CSV file, one row per sample.
+     *
+     * @param path the file to write
+     * @param samples the samples to write
+     * @param tickInterval the simulated time per tick, used to give each row its tick number
+     * @throws IOException if it cannot be written
+     */
     public static void writeSamples(Path path, List<PopulationSample> samples, double tickInterval)
             throws IOException {
         try (PrintWriter out = writer(path)) {
@@ -28,6 +35,14 @@ public final class CsvExport {
         }
     }
 
+    /**
+     * Writes the event log to a CSV file, one row per event.
+     *
+     * @param path the file to write
+     * @param events the events to write
+     * @param tickInterval the simulated time per tick, used to give each row its tick number
+     * @throws IOException if it cannot be written
+     */
     public static void writeEvents(Path path, List<SimulationEvent> events, double tickInterval) throws IOException {
         try (PrintWriter out = writer(path)) {
             out.println("tick,time,event,species,other_species");

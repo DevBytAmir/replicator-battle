@@ -55,6 +55,9 @@ public class EventLogPanel extends VBox implements SimulationListener {
     private final Label countLabel = new Label();
     private final AnimationTimer timer;
 
+    /**
+     * Creates an empty event log with every filter on.
+     */
     public EventLogPanel() {
         setSpacing(6);
         setPadding(new Insets(2, 0, 0, 0));
@@ -113,6 +116,9 @@ public class EventLogPanel extends VBox implements SimulationListener {
         clear();
     }
 
+    /**
+     * Stops the refresh timer. Call when the window closes.
+     */
     public void stopAnimation() {
         timer.stop();
     }

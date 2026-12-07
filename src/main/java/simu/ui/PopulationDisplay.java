@@ -75,6 +75,9 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     private int fightsThisUpdate = 0;
     private int linksThisUpdate = 0;
 
+    /**
+     * Creates the Arena with the default effects on.
+     */
     public PopulationDisplay() {
         setMinSize(200, 200);
         setPrefSize(600, 400);
@@ -115,6 +118,12 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         super.layoutChildren();
     }
 
+    /**
+     * Turns an effect on or off.
+     *
+     * @param effect the effect
+     * @param enabled whether it is on
+     */
     public void setEffect(ArenaEffect effect, boolean enabled) {
         if (enabled) {
             effects.add(effect);
@@ -123,15 +132,28 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         }
     }
 
+    /**
+     * Returns whether an effect is currently shown.
+     *
+     * @param effect the effect
+     * @return true if it is on
+     */
     public boolean isEffect(ArenaEffect effect) {
         return effects.contains(effect);
     }
 
-    /** Freezes or resumes drifting; fades and fight lines still finish. */
+    /**
+     * Freezes or resumes drifting; fades and fight lines still finish.
+     *
+     * @param moving whether the replicators should move
+     */
     public void setMoving(boolean moving) {
         this.moving = moving;
     }
 
+    /**
+     * Stops the animation timer. Call when the application closes.
+     */
     public void stopAnimation() {
         animationTimer.stop();
     }

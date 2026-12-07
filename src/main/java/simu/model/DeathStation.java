@@ -10,14 +10,15 @@ import simu.framework.Clock;
  * everything else, models old age/instability, not combat. In the
  * DENSITY_DEPENDENT_DEATH ceiling mode the rate grows with crowding until it matches the reproduction rate
  * at capacity.
- *
- * See issue #14.
  */
 public class DeathStation implements Station {
 
     private final Random random;
     private EventSink sink = event -> { };
 
+    /**
+     * Creates a death station.
+     */
     public DeathStation() {
         this(new Random());
     }

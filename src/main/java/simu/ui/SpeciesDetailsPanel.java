@@ -42,6 +42,9 @@ public class SpeciesDetailsPanel extends VBox implements SimulationListener {
     private SpeciesStats lastKnown;
     private int selected = -1;
 
+    /**
+     * Creates the panel, which asks for a species to be picked until one is.
+     */
     public SpeciesDetailsPanel() {
         setSpacing(6);
         setPadding(new Insets(4, 0, 4, 0));
@@ -75,6 +78,12 @@ public class SpeciesDetailsPanel extends VBox implements SimulationListener {
         getChildren().add(placeholder);
     }
 
+    /**
+     * Shows a species.
+     *
+     * @param speciesId the species to show
+     * @param currentCount how many of its replicators are alive now
+     */
     public void show(int speciesId, int currentCount) {
         selected = speciesId;
         lastKnown = latest.get(speciesId);

@@ -9,6 +9,10 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- API documentation: every public class and member of `simu.model`, `simu.ui` and `simu.data` now has Javadoc with its
+  `@param`, `@return` and `@throws` tags, and issue references were removed from it. `mvn javadoc:javadoc` exports it to
+  `target/site/apidocs/index.html` with no warnings under full doclint for our packages (the provided framework is documented
+  as given).
 - Species diversity mode (`SimulationConfig.DiversityMode`, off by default, switchable while running, saved with the config,
   with a "Diversity" dropdown in the control bar) (#66). "Protect rare species": in an Arena fight, when the loser's species
   is the smaller of the two, the fight goes the other way with a probability of one minus the loser species' share of the

@@ -14,7 +14,11 @@ package simu.model;
 public record ReplicatorInfo(int id, int speciesId, int parentId, double attack, double defense, double hp,
         int generation) {
 
-    /** The combined score the Arena formula compares: attack plus defense plus hp. */
+    /**
+     * The combined score the Arena formula compares: attack plus defense plus hp.
+     *
+     * @return attack plus defense plus HP
+     */
     public double strength() {
         return attack + defense + hp;
     }

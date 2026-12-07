@@ -20,8 +20,6 @@ import simu.framework.Clock;
  * repeat-until-under-capacity loop, the engine's normal tick cadence
  * provides the repetition: a severe overshoot crashes the population over
  * several ticks rather than trimming back to exactly the cap in one step.
- *
- * See issue #10.
  */
 public class ArenaStation implements Station {
 
@@ -29,6 +27,11 @@ public class ArenaStation implements Station {
     private final Random random;
     private EventSink sink = event -> { };
 
+    /**
+     * Creates an Arena station that settles fights with {@code formula}.
+     *
+     * @param formula the formula that settles each fight
+     */
     public ArenaStation(ArenaFormula formula) {
         this(formula, new Random());
     }

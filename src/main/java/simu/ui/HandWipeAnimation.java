@@ -18,6 +18,11 @@ public class HandWipeAnimation {
     private ImageView hand;
     private SequentialTransition animation;
 
+    /**
+     * Creates the animation, which draws over {@code arena}.
+     *
+     * @param arena the Arena the animation draws over
+     */
     public HandWipeAnimation(Pane arena) {
         this.arena = arena;
         var resource = getClass().getResource("/simu/ui/hand.png");
@@ -29,7 +34,11 @@ public class HandWipeAnimation {
         }
     }
 
-    /** Plays the sweep. {@code atFarSide} runs once the hand has crossed the Arena (immediately if there is no image). */
+    /**
+     * Plays the sweep. {@code atFarSide} runs once the hand has crossed the Arena (immediately if there is no image).
+     *
+     * @param atFarSide called when the hand reaches the far side of the Arena, so the wipe lines up with the animation
+     */
     public void play(Runnable atFarSide) {
         stop();
         if (image == null) {
@@ -62,6 +71,9 @@ public class HandWipeAnimation {
         animation.play();
     }
 
+    /**
+     * Stops the animation and removes the hand.
+     */
     public void stop() {
         if (animation != null) {
             animation.stop();

@@ -29,10 +29,12 @@ import simu.model.SimulationConfig;
 
 /**
  * JavaFX entry point: builds the engine, controller and views and lays them out.
- *
- * See issue #23.
  */
 public class SimulatorApp extends Application {
+
+    /** Creates the application; JavaFX calls this and then {@link #start(javafx.stage.Stage)}. */
+    public SimulatorApp() {
+    }
 
     private static final String DATABASE_FILE = "replicator-battle.db";
     private static final String DEFAULT_THEME = "style.css";
@@ -232,6 +234,11 @@ public class SimulatorApp extends Application {
         return box;
     }
 
+    /**
+     * Launches the application.
+     *
+     * @param args the command-line arguments, which are not used
+     */
     public static void main(String[] args) {
         launch(args);
     }

@@ -40,6 +40,9 @@ public class SpeciesLeaderboard extends VBox implements SimulationListener {
     private int selectedId = -1;
     private BiConsumer<Integer, Integer> onSpeciesSelected = (id, count) -> { };
 
+    /**
+     * Creates an empty leaderboard.
+     */
     public SpeciesLeaderboard() {
         setSpacing(6);
         setPadding(new Insets(4, 0, 4, 0));
@@ -58,7 +61,11 @@ public class SpeciesLeaderboard extends VBox implements SimulationListener {
         animationTimer.start();
     }
 
-    /** Called with (speciesId, currentCount) when a row is pressed. */
+    /**
+     * Called with (speciesId, currentCount) when a row is pressed.
+     *
+     * @param onSpeciesSelected called with the species id and its current count
+     */
     public void setOnSpeciesSelected(BiConsumer<Integer, Integer> onSpeciesSelected) {
         this.onSpeciesSelected = onSpeciesSelected;
     }
@@ -79,6 +86,9 @@ public class SpeciesLeaderboard extends VBox implements SimulationListener {
         refresh();
     }
 
+    /**
+     * Stops the refresh timer. Call when the application closes.
+     */
     public void stopAnimation() {
         animationTimer.stop();
     }
