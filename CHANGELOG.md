@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 
 - API documentation: every public class and member of `simu.model`, `simu.ui` and `simu.data` now has Javadoc with its
