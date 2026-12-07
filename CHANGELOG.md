@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-07
+
 ### Fixed
 
 - The runnable jar and the packaged apps refused to start with "JavaFX runtime components are missing". They now start
