@@ -47,6 +47,8 @@ public class SimulatorApp extends Application {
     private EventLogPanel eventLog;
     private LineageTreeWindow lineageWindow;
     private RunResultsWindow resultsWindow;
+    private HandWipeAnimation handWipe;
+    private SoapBonus soapBonus;
     private final RunStatistics runStatistics = new RunStatistics();
     private TabPane inspectorTabs;
     private Scene scene;
@@ -66,6 +68,10 @@ public class SimulatorApp extends Application {
         StatusHeader header = new StatusHeader();
         arena = new PopulationDisplay();
         controlPanel.setPopulationDisplay(arena);
+
+        handWipe = new HandWipeAnimation(arena);
+        soapBonus = new SoapBonus(arena, handWipe::play);
+        soapBonus.start();
 
         SplitPane rightColumn = new SplitPane(createLivePanel(), createInspectorTabs());
         rightColumn.setOrientation(Orientation.VERTICAL);
@@ -119,6 +125,8 @@ public class SimulatorApp extends Application {
         if (controller == null) {
             return; // closed during the splash, before the main window was built
         }
+        soapBonus.stop();
+        handWipe.stop();
         controller.stop();
         arena.stopAnimation();
         chart.stopAnimation();
