@@ -35,7 +35,7 @@ public final class SimulationConfig {
         RANDOM_CULL("Random cull"),
         /** Over capacity, the weakest replicators (by the Arena formula) are removed until it fits. */
         WEAKEST_FIRST_CULL("Weakest-first cull"),
-        /** The death rate rises with crowding, up to double at capacity. */
+        /** The death rate rises toward the reproduction rate with crowding, so births and deaths balance at capacity. */
         DENSITY_DEPENDENT_DEATH("Density-dependent death");
 
         private final String label;

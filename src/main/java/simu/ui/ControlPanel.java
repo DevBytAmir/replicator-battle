@@ -41,7 +41,8 @@ public class ControlPanel {
         Hard cap: no births once at capacity.
         Random cull: over capacity, random replicators are removed.
         Weakest-first cull: over capacity, the weakest are removed.
-        Density-dependent death: the death rate rises with crowding, up to double at capacity.""";
+        Density-dependent death: the death rate rises toward the reproduction rate as the population nears capacity,
+        so births and deaths balance there (a soft cap: it can overshoot, but settles at the capacity).""";
 
     private enum RunState { IDLE, RUNNING, PAUSED }
 

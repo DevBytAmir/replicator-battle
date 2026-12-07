@@ -312,21 +312,6 @@ class SimulationControllerTest {
     }
 
     @Test
-    void aHugePopulationIsSampledEvenlyAndConsistently() {
-        List<simu.model.ReplicatorInfo> all = new java.util.ArrayList<>();
-        for (int id = 0; id < 1200; id++) {
-            all.add(new simu.model.ReplicatorInfo(id, 0, -1, 1, 1, 1, 0));
-        }
-
-        List<simu.model.ReplicatorInfo> sample = SimulationController.evenSample(all);
-
-        assertEquals(400, sample.size());
-        assertTrue(sample.stream().allMatch(r -> r.id() % 3 == 0));
-        assertEquals(sample, SimulationController.evenSample(all), "the same individuals every time");
-        assertEquals(all.subList(0, 500), SimulationController.evenSample(all.subList(0, 500)), "500 fit as they are");
-    }
-
-    @Test
     void theSampleBufferStaysBoundedOverALongRunWithoutLosingAnything(@TempDir Path dir) throws InterruptedException {
         SimulationConfig.getInstance().setSimulationSpeed(200);
         SimulationConfig.getInstance().setSeedReproductionRate(30);

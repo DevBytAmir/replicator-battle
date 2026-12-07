@@ -82,6 +82,11 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - The Arena stalled the UI with a few hundred replicators: every replicator was its own scene-graph node, so each birth and
   death triggered a CSS pass over the whole stylesheet. It is now painted on one canvas, and event log cells reuse their
   nodes instead of building new ones for every update.
+- Density-dependent death let the population run far past the carrying capacity: it only doubled the death rate at capacity, so
+  with the default rates the population levelled off near 9 times the capacity (and never with faster reproduction). The death rate
+  now rises toward the reproduction rate as the population nears capacity, so births and deaths balance at the capacity.
+- Per-replicator samples for the UI are taken from the population directly (`MyEngine.replicators(max)`) instead of copying
+  every replicator first, so a very large population costs no more per slice than a small one.
 
 ### Changed
 

@@ -137,16 +137,55 @@ class CeilingModesTest {
     }
 
     @Test
-    void densityDependentDeathRisesWithCrowding() {
-        List<Replicator> byDefault = population(20, 0, 50);
+    void densityDependentDeathClimbsToTheReproductionRateAtCapacity() {
         config.setCarryingCapacity(20);
+
+        List<Replicator> byDefault = population(20, 100, 0);
         new DeathStation(new Random(1)).process(byDefault, config);
-        assertFalse(byDefault.isEmpty(), "at a 50% death rate some survive");
+        assertEquals(20, byDefault.size(), "with a 0% death rate nobody dies in the other modes");
 
         config.setCeilingMode(CeilingMode.DENSITY_DEPENDENT_DEATH);
-        List<Replicator> crowded = population(20, 0, 50);
+        List<Replicator> crowded = population(20, 100, 0);
         new DeathStation(new Random(1)).process(crowded, config);
-        assertTrue(crowded.isEmpty(), "at capacity the effective death rate doubles to 100%");
+        assertTrue(crowded.isEmpty(), "at capacity the death rate has risen to the 100% reproduction rate");
+    }
+
+    @Test
+    void effectiveDeathRateScalesWithCrowdingAndNeverPunishesTheAlreadyDoomed() {
+        Replicator breeder = of(60, 20, 1);
+        assertEquals(20.0, DeathStation.effectiveDeathRate(breeder, 0), 1e-9);
+        assertEquals(40.0, DeathStation.effectiveDeathRate(breeder, 0.5), 1e-9);
+        assertEquals(60.0, DeathStation.effectiveDeathRate(breeder, 1), 1e-9);
+
+        Replicator doomed = of(10, 50, 1);
+        assertEquals(50.0, DeathStation.effectiveDeathRate(doomed, 1), 1e-9);
+        assertEquals(100.0, DeathStation.effectiveDeathRate(of(100, 90, 1), 5), 1e-9, "capped at 100%");
+    }
+
+    @Test
+    void densityDependentDeathSettlesAWholeSimulationNearCapacityInsteadOfRunningAway() {
+        config.setCarryingCapacity(50);
+        config.setCeilingMode(CeilingMode.DENSITY_DEPENDENT_DEATH);
+        config.setSeedReproductionRate(25);
+        config.setSeedDeathRate(1);
+        config.setSeedMutationRate(0);
+        AtomicInteger peak = new AtomicInteger();
+        AtomicInteger last = new AtomicInteger();
+        Clock.getInstance().setClock(0);
+        MyEngine engine = new MyEngine();
+        engine.addObserver((time, counts) -> {
+            int total = counts.values().stream().mapToInt(Integer::intValue).sum();
+            peak.accumulateAndGet(total, Math::max);
+            last.set(total);
+        });
+        engine.setSimulationTime(400);
+
+        engine.run();
+
+        assertTrue(peak.get() < 50 * 3, "peaked at " + peak.get() + " for a capacity of 50");
+        assertTrue(last.get() > 10, "the population survives, near the capacity (ended at " + last.get() + ")");
+        config.setSeedDeathRate(0.1);
+        config.setSeedMutationRate(0.5);
     }
 
     @Test

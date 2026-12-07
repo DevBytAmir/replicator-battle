@@ -194,4 +194,24 @@ class SimulationEventsTest {
         assertEquals(8, infos.get(1).speciesId());
         assertEquals(10.0, infos.get(0).strength(), 1e-9);
     }
+
+    @Test
+    void aHugePopulationIsSampledEvenlyAndTheSameIndividualsEachTime() {
+        MyEngine engine = new MyEngine(List.of());
+        engine.setSimulationTime(1);
+        engine.run();
+        engine.getPopulation().clear();
+        for (int i = 0; i < 1200; i++) {
+            engine.getPopulation().add(of(0, 0, 1));
+        }
+
+        List<ReplicatorInfo> sample = engine.replicators(500);
+
+        assertEquals(1200, engine.livePopulation());
+        assertTrue(sample.size() <= 500 && sample.size() >= 300, "got " + sample.size());
+        int stride = 3;
+        assertTrue(sample.stream().allMatch(r -> r.id() % stride == 0));
+        assertEquals(sample, engine.replicators(500), "the same individuals every time");
+        assertEquals(1200, engine.replicators(5000).size(), "everything is sent when it fits");
+    }
 }

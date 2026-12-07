@@ -226,7 +226,7 @@ public class SimulationController {
             return true;
         });
         pendingStats.set(engine.speciesStats());
-        pendingReplicators.set(sample(engine.replicators()));
+        pendingReplicators.set(new ReplicatorSample(engine.replicators(MAX_REPLICATORS), engine.livePopulation()));
         if (repo != null && samples.size() >= flushThreshold) {
             flushSamples();
         }
@@ -275,16 +275,6 @@ public class SimulationController {
         synchronized (runLock) {
             flushThreshold = threshold;
         }
-    }
-
-    private static ReplicatorSample sample(List<ReplicatorInfo> all) {
-        return new ReplicatorSample(evenSample(all), all.size());
-    }
-
-    /** Everything if it fits, otherwise every stride-th id, so the same individuals are chosen each slice. */
-    static List<ReplicatorInfo> evenSample(List<ReplicatorInfo> all) {
-        int stride = (all.size() + MAX_REPLICATORS - 1) / MAX_REPLICATORS;
-        return stride <= 1 ? all : all.stream().filter(r -> r.id() % stride == 0).toList();
     }
 
     private void publishPending() {
@@ -440,7 +430,7 @@ public class SimulationController {
                 knownSpecies.add(entry.getKey());
             }
             pendingStats.set(fresh.speciesStats());
-            pendingReplicators.set(sample(fresh.replicators()));
+            pendingReplicators.set(new ReplicatorSample(fresh.replicators(MAX_REPLICATORS), fresh.livePopulation()));
         }
         uiExecutor.execute(() -> {
             for (SimulationListener listener : listeners) {

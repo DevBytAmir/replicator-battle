@@ -184,12 +184,30 @@ public class MyEngine extends Engine {
 
     /** Every living replicator, one entry each. Call from the thread that drives the engine. */
     public List<ReplicatorInfo> replicators() {
-        List<ReplicatorInfo> infos = new ArrayList<>(population.size());
+        return replicators(Integer.MAX_VALUE);
+    }
+
+    /**
+     * At most about {@code max} living replicators: all of them if they fit, otherwise every stride-th id, so the
+     * same individuals are chosen from one call to the next. Only the chosen ones are copied, so this stays cheap
+     * however large the population grows.
+     */
+    public List<ReplicatorInfo> replicators(int max) {
+        int stride = max >= population.size() ? 1 : (int) ((population.size() + (long) max - 1) / max);
+        List<ReplicatorInfo> infos = new ArrayList<>(Math.min(population.size(), max));
         for (Replicator r : population) {
+            if (r.getId() % stride != 0) {
+                continue;
+            }
             infos.add(new ReplicatorInfo(r.getId(), r.getSpeciesId(), r.getParentId(), r.getAttack(), r.getDefense(),
                 r.getHp(), r.getGeneration()));
         }
         return infos;
+    }
+
+    /** How many replicators are alive. */
+    public int livePopulation() {
+        return population.size();
     }
 
     /** Everything needed to resume this run later, or null if it hasn't started yet. */
