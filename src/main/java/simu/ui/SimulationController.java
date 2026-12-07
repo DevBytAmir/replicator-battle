@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -438,6 +439,31 @@ public class SimulationController {
             }
         });
         uiExecutor.execute(this::dispatchPending);
+    }
+
+    /**
+     * Removes about {@code fraction} of the living replicators at random (never the last one) and shows the result at
+     * once. Works whether or not the simulation is running.
+     *
+     * @return how many were removed
+     */
+    public int wipe(double fraction) {
+        int removed;
+        synchronized (runLock) {
+            removed = engine.wipe(fraction, new Random());
+            if (removed > 0) {
+                onPopulation(Clock.getInstance().getClock(), engine.liveCountsBySpecies());
+            }
+        }
+        if (removed > 0) {
+            publishPending();
+        }
+        return removed;
+    }
+
+    /** Whether the simulation is currently advancing by itself. */
+    public boolean isRunning() {
+        return worker != null && !paused;
     }
 
     /** The whole current run's population history: the part already written plus what is still buffered. */

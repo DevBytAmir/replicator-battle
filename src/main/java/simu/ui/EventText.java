@@ -16,6 +16,7 @@ final class EventText {
                 ? actor + " killed one of its own kind"
                 : actor + " killed " + other;
             case CULL -> actor + " was culled for exceeding capacity";
+            case WIPE -> actor + " was wiped away by soap";
             case DEATH -> actor + " died of natural causes";
             case MUTATION -> actor + " mutated from " + other;
             case EXTINCTION -> actor + " went extinct";

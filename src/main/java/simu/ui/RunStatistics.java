@@ -50,6 +50,7 @@ public class RunStatistics implements SimulationListener {
     private long latestTick;
     private int kills;
     private int culls;
+    private int wiped;
     private int naturalDeaths;
     private int mutations;
     private boolean sawLife;
@@ -104,6 +105,10 @@ public class RunStatistics implements SimulationListener {
                 culls++;
                 record(e.speciesId(), tick).lost++;
             }
+            case WIPE -> {
+                wiped++;
+                record(e.speciesId(), tick).lost++;
+            }
             case DEATH -> {
                 naturalDeaths++;
                 record(e.speciesId(), tick).naturalDeaths++;
@@ -127,6 +132,7 @@ public class RunStatistics implements SimulationListener {
         latestTick = 0;
         kills = 0;
         culls = 0;
+        wiped = 0;
         naturalDeaths = 0;
         mutations = 0;
         sawLife = false;
@@ -157,7 +163,7 @@ public class RunStatistics implements SimulationListener {
             .thenComparing(Comparator.comparingInt((Record r) -> r.peak).reversed()).thenComparingInt(r -> r.id));
         ranked.addAll(extinct);
 
-        return new RunSummary(latestTick, all.size(), alive.size(), kills, culls, naturalDeaths, mutations,
+        return new RunSummary(latestTick, all.size(), alive.size(), kills, culls, wiped, naturalDeaths, mutations,
             line(ranked.get(0)), ranked.stream().limit(TOP_N).map(this::line).toList(), awards(all));
     }
 

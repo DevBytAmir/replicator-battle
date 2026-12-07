@@ -158,6 +158,7 @@ final class RunSummaryDialog {
             {"Species still alive", String.valueOf(s.speciesAlive())},
             {"Arena kills", String.valueOf(s.kills())},
             {"Culled for capacity", String.valueOf(s.culls())},
+            {"Wiped by soap", String.valueOf(s.wiped())},
             {"Natural deaths", String.valueOf(s.naturalDeaths())},
             {"Mutations", String.valueOf(s.mutations())}
         };

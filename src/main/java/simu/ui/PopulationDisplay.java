@@ -151,7 +151,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
 
     @Override
     public void onEvent(SimulationEvent event) {
-        if (event.type() == SimulationEvent.Type.CULL) {
+        if (event.type() == SimulationEvent.Type.CULL || event.type() == SimulationEvent.Type.WIPE) {
             Dot culled = dots.get(event.replicatorId());
             if (culled != null && effects.contains(ArenaEffect.CULLS)) {
                 culled.flash = FLASH_SECONDS;

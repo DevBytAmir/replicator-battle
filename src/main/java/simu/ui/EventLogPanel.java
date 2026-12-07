@@ -62,6 +62,7 @@ public class EventLogPanel extends VBox implements SimulationListener {
         filters.setAlignment(Pos.CENTER_LEFT);
         addFilter(filters, Type.KILL, "Kills", "A species killed another in the Arena.");
         addFilter(filters, Type.CULL, "Culls", "Removed for exceeding the carrying capacity (culling ceiling modes).");
+        addFilter(filters, Type.WIPE, "Wipes", "Removed by soap.");
         addFilter(filters, Type.DEATH, "Deaths", "Natural deaths (the death-rate roll), not combat.");
         addFilter(filters, Type.MUTATION, "Mutations", "A new species was created from a parent species.");
         addFilter(filters, Type.EXTINCTION, "Extinctions", "A species lost its last replicator.");

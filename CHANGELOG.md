@@ -64,6 +64,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   original, with a screen-fit poster, a fade-out, no crash if the poster or music is missing or can't be played (the splash is then
   silent or skipped), and `-Dreplicator.skipSplash=true` to skip it. The music is a 6-second WAV: JavaFX's MP3 support needs codecs
   many Linux systems lack, and the original 108-second MP3 was 4 MB for a 3-second splash.
+- Soap wipe: `MyEngine.wipe` / `SimulationController.wipe` remove about a given share of the living replicators at random (never the
+  last one) and report each as a `WIPE` event, so the event log, results screen and Arena show them. Run results count them as
+  "Wiped by soap".
 
 ### Fixed
 

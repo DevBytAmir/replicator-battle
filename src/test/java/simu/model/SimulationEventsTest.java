@@ -214,4 +214,41 @@ class SimulationEventsTest {
         assertEquals(sample, engine.replicators(500), "the same individuals every time");
         assertEquals(1200, engine.replicators(5000).size(), "everything is sent when it fits");
     }
+
+    private MyEngine engineWith(int replicators) {
+        MyEngine engine = new MyEngine(List.of());
+        engine.setSimulationTime(1);
+        engine.run();
+        engine.getPopulation().clear();
+        for (int i = 0; i < replicators; i++) {
+            engine.getPopulation().add(of(i % 3, 1, 0));
+        }
+        return engine;
+    }
+
+    @Test
+    void wipeRemovesTheRequestedShareAndReportsEachOne() {
+        MyEngine engine = engineWith(10);
+        engine.addEventSink(events::add);
+
+        int removed = engine.wipe(0.5, new Random(1));
+
+        assertEquals(5, removed);
+        assertEquals(5, engine.livePopulation());
+        assertEquals(5, events.size());
+        assertTrue(events.stream().allMatch(e -> e.type() == SimulationEvent.Type.WIPE && e.replicatorId() >= 0));
+        assertEquals(5, events.stream().map(SimulationEvent::replicatorId).distinct().count());
+    }
+
+    @Test
+    void wipeNeverRemovesTheLastReplicatorAndIgnoresNothingToDo() {
+        MyEngine all = engineWith(6);
+        assertEquals(5, all.wipe(1.0, new Random(1)), "even a full wipe leaves one alive");
+        assertEquals(1, all.livePopulation());
+
+        assertEquals(0, all.wipe(1.0, new Random(1)), "a lone replicator is safe");
+        assertEquals(0, engineWith(8).wipe(0, new Random(1)));
+        assertEquals(0, engineWith(0).wipe(0.5, new Random(1)));
+        assertEquals(0, engineWith(8).wipe(-3, new Random(1)));
+    }
 }
