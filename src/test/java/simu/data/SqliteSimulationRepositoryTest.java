@@ -1,0 +1,152 @@
+
+package simu.data;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class SqliteSimulationRepositoryTest {
+
+    @TempDir
+    Path temporaryDirectory;
+
+    @Test
+    void savesAndLoadsRunSamples() {
+        String databasePath = temporaryDirectory
+            .resolve("simulation.db").toString();
+
+        List<PopulationSample> original = List.of(
+            new PopulationSample(1.0, 0, 10),
+            new PopulationSample(2.0, 0, 15),
+            new PopulationSample(2.0, 1, 5)
+        );
+
+        try (SqliteSimulationRepository repository =
+                 new SqliteSimulationRepository(databasePath)) {
+
+            repository.saveRun("run-1", original);
+
+            List<PopulationSample> loaded = repository.loadRun("run-1");
+
+            assertEquals(3, loaded.size());
+
+            for (int i = 0; i < original.size(); i++) {
+                assertSampleEquals(original.get(i), loaded.get(i));
+            }
+
+            assertEquals(List.of("run-1"), repository.listRunIds());
+        }
+    }
+
+    @Test
+    void keepsDifferentRunsSeparate() {
+        String databasePath = temporaryDirectory
+            .resolve("separate-runs.db").toString();
+
+        try (SqliteSimulationRepository repository =
+                 new SqliteSimulationRepository(databasePath)) {
+
+            repository.saveRun(
+                "run-1",
+                List.of(new PopulationSample(1.0, 0, 10))
+            );
+
+            repository.saveRun(
+                "run-2",
+                List.of(new PopulationSample(2.0, 1, 20))
+            );
+
+            assertEquals(List.of("run-1", "run-2"),
+                repository.listRunIds());
+
+            assertEquals(10, repository.loadRun("run-1")
+                .get(0).getLiveCount());
+
+            assertEquals(20, repository.loadRun("run-2")
+                .get(0).getLiveCount());
+        }
+    }
+
+    @Test
+    void replacesSamplesWhenSavingAnExistingRunId() {
+        String databasePath = temporaryDirectory
+            .resolve("replace-run.db").toString();
+
+        try (SqliteSimulationRepository repository =
+                 new SqliteSimulationRepository(databasePath)) {
+
+            repository.saveRun(
+                "run-1",
+                List.of(new PopulationSample(1.0, 0, 10))
+            );
+
+            List<PopulationSample> replacement = List.of(
+                new PopulationSample(3.0, 1, 30),
+                new PopulationSample(4.0, 1, 40)
+            );
+
+            repository.saveRun("run-1", replacement);
+
+            List<PopulationSample> loaded = repository.loadRun("run-1");
+
+            assertEquals(2, loaded.size());
+
+            for (int i = 0; i < replacement.size(); i++) {
+                assertSampleEquals(replacement.get(i), loaded.get(i));
+            }
+        }
+    }
+
+    @Test
+    void savesConfigurationAndLoadsItAfterReopeningDatabase() {
+        String databasePath = temporaryDirectory
+            .resolve("configuration.db").toString();
+
+        Map<String, Double> originalValues = Map.of(
+            "tickInterval", 1.5,
+            "simulationSpeed", 10.0,
+            "carryingCapacity", 100.0
+        );
+
+        try (SqliteSimulationRepository repository =
+                 new SqliteSimulationRepository(databasePath)) {
+            repository.saveLastConfig(new ConfigSnapshot(originalValues));
+        }
+
+        try (SqliteSimulationRepository repository =
+                 new SqliteSimulationRepository(databasePath)) {
+
+            ConfigSnapshot loaded = repository.loadLastConfig();
+
+            assertNotNull(loaded);
+            assertEquals(originalValues, loaded.getValues());
+        }
+    }
+
+    @Test
+    void returnsNullWhenNoConfigurationHasBeenSaved() {
+        String databasePath = temporaryDirectory
+            .resolve("empty-config.db").toString();
+
+        try (SqliteSimulationRepository repository =
+                 new SqliteSimulationRepository(databasePath)) {
+
+            assertNull(repository.loadLastConfig());
+        }
+    }
+
+    private void assertSampleEquals(
+        PopulationSample expected, PopulationSample actual) {
+
+        assertEquals(expected.getTime(), actual.getTime());
+        assertEquals(expected.getSpeciesId(), actual.getSpeciesId());
+        assertEquals(expected.getLiveCount(), actual.getLiveCount());
+    }
+}

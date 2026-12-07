@@ -16,10 +16,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.chart.NumberAxis;
 import simu.data.ConfigSnapshot;
 import simu.data.SimulationRepository;
-import simu.data.TestRepository;
 import simu.model.SimulationConfig;
 import simu.model.MyEngine;
 import simu.framework.Trace;
+import simu.data.SqliteSimulationRepository;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,12 +38,15 @@ public class SimulatorApp extends Application {
     private Label supplyLabel;
     private final Map<Integer, Integer> liveCounts = new HashMap<>();
     private static final int SUPPLY_CAPACITY = 100; //can be changed to a different value if needed
+    private SqliteSimulationRepository repository;
 
     @Override
     public void start(Stage primaryStage) {
 
+        repository = new SqliteSimulationRepository("replicator-battle.db"); // Initialize database repo
+
         Trace.setTraceLevel(Trace.Level.INFO);
-        SimulationRepository repo = new TestRepository(); // later to change:new SqliteSimulationRepository("db name")
+        SimulationRepository repo = repository;
 
         try {
             ConfigSnapshot last = repo.loadLastConfig();
@@ -178,6 +181,13 @@ public class SimulatorApp extends Application {
 
         generationLabel.setText(String.format("Generation %d - %02d:%02d", generation, minutes, seconds));
         supplyLabel.setText("Supply " + supply + "/" + SUPPLY_CAPACITY);
+    }
+
+    @Override
+    public void stop() {
+        if (repository != null) {
+            repository.close();
+        }
     }
 
 
