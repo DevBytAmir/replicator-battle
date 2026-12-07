@@ -19,6 +19,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import simu.model.SimulationConfig;
 import simu.model.SimulationConfig.CeilingMode;
+import simu.model.SimulationConfig.DiversityMode;
 import simu.model.SimulationConfig.MutationMode;
 import simu.model.SimulationConfig.PairingMode;
 
@@ -35,6 +36,12 @@ public class ControlPanel {
     /** Speed slider bounds for {@code simulationSpeed} (ticks per wall-clock second). */
     static final double MIN_SPEED = 1.0;
     static final double MAX_SPEED = 200.0;
+
+    private static final String DIVERSITY_HELP = """
+        Helps several species coexist instead of one taking over (changeable while running):
+        Off: the strongest lineage tends to win everything.
+        Protect rare species: in an Arena fight, a loser from a smaller species is often spared and the
+        other fighter dies instead. The rarer the species, the more often. Only applies to Arena fights.""";
 
     private static final String CEILING_HELP = """
         How the population is held at the carrying capacity (changeable while running):
@@ -62,6 +69,7 @@ public class ControlPanel {
     private final ComboBox<MutationMode> mutationMode = new ComboBox<>();
     private final ComboBox<PairingMode> pairingMode = new ComboBox<>();
     private final ComboBox<CeilingMode> ceilingMode = new ComboBox<>();
+    private final ComboBox<DiversityMode> diversityMode = new ComboBox<>();
     private final CheckBox endOnDominance = new CheckBox("End on dominance");
 
     private final TextField capacityField = new TextField();
@@ -209,6 +217,7 @@ public class ControlPanel {
         mutationMode.setValue(config.getMutationMode());
         pairingMode.setValue(config.getPairingMode());
         ceilingMode.setValue(config.getCeilingMode());
+        diversityMode.setValue(config.getDiversityMode());
     }
 
     /** Run controls plus settings that are safe to change while the simulation is live. */
@@ -278,6 +287,10 @@ public class ControlPanel {
         ceilingMode.getItems().setAll(CeilingMode.values());
         ceilingMode.setValue(config.getCeilingMode());
         ceilingMode.setOnAction(e -> config.setCeilingMode(ceilingMode.getValue()));
+
+        diversityMode.getItems().setAll(DiversityMode.values());
+        diversityMode.setValue(config.getDiversityMode());
+        diversityMode.setOnAction(e -> config.setDiversityMode(diversityMode.getValue()));
 
         capacityField.setText(String.valueOf(config.getCarryingCapacity()));
         capacityField.setOnAction(e -> applyCapacity());
@@ -356,6 +369,7 @@ public class ControlPanel {
                 + "of its current value (0 to 100).", mutationCapField),
             UiHelpers.fieldRow("Soft ceiling", "Attack, defense and HP gains shrink as a trait nears this value "
                 + "and stop at it. 0 means no ceiling.", softCeilingField),
+            UiHelpers.fieldRow("Diversity", DIVERSITY_HELP, diversityMode),
             limitsNotice
         );
         HBox row3 = new HBox(16,

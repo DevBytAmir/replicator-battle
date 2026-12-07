@@ -65,6 +65,9 @@ flowchart LR
   reproduction throttle, hard cap, random cull, weakest-first cull, and
   density-dependent death. Each mode is handled by the station it affects;
   the others leave the population alone.
+- **Diversity mode** (`SimulationConfig.DiversityMode`, off by default, switchable mid-run): "Protect rare species" lets
+  the loser of an Arena fight from the smaller species win instead, more often the rarer it is, so a weak minority
+  species can coexist with a strong common one. Still one death per fight.
 - **`ArenaFormula`**: a small, swappable interface scoring a replicator
   for combat, kept separate from `ArenaStation` so the formula itself can
   change independently.

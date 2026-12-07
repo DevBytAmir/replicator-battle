@@ -71,7 +71,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` → `CullSta
 - [x] #60 Soft ceiling on unbounded traits (the mutation cap is done)
 - [x] #61 `ControlPanel`: mutation cap and soft ceiling fields, clamp message for seed values
 - [x] #62 Bound the samples list in `SimulationController`
-- [ ] #66 Let several species coexist (species diversity)
+- [x] #66 Let several species coexist (species diversity)
 - [ ] #67 Investigate a reported freeze around tick 25,000 (not reproduced)
 
 ## Backlog / stretch (not required for a working v1, no issue drafted yet)
