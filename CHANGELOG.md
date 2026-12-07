@@ -67,6 +67,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - Soap wipe: `MyEngine.wipe` / `SimulationController.wipe` remove about a given share of the living replicators at random (never the
   last one) and report each as a `WIPE` event, so the event log, results screen and Arena show them. Run results count them as
   "Wiped by soap".
+- Mods menu with the soap mod (by Olga, reworked): "Use soap now" plays a hand sweeping across the Arena and, as it reaches the far
+  side, wipes a share of the replicators (light 25%, medium 50% or strong 75%). "Soap bonus" lets a pulsing bar of soap turn up by
+  itself now and then, only while the simulation runs, to be clicked. Off by default.
 
 ### Fixed
 
@@ -100,6 +103,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - Per-replicator samples for the UI are taken from the population directly (`MyEngine.replicators(max)`) instead of copying
   every replicator first, so a very large population costs no more per slice than a small one.
 - Arena dots kept their original species' shape and color after mutating into a new species; they now change with it.
+- The event log's filter checkboxes wrap onto a second line instead of being cut off.
+- Soap and hand images moved to `/simu/ui/` like the other Arena resources, and a missing image no longer stops the app starting.
 
 ### Changed
 

@@ -47,10 +47,11 @@ final class AppMenu {
     private final Consumer<String> applyTheme;
     private final Runnable showSummary;
     private final PopulationDisplay arena;
+    private final SoapMod soap;
 
     AppMenu(Scene scene, SimulationController controller, SimulationRepository repo, ControlPanel controlPanel,
             EventLogPanel eventLog, LineageTreeWindow lineageWindow, Consumer<String> applyTheme,
-            Runnable showSummary, PopulationDisplay arena) {
+            Runnable showSummary, PopulationDisplay arena, SoapMod soap) {
         this.scene = scene;
         this.controller = controller;
         this.repo = repo;
@@ -60,10 +61,11 @@ final class AppMenu {
         this.applyTheme = applyTheme;
         this.showSummary = showSummary;
         this.arena = arena;
+        this.soap = soap;
     }
 
     MenuBar build() {
-        return new MenuBar(fileMenu(), setupMenu(), viewMenu(), effectsMenu(), helpMenu());
+        return new MenuBar(fileMenu(), setupMenu(), viewMenu(), effectsMenu(), modsMenu(), helpMenu());
     }
 
     private Menu fileMenu() {
@@ -122,6 +124,29 @@ final class AppMenu {
             toggles.get(i).setSelected(on);
             arena.setEffect(effects[i], on);
         }
+    }
+
+    private Menu modsMenu() {
+        CheckMenuItem bonus = new CheckMenuItem("Soap bonus (turns up now and then while running)");
+        bonus.setSelected(soap.isBonusEnabled());
+        bonus.setOnAction(e -> soap.setBonusEnabled(bonus.isSelected()));
+
+        MenuItem useNow = item("Use soap now", null, soap::useNow);
+
+        ToggleGroup strengths = new ToggleGroup();
+        Menu strength = new Menu("Soap strength");
+        for (int i = 0; i < SoapMod.STRENGTHS.length; i++) {
+            RadioMenuItem option = new RadioMenuItem(SoapMod.STRENGTH_LABELS[i]);
+            option.setToggleGroup(strengths);
+            option.setSelected(SoapMod.STRENGTHS[i] == soap.strength());
+            double share = SoapMod.STRENGTHS[i];
+            option.setOnAction(e -> soap.setStrength(share));
+            strength.getItems().add(option);
+        }
+
+        Menu menu = new Menu("Mods");
+        menu.getItems().addAll(bonus, useNow, new SeparatorMenuItem(), strength);
+        return menu;
     }
 
     private Menu helpMenu() {
