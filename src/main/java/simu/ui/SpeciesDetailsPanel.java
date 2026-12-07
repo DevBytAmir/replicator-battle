@@ -105,7 +105,7 @@ public class SpeciesDetailsPanel extends VBox implements SimulationListener {
                 tally(e.speciesId())[KILLS]++;
                 tally(e.otherSpeciesId())[LOST]++;
             }
-            case CULL -> tally(e.speciesId())[LOST]++;
+            case CULL, WIPE -> tally(e.speciesId())[LOST]++;
             case DEATH -> tally(e.speciesId())[NATURAL]++;
             case MUTATION -> tally(e.otherSpeciesId())[OFFSPRING]++;
             case EXTINCTION -> { }

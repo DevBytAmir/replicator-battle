@@ -12,13 +12,14 @@ import simu.model.SpeciesStats;
  * @param speciesAlive species still alive
  * @param kills Arena kills
  * @param culls removals for exceeding the carrying capacity
+ * @param wiped replicators removed by soap
  * @param naturalDeaths deaths of natural causes
  * @param mutations mutations that created a new species
  * @param winner the species that came out on top
  * @param ranking up to five species, the winner first
  * @param awards the species that did best at each stat, in display order
  */
-public record RunSummary(long ticks, int speciesCreated, int speciesAlive, int kills, int culls, int naturalDeaths,
+public record RunSummary(long ticks, int speciesCreated, int speciesAlive, int kills, int culls, int wiped, int naturalDeaths,
         int mutations, SpeciesLine winner, List<SpeciesLine> ranking, List<Award> awards) {
 
     /**

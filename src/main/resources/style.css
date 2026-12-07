@@ -343,3 +343,5 @@
     -fx-border-color: -rb-accent;
     -fx-border-width: 2px;
 }
+
+.event-wipe { -fx-text-fill: #c58bf0; }

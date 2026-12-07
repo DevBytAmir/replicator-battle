@@ -24,6 +24,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -58,10 +59,10 @@ public class EventLogPanel extends VBox implements SimulationListener {
         setSpacing(6);
         setPadding(new Insets(2, 0, 0, 0));
 
-        HBox filters = new HBox(10);
-        filters.setAlignment(Pos.CENTER_LEFT);
+        FlowPane filters = new FlowPane(10, 4);
         addFilter(filters, Type.KILL, "Kills", "A species killed another in the Arena.");
         addFilter(filters, Type.CULL, "Culls", "Removed for exceeding the carrying capacity (culling ceiling modes).");
+        addFilter(filters, Type.WIPE, "Wipes", "Removed by soap.");
         addFilter(filters, Type.DEATH, "Deaths", "Natural deaths (the death-rate roll), not combat.");
         addFilter(filters, Type.MUTATION, "Mutations", "A new species was created from a parent species.");
         addFilter(filters, Type.EXTINCTION, "Extinctions", "A species lost its last replicator.");
@@ -121,7 +122,7 @@ public class EventLogPanel extends VBox implements SimulationListener {
         CsvExport.writeEvents(path, new ArrayList<>(visible), SimulationConfig.getInstance().getTickInterval());
     }
 
-    private void addFilter(HBox row, Type type, String label, String help) {
+    private void addFilter(FlowPane row, Type type, String label, String help) {
         CheckBox box = new CheckBox(label);
         box.setSelected(true);
         box.setTooltip(new Tooltip(help));

@@ -242,4 +242,18 @@ class RunStatisticsTest {
 
         assertEquals(2, ends.size());
     }
+
+    @Test
+    void wipesAreCountedSeparatelyAndCountAsLostMembers() {
+        slice(5, Map.of(0, 6, 1, 3));
+        event(6, Type.WIPE, 1, -1);
+        event(6, Type.WIPE, 1, -1);
+        event(6, Type.CULL, 0, -1);
+
+        RunSummary s = stats.summarize();
+
+        assertEquals(2, s.wiped());
+        assertEquals(1, s.culls());
+        assertEquals(2, s.ranking().stream().filter(l -> l.speciesId() == 1).findFirst().orElseThrow().lost());
+    }
 }

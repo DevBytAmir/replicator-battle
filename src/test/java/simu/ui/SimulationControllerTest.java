@@ -362,4 +362,36 @@ class SimulationControllerTest {
         public void onSnapshot(SimulationSnapshot snapshot) {
         }
     }
+
+    @Test
+    void wipingShrinksThePopulationAtOnceAndTellsListeners() throws InterruptedException {
+        SimulationConfig.getInstance().setSeedReproductionRate(100);
+        SimulationConfig.getInstance().setSimulationSpeed(50);
+        List<simu.model.SimulationEvent> events = new CopyOnWriteArrayList<>();
+        List<Integer> totals = new CopyOnWriteArrayList<>();
+        controller.addListener(new Recorder() {
+            @Override
+            public void onEvent(simu.model.SimulationEvent event) {
+                events.add(event);
+            }
+
+            @Override
+            public void onReplicators(List<simu.model.ReplicatorInfo> replicators, int total) {
+                totals.add(total);
+            }
+        });
+        controller.start();
+        waitUntil(() -> !totals.isEmpty() && totals.get(totals.size() - 1) >= 20);
+        controller.pause();
+        Thread.sleep(250);
+        int before = totals.get(totals.size() - 1);
+
+        int removed = controller.wipe(0.5);
+
+        assertTrue(removed > 0);
+        assertEquals(before - removed, totals.get(totals.size() - 1), "listeners see the smaller population straight away");
+        assertEquals(removed, events.stream().filter(e -> e.type() == simu.model.SimulationEvent.Type.WIPE).count());
+        controller.stop();
+        SimulationConfig.getInstance().setSeedReproductionRate(1);
+    }
 }

@@ -29,4 +29,9 @@ class EventTextTest {
         assertEquals("Species 4 went extinct", describe(Type.EXTINCTION, 4, -1));
         assertEquals("Species 4 was culled for exceeding capacity", describe(Type.CULL, 4, -1));
     }
+
+    @Test
+    void wipeSaysSoapDidIt() {
+        assertEquals("Species 4 was wiped away by soap", describe(Type.WIPE, 4, -1));
+    }
 }

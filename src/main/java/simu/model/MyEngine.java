@@ -4,9 +4,13 @@ import simu.framework.Engine;
 import simu.framework.Event;
 import simu.framework.Clock;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -203,6 +207,31 @@ public class MyEngine extends Engine {
                 r.getHp(), r.getGeneration()));
         }
         return infos;
+    }
+
+    /**
+     * Removes about {@code fraction} of the living replicators at random, but never the last one, and reports each
+     * as a WIPE event. Call from the thread that drives the engine.
+     *
+     * @return how many were removed
+     */
+    public int wipe(double fraction, Random random) {
+        int target = (int) Math.round(Math.max(0, Math.min(1, fraction)) * population.size());
+        int removable = Math.min(target, population.size() - 1);
+        if (removable <= 0) {
+            return 0;
+        }
+        List<Replicator> shuffled = new ArrayList<>(population);
+        Collections.shuffle(shuffled, random);
+        Set<Replicator> victims = new HashSet<>(shuffled.subList(0, removable));
+        double time = Clock.getInstance().getClock();
+        for (Replicator victim : victims) {
+            SimulationEvent event = new SimulationEvent(time, SimulationEvent.Type.WIPE, victim.getSpeciesId(), -1,
+                victim.getId(), -1);
+            eventSinks.forEach(sink -> sink.onEvent(event));
+        }
+        population.removeIf(victims::contains);
+        return removable;
     }
 
     /** How many replicators are alive. */

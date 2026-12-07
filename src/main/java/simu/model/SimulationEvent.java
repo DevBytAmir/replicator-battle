@@ -29,6 +29,8 @@ public record SimulationEvent(double time, Type type, int speciesId, int otherSp
         MUTATION,
         /** A replicator of {@code speciesId} was removed for exceeding the carrying capacity. */
         CULL,
+        /** A replicator of {@code speciesId} was wiped away by soap. */
+        WIPE,
         /** The last living replicator of {@code speciesId} is gone. */
         EXTINCTION
     }
