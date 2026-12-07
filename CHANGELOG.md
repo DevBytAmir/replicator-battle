@@ -12,6 +12,14 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - The runnable jar and the packaged apps refused to start with "JavaFX runtime components are missing". They now start
   from `simu.ui.Launcher`, a class that does not extend `Application`; running from the IDE or `mvn javafx:run` is unchanged.
 
+### Changed
+
+- The release workflow now builds one native installer per platform instead of a zipped folder: a `.exe` for Windows, a `.dmg`
+  for macOS (Apple silicon and Intel), and a `.deb` and `.rpm` for Linux. Each bundles its own Java runtime. The Linux job
+  also checks that the jar starts and keeps running, and a change to the workflow builds the installers on the pull request.
+- Dropped the Linux ARM build: JavaFX 21 has no ARM Linux jars on Maven Central (they start at JavaFX 23, which needs Java 21).
+  The Intel macOS job moved from the retired `macos-13` runner to `macos-15-intel`.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

@@ -1,14 +1,26 @@
 name: Release
 
+# Builds one native installer per platform and attaches it to the GitHub Release:
+#   Windows  ReplicatorBattle-<version>-windows-x64.exe
+#   macOS    ReplicatorBattle-<version>-macos-arm64.dmg and ReplicatorBattle-<version>-macos-x64.dmg
+#   Linux    ReplicatorBattle-<version>-linux-x64.deb and ReplicatorBattle-<version>-linux-x64.rpm
+# Each is a single file that bundles its own Java runtime, so nothing has to be installed first.
+#
+# A change to this file also runs it on the pull request, building the installers and keeping them as workflow
+# artifacts (no release is touched), so the packaging is tested before a release depends on it.
+
 on:
   release:
     types: [created]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.event.release.tag_name }}
+  group: release-${{ github.event.release.tag_name || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -21,19 +33,12 @@ jobs:
         include:
           - os: ubuntu-latest
             target: linux-x64
-            artifact_name: replicator-battle-linux-x64
-          - os: ubuntu-24.04-arm
-            target: linux-arm64
-            artifact_name: replicator-battle-linux-arm64
-          - os: macos-13
-            target: macos-x64
-            artifact_name: replicator-battle-macos-x64
           - os: macos-latest
             target: macos-arm64
-            artifact_name: replicator-battle-macos-arm64
+          - os: macos-15-intel
+            target: macos-x64
           - os: windows-latest
             target: windows-x64
-            artifact_name: replicator-battle-windows-x64
 
     steps:
       - name: Checkout repository
@@ -46,33 +51,89 @@ jobs:
           java-version: '17'
           cache: maven
 
+      - name: Read the version from the pom
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(mvn -q -B help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # macOS refuses an app version that starts with 0, so 0.2.0 becomes 1.2.0 inside the app bundle only.
+          # The file name keeps the real version.
+          MAJOR=${VERSION%%.*}
+          if [ "$MAJOR" = "0" ]; then
+            echo "app_version=1.${VERSION#0.}" >> "$GITHUB_OUTPUT"
+          else
+            echo "app_version=$VERSION" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build shaded jar
         run: mvn -B -DskipTests package
 
-      - name: Package native app-image with jpackage
-        shell: bash
+      - name: Smoke test the jar (Linux)
+        if: runner.os == 'Linux'
         run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb
           JAR=$(ls target/*-shaded.jar)
-          jpackage \
-            --type app-image \
-            --input target \
-            --main-jar "$(basename "$JAR")" \
-            --main-class simu.ui.SimulatorApp \
-            --name ReplicatorBattle \
-            --dest dist
+          # The app has to still be running after ten seconds; a start-up failure exits at once.
+          # timeout exits with 124 when it had to stop a program that was still running.
+          set +e
+          xvfb-run -a timeout 10 java -Dreplicator.skipSplash=true -jar "$JAR"
+          CODE=$?
+          set -e
+          test "$CODE" -eq 124
 
-      - name: Zip app image (Unix)
-        if: runner.os != 'Windows'
-        run: cd dist && zip -r "../${{ matrix.artifact_name }}.zip" .
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y -q rpm fakeroot
 
-      - name: Zip app image (Windows)
+      - name: Install WiX (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: Compress-Archive -Path dist/* -DestinationPath "${{ matrix.artifact_name }}.zip"
+        run: |
+          choco install wixtoolset --no-progress -y
+          "C:\Program Files (x86)\WiX Toolset v3.14\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
 
-      - name: Upload release asset
+      - name: Package the installers
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.version.outputs.app_version }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          JAR=$(basename "$(ls target/*-shaded.jar)")
+          mkdir -p dist
+          package() {
+            jpackage --type "$1" --input target --main-jar "$JAR" --main-class simu.ui.Launcher \
+              --name ReplicatorBattle --app-version "$APP_VERSION" --vendor "Replicator Battle" \
+              --description "A live simulation of self-replicating entities that mutate and compete" \
+              --dest dist "${@:2}"
+          }
+          case "$RUNNER_OS" in
+            Windows) package exe --win-menu --win-shortcut --win-dir-chooser --win-per-user-install ;;
+            macOS)   package dmg ;;
+            Linux)   package deb --linux-shortcut --linux-menu-group Education
+                     package rpm --linux-shortcut --linux-menu-group Education ;;
+          esac
+          # Give every file a name that says what it is, whatever jpackage called it.
+          cd dist
+          for f in *; do
+            EXT="${f##*.}"
+            mv "$f" "ReplicatorBattle-$VERSION-$TARGET.$EXT"
+          done
+          ls -la
+
+      - name: Keep the installers (pull request builds)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.target }}
+          path: dist/*
+
+      - name: Attach the installers to the release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.artifact_name }}.zip
+          files: dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -105,7 +105,17 @@ A skippable poster with music (click or press any key).
 
 ## Building and running
 
-**Download.** Packaged apps for Linux, macOS and Windows are attached to each [release](https://github.com/DevBytAmir/replicator-battle/releases). Unzip and run `ReplicatorBattle`.
+**Download.** Each [release](https://github.com/DevBytAmir/replicator-battle/releases) has a single installer per system, with its own Java runtime built in:
+
+| System | File |
+| --- | --- |
+| Windows | `ReplicatorBattle-<version>-windows-x64.exe` |
+| macOS (Apple silicon) | `ReplicatorBattle-<version>-macos-arm64.dmg` |
+| macOS (Intel) | `ReplicatorBattle-<version>-macos-x64.dmg` |
+| Linux (Debian, Ubuntu) | `ReplicatorBattle-<version>-linux-x64.deb` |
+| Linux (Fedora, openSUSE) | `ReplicatorBattle-<version>-linux-x64.rpm` |
+
+The installers are not signed, so Windows and macOS may warn before running them. There is no Linux ARM build.
 
 **From source.** You need JDK 17 or newer and Maven.
 
