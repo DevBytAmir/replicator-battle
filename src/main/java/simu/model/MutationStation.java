@@ -68,9 +68,9 @@ public class MutationStation implements Station {
             boolean changed;
             if (config.getMutationMode()
                 == SimulationConfig.MutationMode.ALL_TOGETHER) {
-                changed = mutateTogether(replicator, mutationRate, magnitudeCap,softCeiling);
+                changed = mutateTogether(replicator, mutationRate, magnitudeCap, softCeiling);
             } else {
-                changed = mutatePerStat(replicator, mutationRate, magnitudeCap,softCeiling);
+                changed = mutatePerStat(replicator, mutationRate, magnitudeCap, softCeiling);
             }
             // A new species is created only if a trait actually changed.
             if (changed) {
@@ -87,7 +87,7 @@ public class MutationStation implements Station {
     }
 
     /** Each trait rolls on its own. */
-    private boolean  mutatePerStat(Replicator r, double mutationRate, double magnitudeCap, double softCeiling) {
+    private boolean mutatePerStat(Replicator r, double mutationRate, double magnitudeCap, double softCeiling) {
         boolean changed = false;
 
         if (willMutate(mutationRate)) {
