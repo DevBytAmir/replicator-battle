@@ -50,6 +50,28 @@ public final class SimulationConfig {
         }
     }
 
+    /** Whether and how rarer species are helped to coexist with the dominant one. Read every tick. */
+    public enum DiversityMode {
+        /** No help: the strongest lineage tends to take over. */
+        OFF("Off"),
+        /**
+         * In an Arena fight the loser is spared with a probability that falls as its species grows, so a rare
+         * species rarely loses a member while a dominant one pays the full price.
+         */
+        PROTECT_RARE_SPECIES("Protect rare species");
+
+        private final String label;
+
+        DiversityMode(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
     private static SimulationConfig instance;
     private MutationMode mutationMode;
     /** Maximum mutation magnitude as a percentage. Default is 25%. */
@@ -60,6 +82,7 @@ public final class SimulationConfig {
     /** The population size the {@link CeilingMode} works to stay at or under. */
     private int carryingCapacity = 100;
     private CeilingMode ceilingMode = CeilingMode.ARENA_CULLING;
+    private DiversityMode diversityMode = DiversityMode.OFF;
     /** Ticks simulated per wall-clock second while running. */
     private double simulationSpeed = 10.0;
     /** Tick at which a running simulation stops by itself; 0 means no limit. */
@@ -200,6 +223,14 @@ public final class SimulationConfig {
         return ceilingMode;
     }
 
+    public DiversityMode getDiversityMode() {
+        return diversityMode;
+    }
+
+    public void setDiversityMode(DiversityMode diversityMode) {
+        this.diversityMode = diversityMode;
+    }
+
     public void setCeilingMode(CeilingMode ceilingMode) {
         this.ceilingMode = ceilingMode;
     }
@@ -233,11 +264,13 @@ public final class SimulationConfig {
     public Map<String, Double> toMap() {
         Map<String, Double> m = new HashMap<>();
         m.put("softCeiling", softCeiling);
+        m.put("mutationMagnitudeCap", mutationMagnitudeCap);
         m.put("tickInterval", tickInterval);
         m.put("mutationMode", (double) mutationMode.ordinal());
         m.put("pairingMode", (double) getPairingMode().ordinal());
         m.put("carryingCapacity", (double) getCarryingCapacity());
         m.put("ceilingMode", (double) ceilingMode.ordinal());
+        m.put("diversityMode", (double) diversityMode.ordinal());
         m.put("maxTicks", (double) maxTicks);
         m.put("endOnDominance", endOnDominance ? 1.0 : 0.0);
         return m;
@@ -264,6 +297,14 @@ public final class SimulationConfig {
         }
         if (m.containsKey("ceilingMode")) {
             ceilingMode = CeilingMode.values()[m.get("ceilingMode").intValue()];
+        }
+        if (m.containsKey("mutationMagnitudeCap")) {
+            setMutationMagnitudeCap(m.get("mutationMagnitudeCap"));
+        }
+        if (m.containsKey("diversityMode")) {
+            DiversityMode[] modes = DiversityMode.values();
+            int index = m.get("diversityMode").intValue();
+            diversityMode = modes[Math.max(0, Math.min(modes.length - 1, index))];
         }
         if (m.containsKey("softCeiling")) {
             setSoftCeiling(m.get("softCeiling"));

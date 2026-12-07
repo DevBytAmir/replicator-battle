@@ -32,4 +32,22 @@ class SimulationConfigSeedTest {
         config.setSimulationSpeed(-1);
         assertEquals(20, config.getSimulationSpeed(), 1e-9);
     }
+
+    @Test
+    void theMutationCapIsClampedAndSurvivesSavingAndLoading() {
+        SimulationConfig config = SimulationConfig.getInstance();
+        try {
+            config.setMutationMagnitudeCap(400);
+            assertEquals(100, config.getMutationMagnitudeCap(), 1e-9);
+
+            config.setMutationMagnitudeCap(40);
+            var saved = config.toMap();
+            config.setMutationMagnitudeCap(5);
+            config.applyMap(saved);
+
+            assertEquals(40, config.getMutationMagnitudeCap(), 1e-9);
+        } finally {
+            config.setMutationMagnitudeCap(25);
+        }
+    }
 }

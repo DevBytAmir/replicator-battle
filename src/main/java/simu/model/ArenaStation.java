@@ -2,8 +2,10 @@ package simu.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -53,6 +55,12 @@ public class ArenaStation implements Station {
         List<Replicator> remaining = new ArrayList<>(population);
         Collections.shuffle(remaining, random);
 
+        Map<Integer, Integer> speciesCounts = new HashMap<>();
+        for (Replicator r : population) {
+            speciesCounts.merge(r.getSpeciesId(), 1, Integer::sum);
+        }
+        boolean protectRare = config.getDiversityMode() == SimulationConfig.DiversityMode.PROTECT_RARE_SPECIES;
+
         Set<Replicator> removed = new HashSet<>();
         while (remaining.size() >= 2) {
             Replicator first = remaining.remove(0);
@@ -64,6 +72,10 @@ public class ArenaStation implements Station {
             Replicator second = remaining.remove(partnerIndex);
             Replicator winner = formula.winner(first, second, random);
             Replicator loser = winner == first ? second : first;
+            if (protectRare && upsetsInFavourOfRarer(winner, loser, speciesCounts, population.size())) {
+                loser = winner;
+                winner = loser == first ? second : first;
+            }
             removed.add(loser);
             sink.onEvent(new SimulationEvent(Clock.getInstance().getClock(),
                 SimulationEvent.Type.KILL, winner.getSpeciesId(), loser.getSpeciesId(), winner.getId(), loser.getId()));
@@ -71,6 +83,25 @@ public class ArenaStation implements Station {
 
         population.removeIf(removed::contains);
         return population;
+    }
+
+    /**
+     * PROTECT_RARE_SPECIES: when the loser's species is the smaller of the two, the fight goes the other way with a
+     * probability of one minus the loser species' share of the population (so 98% for a species holding 2%). Exactly
+     * one replicator still dies per fight, so the population is held at capacity as before; the deaths just fall more
+     * often on the common species.
+     */
+    private boolean upsetsInFavourOfRarer(Replicator winner, Replicator loser, Map<Integer, Integer> counts, int size) {
+        int loserCount = counts.get(loser.getSpeciesId());
+        if (loserCount >= counts.get(winner.getSpeciesId())) {
+            return false;
+        }
+        return random.nextDouble() < spareChance(loserCount, size);
+    }
+
+    /** One minus a species' share of the population. */
+    static double spareChance(int speciesCount, int populationSize) {
+        return 1.0 - (double) speciesCount / populationSize;
     }
 
     /**
