@@ -177,7 +177,21 @@ public class EventLogPanel extends VBox implements SimulationListener {
         updateCount();
     }
 
+    // One row of nodes per cell, reused for every event it shows: building new nodes on each update made the
+    // log expensive to scroll, since every new node is matched against the whole stylesheet.
     private static final class EventCell extends ListCell<SimulationEvent> {
+        private final Label time = new Label();
+        private final Circle dot = new Circle(5);
+        private final Label text = new Label();
+        private final HBox row = new HBox(8, time, dot, text);
+        private String typeClass = "";
+
+        EventCell() {
+            time.getStyleClass().add("field-label");
+            time.setMinWidth(64);
+            row.setAlignment(Pos.CENTER_LEFT);
+        }
+
         @Override
         protected void updateItem(SimulationEvent e, boolean empty) {
             super.updateItem(e, empty);
@@ -185,13 +199,15 @@ public class EventLogPanel extends VBox implements SimulationListener {
                 setGraphic(null);
                 return;
             }
-            Label time = new Label("tick " + Ticks.of(e.time()));
-            time.getStyleClass().add("field-label");
-            time.setMinWidth(64);
-            Label text = new Label(EventText.describe(e));
-            text.getStyleClass().add("event-" + e.type().name().toLowerCase(Locale.ROOT));
-            HBox row = new HBox(8, time, new Circle(5, UiHelpers.speciesColor(e.speciesId())), text);
-            row.setAlignment(Pos.CENTER_LEFT);
+            time.setText("tick " + Ticks.of(e.time()));
+            dot.setFill(UiHelpers.speciesColor(e.speciesId()));
+            text.setText(EventText.describe(e));
+            String next = "event-" + e.type().name().toLowerCase(Locale.ROOT);
+            if (!next.equals(typeClass)) {
+                text.getStyleClass().remove(typeClass);
+                text.getStyleClass().add(next);
+                typeClass = next;
+            }
             setGraphic(row);
         }
     }

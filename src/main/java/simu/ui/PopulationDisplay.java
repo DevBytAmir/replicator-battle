@@ -12,15 +12,13 @@ import java.util.Set;
 import javafx.animation.AnimationTimer;
 import javafx.animation.PauseTransition;
 import javafx.scene.Node;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
-import javafx.scene.shape.Line;
-import javafx.scene.shape.Polygon;
-import javafx.scene.shape.Shape;
 import javafx.util.Duration;
 import simu.model.ReplicatorInfo;
 import simu.model.SimulationEvent;
@@ -31,7 +29,9 @@ import simu.model.SimulationEvent;
  * in, the dead shrink away (with an optional explosion), and a fight draws a line from the killer to its
  * victim for a moment (a few per update, so a mass cull doesn't bury the arena).
  *
- * Animation runs on elapsed time, so speed doesn't depend on the monitor's refresh rate.
+ * Everything is painted on a single canvas. Giving each replicator its own scene-graph node made every birth
+ * and death trigger a CSS pass over the whole stylesheet, which stalled the UI once populations reached the
+ * hundreds. Animation runs on elapsed time, so speed doesn't depend on the monitor's refresh rate.
  */
 public class PopulationDisplay extends Pane implements SimulationListener {
 
@@ -47,7 +47,10 @@ public class PopulationDisplay extends Pane implements SimulationListener {
 
     private final Map<Integer, Dot> dots = new HashMap<>();
     private final List<Fight> fights = new ArrayList<>();
+    private final Map<ReplicatorLook.Shape, double[]> cornerCache = new HashMap<>();
     private final Random random = new Random();
+    private final Canvas canvas = new Canvas();
+    private final GraphicsContext gc = canvas.getGraphicsContext2D();
     private final Label sampleNote = new Label();
     private final AnimationTimer animationTimer;
     private final Image explosionImage;
@@ -61,12 +64,13 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         setPrefSize(600, 400);
         getStyleClass().add("arena-canvas");
 
+        canvas.setMouseTransparent(true);
         sampleNote.getStyleClass().add("field-label");
         sampleNote.setMouseTransparent(true);
         sampleNote.setLayoutX(8);
         sampleNote.setLayoutY(6);
         sampleNote.setVisible(false);
-        getChildren().add(sampleNote);
+        getChildren().addAll(canvas, sampleNote);
 
         var resource = getClass().getResource("/simu/ui/explosion.gif");
         if (resource != null) {
@@ -82,9 +86,17 @@ public class PopulationDisplay extends Pane implements SimulationListener {
                 double dt = lastFrameNanos == 0 ? 0 : Math.min(0.05, (now - lastFrameNanos) / 1_000_000_000.0);
                 lastFrameNanos = now;
                 animate(dt);
+                render();
             }
         };
         animationTimer.start();
+    }
+
+    @Override
+    protected void layoutChildren() {
+        canvas.setWidth(getWidth());
+        canvas.setHeight(getHeight());
+        super.layoutChildren();
     }
 
     public void setExplosionsEnabled(boolean enabled) {
@@ -106,15 +118,10 @@ public class PopulationDisplay extends Pane implements SimulationListener {
 
     @Override
     public void onReset() {
-        for (Dot dot : dots.values()) {
-            getChildren().remove(dot.shape);
-        }
         dots.clear();
-        for (Fight fight : fights) {
-            getChildren().remove(fight.line);
-        }
         fights.clear();
         sampleNote.setVisible(false);
+        render();
     }
 
     @Override
@@ -128,12 +135,7 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         if (winner == null || loser == null) {
             return;
         }
-        Line line = new Line();
-        line.setStroke(UiHelpers.speciesColor(winner.speciesId));
-        line.setStrokeWidth(1.5);
-        line.setMouseTransparent(true);
-        getChildren().add(0, line);
-        fights.add(new Fight(line, winner, loser));
+        fights.add(new Fight(winner, loser));
         fightsThisUpdate++;
     }
 
@@ -158,37 +160,17 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     }
 
     private Dot spawn(ReplicatorInfo info) {
-        Shape shape = shapeFor(info);
-        shape.setMouseTransparent(true);
-        shape.setOpacity(0);
         double width = Math.max(getWidth(), 200);
         double height = Math.max(getHeight(), 200);
         double angle = random.nextDouble() * Math.PI * 2;
         double speed = 40 + random.nextDouble() * 70;
-
-        Dot dot = new Dot(info.id(), info.speciesId(), shape, BASE_RADIUS + random.nextDouble() * (width - 2 * BASE_RADIUS),
-            BASE_RADIUS + random.nextDouble() * (height - 2 * BASE_RADIUS), Math.cos(angle) * speed, Math.sin(angle) * speed);
-        getChildren().add(shape);
-        return dot;
-    }
-
-    private static Shape shapeFor(ReplicatorInfo info) {
         ReplicatorLook.Shape look = ReplicatorLook.shapeFor(info.speciesId());
-        Shape shape;
-        if (look.sides() == 0) {
-            shape = new Circle(BASE_RADIUS);
-        } else {
-            Polygon polygon = new Polygon();
-            for (double coordinate : ReplicatorLook.corners(look, BASE_RADIUS * 1.2)) {
-                polygon.getPoints().add(coordinate);
-            }
-            shape = polygon;
-        }
+        double[] corners = cornerCache.computeIfAbsent(look, l -> ReplicatorLook.corners(l, BASE_RADIUS * 1.2));
         Color color = UiHelpers.speciesColor(info.speciesId());
-        shape.setFill(color);
-        shape.setStroke(color.darker());
-        shape.setStrokeWidth(0.8);
-        return shape;
+
+        return new Dot(info.id(), info.speciesId(), look, corners, color,
+            BASE_RADIUS + random.nextDouble() * (width - 2 * BASE_RADIUS),
+            BASE_RADIUS + random.nextDouble() * (height - 2 * BASE_RADIUS), Math.cos(angle) * speed, Math.sin(angle) * speed);
     }
 
     private void startDying(Dot dot) {
@@ -222,7 +204,6 @@ public class PopulationDisplay extends Pane implements SimulationListener {
             if (dot.dying) {
                 dot.presence -= dt / FADE_SECONDS;
                 if (dot.presence <= 0) {
-                    getChildren().remove(dot.shape);
                     return true;
                 }
             } else if (dot.presence < 1) {
@@ -240,35 +221,53 @@ public class PopulationDisplay extends Pane implements SimulationListener {
                 dot.x = Math.max(BASE_RADIUS, Math.min(width - BASE_RADIUS, dot.x));
                 dot.y = Math.max(BASE_RADIUS, Math.min(height - BASE_RADIUS, dot.y));
             }
+            return false;
+        });
+        fights.removeIf(fight -> (fight.age += dt) >= FIGHT_SECONDS);
+    }
+
+    private void render() {
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
+        gc.setLineWidth(1.5);
+        for (Fight fight : fights) {
+            gc.setGlobalAlpha(0.8 * (1 - fight.age / FIGHT_SECONDS));
+            gc.setStroke(fight.winner.color);
+            gc.strokeLine(fight.winner.x, fight.winner.y, fight.loser.x, fight.loser.y);
+        }
+
+        gc.setLineWidth(0.8);
+        for (Dot dot : dots.values()) {
             double ease = dot.presence * dot.presence * (3 - 2 * dot.presence);
             double scale = (MIN_SIZE + SIZE_RANGE * dot.sizeFraction) * (0.3 + 0.7 * ease);
-            dot.shape.setOpacity(ease);
-            dot.shape.setScaleX(scale);
-            dot.shape.setScaleY(scale);
-            dot.shape.setTranslateX(dot.x);
-            dot.shape.setTranslateY(dot.y);
-            return false;
-        });
-
-        fights.removeIf(fight -> {
-            fight.age += dt;
-            if (fight.age >= FIGHT_SECONDS) {
-                getChildren().remove(fight.line);
-                return true;
+            gc.setGlobalAlpha(ease);
+            gc.setFill(dot.color);
+            gc.setStroke(dot.stroke);
+            if (dot.look.sides() == 0) {
+                double r = BASE_RADIUS * scale;
+                gc.fillOval(dot.x - r, dot.y - r, 2 * r, 2 * r);
+                gc.strokeOval(dot.x - r, dot.y - r, 2 * r, 2 * r);
+            } else {
+                int n = dot.look.sides();
+                double[] xs = new double[n];
+                double[] ys = new double[n];
+                for (int i = 0; i < n; i++) {
+                    xs[i] = dot.x + dot.corners[2 * i] * scale;
+                    ys[i] = dot.y + dot.corners[2 * i + 1] * scale;
+                }
+                gc.fillPolygon(xs, ys, n);
+                gc.strokePolygon(xs, ys, n);
             }
-            fight.line.setStartX(fight.winner.x);
-            fight.line.setStartY(fight.winner.y);
-            fight.line.setEndX(fight.loser.x);
-            fight.line.setEndY(fight.loser.y);
-            fight.line.setOpacity(0.8 * (1 - fight.age / FIGHT_SECONDS));
-            return false;
-        });
+        }
+        gc.setGlobalAlpha(1);
     }
 
     private static final class Dot {
         private final int id;
-        private final int speciesId;
-        private final Shape shape;
+        private final ReplicatorLook.Shape look;
+        private final double[] corners;
+        private final Color color;
+        private final Color stroke;
         private double x;
         private double y;
         // Pixels per second, so speed doesn't depend on the monitor's refresh rate.
@@ -279,10 +278,13 @@ public class PopulationDisplay extends Pane implements SimulationListener {
         private double sizeFraction = 0.5;
         private boolean dying = false;
 
-        Dot(int id, int speciesId, Shape shape, double x, double y, double vx, double vy) {
+        Dot(int id, int speciesId, ReplicatorLook.Shape look, double[] corners, Color color,
+                double x, double y, double vx, double vy) {
             this.id = id;
-            this.speciesId = speciesId;
-            this.shape = shape;
+            this.look = look;
+            this.corners = corners;
+            this.color = color;
+            this.stroke = color.darker();
             this.x = x;
             this.y = y;
             this.vx = vx;
@@ -291,13 +293,11 @@ public class PopulationDisplay extends Pane implements SimulationListener {
     }
 
     private static final class Fight {
-        private final Line line;
         private final Dot winner;
         private final Dot loser;
         private double age = 0;
 
-        Fight(Line line, Dot winner, Dot loser) {
-            this.line = line;
+        Fight(Dot winner, Dot loser) {
             this.winner = winner;
             this.loser = loser;
         }

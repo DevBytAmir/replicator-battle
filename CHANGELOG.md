@@ -79,6 +79,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - The controller kept every population sample in memory until a run ended; it now writes them to the repository every
   5,000 samples, so memory stays bounded on long runs. Exports, checkpoints and Stop still see the whole run, and Reset
   or resuming a save removes the part already written. (#62)
+- The Arena stalled the UI with a few hundred replicators: every replicator was its own scene-graph node, so each birth and
+  death triggered a CSS pass over the whole stylesheet. It is now painted on one canvas, and event log cells reuse their
+  nodes instead of building new ones for every update.
 
 ### Changed
 
