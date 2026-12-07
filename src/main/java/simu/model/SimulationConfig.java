@@ -67,6 +67,9 @@ public final class SimulationConfig {
     /** Whether a run pauses itself once one species has dominated the population for a long stretch. */
     private boolean endOnDominance = true;
 
+    /** Soft ceiling for attack, defense and HP; 0 means off. */
+    private double softCeiling = 0.0;
+
     // Starting stats for the seed replicator. Rates are percentages in [0, 100].
     private double seedReproductionRate = 1;
     private double seedMutationRate = 0.5;
@@ -218,8 +221,18 @@ public final class SimulationConfig {
         this.maxTicks = Math.max(0, maxTicks);
     }
 
+    public double getSoftCeiling() {
+        return softCeiling;
+    }
+
+    /** Negative values are treated as 0 (off). */
+    public void setSoftCeiling(double softCeiling) {
+        this.softCeiling = nonNegative(softCeiling);
+    }
+
     public Map<String, Double> toMap() {
         Map<String, Double> m = new HashMap<>();
+        m.put("softCeiling", softCeiling);
         m.put("tickInterval", tickInterval);
         m.put("mutationMode", (double) mutationMode.ordinal());
         m.put("pairingMode", (double) getPairingMode().ordinal());
@@ -251,6 +264,9 @@ public final class SimulationConfig {
         }
         if (m.containsKey("ceilingMode")) {
             ceilingMode = CeilingMode.values()[m.get("ceilingMode").intValue()];
+        }
+        if (m.containsKey("softCeiling")) {
+            setSoftCeiling(m.get("softCeiling"));
         }
     }
 
