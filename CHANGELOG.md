@@ -42,6 +42,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   "Stop at tick", when every species dies out, or when one species holds 90% of the population for 250
   ticks ("End on dominance").
 - Stats are shown compactly (`StatFormat`), since unbounded traits can reach values like 1e39.
+- Leaderboard (species ranked by population with trend arrows), species details (live trait averages,
+  Arena kills and losses, ancestry), an event log filterable by type and species with CSV export, a lineage
+  tree window, a status header and a live "Run results" window.
 
 ### Fixed
 
@@ -57,6 +60,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   (1 tick/s and up), and the run can stop itself at the tick limit.
 - The controller re-reported every species that ever existed on every tick, slowing long runs; each
   extinct species is now reported once.
+- The leaderboard rebuilt its rows constantly, so the first click on a species never registered.
 
 ### Changed
 

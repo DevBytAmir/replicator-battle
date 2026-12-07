@@ -32,7 +32,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 
 - [x] #20 Define the `SimulationSnapshot` data shape
 - [ ] #21 Implement `PopulationChartView`
-- [ ] #22 Implement `VoidView`
+- [x] #22 Species leaderboard (replaces the planned `VoidView`)
 - [ ] #23 Implement `SimulatorApp` layout and wiring
 
 ## 4. JavaFX controls & config
@@ -54,4 +54,4 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 - [ ] `scavengeRate` (loser's resources converted to bonus offspring)
 - [ ] `senseRate`/evasion-before-pairing, `aggression`
 - [ ] `cooperation`/kin-bonus between same-species replicators
-- [ ] Lineage-tree view (walking `LineageRegistry`'s parent map)
+- [x] Lineage-tree view (walking `LineageRegistry`'s parent map)
