@@ -72,6 +72,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Changed
 
+- `ROADMAP.md` synced with the shipped simulator: finished items ticked, a section for what shipped
+  without an issue, and the open issues listed (#55 to #58, #60 to #62, #66, #67).
 - Stop saves the run and clears the board before showing its results (Pause only freezes it, Reset
   discards it). Every dialog has the main window as its owner.
 - `SimulatorApp` is now wiring and layout only; menus, the header and dialogs are separate classes, and
