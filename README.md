@@ -76,10 +76,32 @@ flowchart LR
   embedded SQLite database, so the UI/engine code depends only on the
   interface, not on JDBC/SQLite specifics.
 
+## Using the app
+
+| Control | What it does |
+|---|---|
+| **Start / Pause / Resume** | Pause freezes the run in place; nothing is saved. |
+| **Stop** | Ends the run: saves its population history, then clears the board. |
+| **Step** | Advances exactly one tick. |
+| **Stop at tick** | A run pauses itself at this tick and shows its results (0 = no limit). |
+| **End on dominance** | Pauses with results once one species holds 90% of the population for 250 ticks. |
+| **Reset** | Discards the run without saving (asks first). |
+| **Setup > Seed values** | Starting traits of the first replicator; locked while a run is active. |
+| **File > Save simulation** | Saves the full state (population, lineage, clock) under a name. |
+| **File > Resume saved simulation** | Reopens a save paused at its saved time. |
+| **File > Export...** | Run history and the event log as CSV. |
+| **View > Run results** | Live window: the winner so far, its evolved traits, run totals and top species. |
+| **View > Lineage tree** | Every species as a tree of who mutated from whom. |
+
+Shortcuts: `Space` start/pause/resume, `S` step, `R` reset, `Ctrl+S` save,
+`Ctrl+O` resume a save, `Ctrl+E` setup, `Ctrl+L` lineage tree, `Ctrl+R` run results. The leaderboard
+selects a species (its traits and Arena record show in the details tab); the
+event log lists kills, deaths, mutations and extinctions and can be filtered.
+
 ## Building & running
 
 ```bash
-mvn test             # once there's something to test
-mvn javafx:run       # launches simu.ui.SimulatorApp (once implemented)
+mvn clean test       # clean matters: a stale class built by an IDE can otherwise be skipped
+mvn javafx:run       # launches simu.ui.SimulatorApp
 mvn compile exec:java -Dexec.mainClass=test.Simulator   # console smoke test
 ```

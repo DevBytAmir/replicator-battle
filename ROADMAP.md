@@ -33,7 +33,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 - [x] #20 Define the `SimulationSnapshot` data shape
 - [x] #21 Implement `PopulationChartView`
 - [x] #22 Species leaderboard (replaces the planned `VoidView`)
-- [ ] #23 Implement `SimulatorApp` layout and wiring
+- [x] #23 Implement `SimulatorApp` layout and wiring
 
 ## 4. JavaFX controls & config
 
@@ -41,12 +41,12 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
       Step button, not just Start/Pause/Resume/Stop)
 - [x] #25 Implement `SimulationController`'s background thread loop
       (includes live-speed reading and single-event `step()`)
-- [ ] #26 Wire `ControlPanel` → `SimulationController` → `MyEngine`
+- [x] #26 Wire `ControlPanel` → `SimulationController` → `MyEngine`
 
 ## 5. Persistence
 
 - [x] #27 Define `SimulationRepository` interface and data classes (`simu.data`)
-- [ ] #28 Wire persistence into `SimulationController` and `SimulatorApp`
+- [x] #28 Wire persistence into `SimulationController` and `SimulatorApp`
 - [x] #29 Implement `SqliteSimulationRepository`
 
 ## Backlog / stretch (not required for a working v1, no issue drafted yet)

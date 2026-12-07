@@ -45,6 +45,10 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - Leaderboard (species ranked by population with trend arrows), species details (live trait averages,
   Arena kills and losses, ancestry), an event log filterable by type and species with CSV export, a lineage
   tree window, a status header and a live "Run results" window.
+- Menu bar (File, Setup, View, Help), keyboard shortcuts (Space, S, R, Ctrl+S/O/E/L/R), save and resume of
+  full simulation state, run-history and event-log CSV export, a resizable `SplitPane` layout, dark (teal)
+  and light themes, and speed presets up to 200 ticks per second.
+- Controls for ceiling mode, "Stop at tick" and "End on dominance"; a confirmation before Reset.
 
 ### Fixed
 
@@ -68,6 +72,12 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Changed
 
+- Stop saves the run and clears the board before showing its results (Pause only freezes it, Reset
+  discards it). Every dialog has the main window as its owner.
+- `SimulatorApp` is now wiring and layout only; menus, the header and dialogs are separate classes, and
+  cleanup happens in `Application.stop()`.
+- Removed `VoidView` (superseded by the leaderboard) and the duplicated `SpeciesColors` palette; all views
+  take species colors from `LineageRegistry`.
 - The UI uses ticks everywhere (header, chart axis, event log, CSV) instead of a tick count next to a
   mm:ss clock that showed the same number.
 - Removed the unused `TestRepository` stub.
