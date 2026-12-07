@@ -76,4 +76,53 @@ class LineageRegistryTest {
             () -> registry.getColor(999999)
         );
     }
+
+    @Test
+    void childColorIsDerivedFromParentWithAShiftedHue() {
+        int parent = registry.registerMutation(0);
+        int child = registry.registerMutation(parent);
+
+        String parentColor = registry.getColor(parent);
+        String childColor = registry.getColor(child);
+
+        assertTrue(childColor.matches("#[0-9A-F]{6}"));
+        assertTrue(!parentColor.equals(childColor));
+    }
+
+    @Test
+    void siblingsGetDifferentColors() {
+        int first = registry.registerMutation(0);
+        int second = registry.registerMutation(0);
+
+        assertTrue(!registry.getColor(first).equals(registry.getColor(second)));
+    }
+
+    @Test
+    void resetKeepsOnlyTheSeedSpecies() {
+        try {
+            registry.registerMutation(0);
+            String seedColor = registry.getColor(0);
+
+            registry.reset();
+
+            assertEquals(1, registry.getLineageMap().size());
+            assertEquals(seedColor, registry.getColor(0));
+            assertEquals(1, registry.getNextSpeciesId());
+        } finally {
+            registry.reset();
+        }
+    }
+
+    @Test
+    void restoreReplacesTheWholeRegistry() {
+        try {
+            registry.restore(Map.of(0, -1, 5, 0), Map.of(0, "#000000", 5, "#FFFFFF"), 6);
+
+            assertEquals(Map.of(0, -1, 5, 0), registry.getLineageMap());
+            assertEquals("#FFFFFF", registry.getColor(5));
+            assertEquals(6, registry.getNextSpeciesId());
+        } finally {
+            registry.reset();
+        }
+    }
 }

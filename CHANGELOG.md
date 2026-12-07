@@ -20,6 +20,46 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - Added SQLite-backed simulation run persistence.
 - Added saving and loading of the last-used configuration.
 - Added automatic database schema creation and connection cleanup.
+- Selectable ceiling modes (`SimulationConfig.CeilingMode`, changeable while running): Arena fights
+  (the default), reproduction throttle, hard cap, random cull, weakest-first cull and
+  density-dependent death, with a new `CullStation` and a `CULL` event.
+- Stations report what happens through `EventSink` (`SimulationEvent`: kill, cull, death, mutation,
+  extinction), and `MyEngine.speciesStats()` gives per-species trait averages (`SpeciesStats`).
+- `MyEngine.captureState()` / `restoreState()` with `EngineState`, so a run can be resumed exactly.
+- `MyEngine.runUntil(time)` runs every event up to a time and none after it; `Engine.run()` always
+  finishes the event that crosses its end time.
+- `SimulationConfig.maxTicks` (tick limit, 0 = none) and `endOnDominance`, both saved with the config.
+- `LineageRegistry`: a species' color is derived from its parent's with a small hue shift; added
+  `reset()`, `restore()` and accessors so the registry can be saved.
+- `SimulationRepository.saveState` / `listStateNames` / `loadState`: resumable `EngineState` saves in
+  SQLite (`saved_states`, `saved_replicators`, `saved_species`).
+- `CsvExport`: run history and event logs as CSV, with tick and time columns.
+- `SimulationController` delivers events, per-species stats and a tick-limit notification to listeners, and
+  adds `finishRun()` (save, then clear), `reset()` (discard), `saveNow()`, `saveState()`, `restoreState()`
+  and `snapshotSamples()`. Engine slices run under a lock so saves and exports see a consistent state.
+- Run statistics and a results screen: podium (winner, second and third with their specs), how the winner
+  evolved against the seed, who did best at each stat, and run totals. A run can end by itself at a
+  "Stop at tick", when every species dies out, or when one species holds 90% of the population for 250
+  ticks ("End on dominance").
+- Stats are shown compactly (`StatFormat`), since unbounded traits can reach values like 1e39.
+- Leaderboard (species ranked by population with trend arrows), species details (live trait averages,
+  Arena kills and losses, ancestry), an event log filterable by type and species with CSV export, a lineage
+  tree window, a status header and a live "Run results" window.
+- Menu bar (File, Setup, View, Help), keyboard shortcuts (Space, S, R, Ctrl+S/O/E/L/R), save and resume of
+  full simulation state, run-history and event-log CSV export, a resizable `SplitPane` layout, dark (teal)
+  and light themes, and speed presets up to 200 ticks per second.
+- Controls for ceiling mode, "Stop at tick" and "End on dominance"; a confirmation before Reset.
+- Events name the individuals involved (`SimulationEvent.replicatorId` / `otherReplicatorId`), and listeners receive a
+  per-replicator view of the population (`ReplicatorInfo`, `SimulationListener.onReplicators`), sampled evenly above
+  500 replicators so a huge population can't flood the UI. (#55)
+- The Arena draws one shape per living replicator: a shape and color per species, a size that shows its strength
+  relative to the rest, and a short line from the killer to its victim when a fight happens. (#56, #57)
+- `SimulationRepository.appendRunSamples` and `deleteRun`, so a run can be written in pieces. (#62)
+- Arena animations for every kind of change: fights get a brighter, longer line with a green ring on the winner and a red ring
+  on the loser, culled replicators flash a ring, a newborn pops out beside its parent with a line between them, and a replicator
+  that mutates takes on its new species' shape and color with a pulse. (#58)
+- Effects menu in the menu bar: fight lines and rings, cull flashes, births, mutation pulses and explosions can each be switched off,
+  with "Turn all on" and "Turn all off". The Explosions checkbox moved there from the control bar.
 
 ### Fixed
 
@@ -30,9 +70,45 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   advances exactly one event. Listeners are notified on the UI thread.
 - `SimulationConfig.simulationSpeed` (simulated time per wall-clock second).
 - `MyEngine` end-of-slice observers with per-species live counts.
+- Speed was not honoured below about 20 ticks per second: every slice finished at least one tick. The
+  controller now paces itself against the wall clock with `MyEngine.runUntil`, so speed is ticks per second
+  (1 tick/s and up), and the run can stop itself at the tick limit.
+- The controller re-reported every species that ever existed on every tick, slowing long runs; each
+  extinct species is now reported once.
+- The leaderboard rebuilt its rows constantly, so the first click on a species never registered.
+- The population chart showed a 2-second window and redrew every frame, so it flickered and had no readable
+  axis; it now shows a 120-tick window of the biggest species, redrawn about 8 times a second.
+- Arena dots moved a fixed distance per frame, so their speed followed the monitor's refresh rate; they now
+  move by elapsed time and fade in and out. Explosions play on death only.
+- Arena dots were proportional stand-ins (at most 100) rather than the replicators themselves.
+- The controller kept every population sample in memory until a run ended; it now writes them to the repository every
+  5,000 samples, so memory stays bounded on long runs. Exports, checkpoints and Stop still see the whole run, and Reset
+  or resuming a save removes the part already written. (#62)
+- The Arena stalled the UI with a few hundred replicators: every replicator was its own scene-graph node, so each birth and
+  death triggered a CSS pass over the whole stylesheet. It is now painted on one canvas, and event log cells reuse their
+  nodes instead of building new ones for every update.
+- Density-dependent death let the population run far past the carrying capacity: it only doubled the death rate at capacity, so
+  with the default rates the population levelled off near 9 times the capacity (and never with faster reproduction). The death rate
+  now rises toward the reproduction rate as the population nears capacity, so births and deaths balance at the capacity.
+- Per-replicator samples for the UI are taken from the population directly (`MyEngine.replicators(max)`) instead of copying
+  every replicator first, so a very large population costs no more per slice than a small one.
+- Arena dots kept their original species' shape and color after mutating into a new species; they now change with it.
 
 ### Changed
 
+- `ROADMAP.md` synced with the shipped simulator: finished items ticked, a section for what shipped
+  without an issue, and the open issues listed (#55 to #58, #60 to #62, #66, #67).
+- Stop saves the run and clears the board before showing its results (Pause only freezes it, Reset
+  discards it). Every dialog has the main window as its owner.
+- `SimulatorApp` is now wiring and layout only; menus, the header and dialogs are separate classes, and
+  cleanup happens in `Application.stop()`.
+- Removed `VoidView` (superseded by the leaderboard) and the duplicated `SpeciesColors` palette; all views
+  take species colors from `LineageRegistry`.
+- The UI uses ticks everywhere (header, chart axis, event log, CSV) instead of a tick count next to a
+  mm:ss clock that showed the same number.
+- Removed the unused `TestRepository` stub.
+- `ArenaStation` only runs in the Arena fights ceiling mode; `SpawnStation` and `DeathStation` honour
+  the other modes. `SpawnStation` now reads the config, so its tests pass a real one.
 - `MyEngine.initialize()` runs only once, so repeated `run()` slices do not
   reseed the population. The first tick is one interval in.
 - `SimulatorApp` window layout (header, Top Species, Arena, Statistics,

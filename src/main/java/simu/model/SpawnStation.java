@@ -3,8 +3,9 @@ package simu.model;
 import java.util.List;
 import java.util.Random;
 import java.util.ArrayList;
+import java.util.Collections;
 /**
- * Station 2 of 4. Rolls each replicator's reproduction rate. On success,
+ * Station 2 of 5. Rolls each replicator's reproduction rate. On success,
  * clones it with its current (post-mutation) traits. Reproduction is fully
  * decoupled from combat, any replicator can reproduce regardless of
  * whether it ever fights. A clone is eligible for this same tick's Arena
@@ -49,13 +50,24 @@ public class SpawnStation implements Station {
         List<Replicator> population,
         SimulationConfig config) {
 
-        // clones array
-        List<Replicator> clones = new ArrayList<>();
+        SimulationConfig.CeilingMode mode = config.getCeilingMode();
+        double headroom = Math.max(0, 1.0 - (double) population.size() / config.getCarryingCapacity());
 
-        // process the population
+        List<Replicator> clones = new ArrayList<>();
         for (Replicator replicator : population) {
-            if (willReproduce(replicator.getReproductionRate())) {
+            double rate = mode == SimulationConfig.CeilingMode.REPRODUCTION_THROTTLE
+                ? replicator.getReproductionRate() * headroom
+                : replicator.getReproductionRate();
+            if (willReproduce(rate)) {
                 clones.add(cloneReplicator(replicator));
+            }
+        }
+
+        if (mode == SimulationConfig.CeilingMode.HARD_CAP) {
+            int room = Math.max(0, config.getCarryingCapacity() - population.size());
+            if (clones.size() > room) {
+                Collections.shuffle(clones, random);
+                clones = new ArrayList<>(clones.subList(0, room));
             }
         }
 

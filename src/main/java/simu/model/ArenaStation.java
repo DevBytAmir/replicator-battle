@@ -7,8 +7,10 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+import simu.framework.Clock;
+
 /**
- * Station 3 of 4. A no-op unless population exceeds carrying capacity. When
+ * Station 3 of 5. Only runs in the ARENA_CULLING ceiling mode, and is a no-op unless population exceeds carrying capacity. When
  * over capacity, shuffles the whole population and pairs it up at random
  * (never a replicator against its own {@code parentId}), one leftover (if
  * the count is odd) survives untouched. Each pair resolves via
@@ -23,6 +25,7 @@ public class ArenaStation implements Station {
 
     private final ArenaFormula formula;
     private final Random random;
+    private EventSink sink = event -> { };
 
     public ArenaStation(ArenaFormula formula) {
         this(formula, new Random());
@@ -34,8 +37,14 @@ public class ArenaStation implements Station {
     }
 
     @Override
+    public void setEventSink(EventSink sink) {
+        this.sink = sink;
+    }
+
+    @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
-        if (population.size() <= config.getCarryingCapacity()) {
+        if (config.getCeilingMode() != SimulationConfig.CeilingMode.ARENA_CULLING
+            || population.size() <= config.getCarryingCapacity()) {
             return population;
         }
 
@@ -54,7 +63,10 @@ public class ArenaStation implements Station {
             }
             Replicator second = remaining.remove(partnerIndex);
             Replicator winner = formula.winner(first, second, random);
-            removed.add(winner == first ? second : first);
+            Replicator loser = winner == first ? second : first;
+            removed.add(loser);
+            sink.onEvent(new SimulationEvent(Clock.getInstance().getClock(),
+                SimulationEvent.Type.KILL, winner.getSpeciesId(), loser.getSpeciesId(), winner.getId(), loser.getId()));
         }
 
         population.removeIf(removed::contains);

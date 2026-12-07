@@ -39,7 +39,7 @@ class SpawnStationTest {
         List<Replicator> population = new ArrayList<>();
         population.add(parent);
 
-        station.process(population, null);
+        station.process(population, SimulationConfig.getInstance());
 
         assertEquals(2, population.size());
 
@@ -81,7 +81,7 @@ class SpawnStationTest {
         List<Replicator> population = new ArrayList<>();
         population.add(parent);
 
-        station.process(population, null);
+        station.process(population, SimulationConfig.getInstance());
 
         assertEquals(1, population.size());
         assertSame(parent, population.get(0));

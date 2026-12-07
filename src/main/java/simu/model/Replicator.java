@@ -46,6 +46,39 @@ public class Replicator {
         this.hp = hp;
     }
 
+    private Replicator(EngineState.ReplicatorState s) {
+        this.id = s.id();
+        this.speciesId = s.speciesId();
+        this.parentSpeciesId = s.parentSpeciesId();
+        this.parentId = s.parentId();
+        this.generation = s.generation();
+        this.birthTime = s.birthTime();
+        this.reproductionRate = s.reproductionRate();
+        this.mutationRate = s.mutationRate();
+        this.deathRate = s.deathRate();
+        this.attack = s.attack();
+        this.defense = s.defense();
+        this.hp = s.hp();
+    }
+
+    /** Rebuilds a replicator exactly as saved (same id and birth time). */
+    static Replicator restore(EngineState.ReplicatorState state) {
+        return new Replicator(state);
+    }
+
+    EngineState.ReplicatorState toState() {
+        return new EngineState.ReplicatorState(id, speciesId, parentSpeciesId, parentId, generation,
+            birthTime, reproductionRate, mutationRate, deathRate, attack, defense, hp);
+    }
+
+    static int peekNextId() {
+        return nextId;
+    }
+
+    static void setNextId(int next) {
+        nextId = next;
+    }
+
     public int getId() {
         return id;
     }
