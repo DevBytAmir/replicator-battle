@@ -45,7 +45,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` →
 
 ## 5. Persistence
 
-- [ ] #27 Define `SimulationRepository` interface and data classes (`simu.data`)
+- [x] #27 Define `SimulationRepository` interface and data classes (`simu.data`)
 - [ ] #28 Wire persistence into `SimulationController` and `SimulatorApp`
 - [x] #29 Implement `SqliteSimulationRepository`
 

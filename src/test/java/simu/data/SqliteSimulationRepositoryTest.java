@@ -149,4 +149,25 @@ class SqliteSimulationRepositoryTest {
         assertEquals(expected.getSpeciesId(), actual.getSpeciesId());
         assertEquals(expected.getLiveCount(), actual.getLiveCount());
     }
+
+    @Test
+    void savesAndLoadsAFullSimulationState() {
+        String databasePath = temporaryDirectory.resolve("state.db").toString();
+        simu.model.EngineState state = new simu.model.EngineState(
+            12.5, 40, 3,
+            Map.of(0, -1, 1, 0, 2, 1),
+            Map.of(0, "#112233", 1, "#445566", 2, "#778899"),
+            List.of(new simu.model.EngineState.ReplicatorState(
+                7, 2, 1, 5, 4, 3.0, 50, 10, 5, 12, 8, 30)));
+
+        try (SqliteSimulationRepository repository = new SqliteSimulationRepository(databasePath)) {
+            repository.saveState("first", state);
+            assertEquals(List.of("first"), repository.listStateNames());
+        }
+
+        try (SqliteSimulationRepository reopened = new SqliteSimulationRepository(databasePath)) {
+            assertEquals(state, reopened.loadState("first"));
+            assertNull(reopened.loadState("missing"));
+        }
+    }
 }

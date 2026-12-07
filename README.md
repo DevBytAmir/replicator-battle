@@ -72,7 +72,7 @@ flowchart LR
   `LineageRegistry` (species → parent-species genealogy + colors), following
   the same pattern as the frozen `Clock` singleton.
 - **`SimulationRepository` interface + `SqliteSimulationRepository`**:
-  persists population history per run and the last-used config to an
+  persists population history per run, the last-used config and resumable simulation states to an
   embedded SQLite database, so the UI/engine code depends only on the
   interface, not on JDBC/SQLite specifics.
 

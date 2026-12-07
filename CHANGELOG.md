@@ -31,6 +31,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `SimulationConfig.maxTicks` (tick limit, 0 = none) and `endOnDominance`, both saved with the config.
 - `LineageRegistry`: a species' color is derived from its parent's with a small hue shift; added
   `reset()`, `restore()` and accessors so the registry can be saved.
+- `SimulationRepository.saveState` / `listStateNames` / `loadState`: resumable `EngineState` saves in
+  SQLite (`saved_states`, `saved_replicators`, `saved_species`).
+- `CsvExport`: run history and event logs as CSV, with tick and time columns.
 
 ### Fixed
 
@@ -44,6 +47,7 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Changed
 
+- Removed the unused `TestRepository` stub.
 - `ArenaStation` only runs in the Arena fights ceiling mode; `SpawnStation` and `DeathStation` honour
   the other modes. `SpawnStation` now reads the config, so its tests pass a real one.
 - `MyEngine.initialize()` runs only once, so repeated `run()` slices do not
