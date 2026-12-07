@@ -34,6 +34,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `SimulationRepository.saveState` / `listStateNames` / `loadState`: resumable `EngineState` saves in
   SQLite (`saved_states`, `saved_replicators`, `saved_species`).
 - `CsvExport`: run history and event logs as CSV, with tick and time columns.
+- `SimulationController` delivers events, per-species stats and a tick-limit notification to listeners, and
+  adds `finishRun()` (save, then clear), `reset()` (discard), `saveNow()`, `saveState()`, `restoreState()`
+  and `snapshotSamples()`. Engine slices run under a lock so saves and exports see a consistent state.
 
 ### Fixed
 
@@ -44,6 +47,11 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   advances exactly one event. Listeners are notified on the UI thread.
 - `SimulationConfig.simulationSpeed` (simulated time per wall-clock second).
 - `MyEngine` end-of-slice observers with per-species live counts.
+- Speed was not honoured below about 20 ticks per second: every slice finished at least one tick. The
+  controller now paces itself against the wall clock with `MyEngine.runUntil`, so speed is ticks per second
+  (1 tick/s and up), and the run can stop itself at the tick limit.
+- The controller re-reported every species that ever existed on every tick, slowing long runs; each
+  extinct species is now reported once.
 
 ### Changed
 
