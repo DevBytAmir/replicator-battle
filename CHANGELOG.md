@@ -37,6 +37,11 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - `SimulationController` delivers events, per-species stats and a tick-limit notification to listeners, and
   adds `finishRun()` (save, then clear), `reset()` (discard), `saveNow()`, `saveState()`, `restoreState()`
   and `snapshotSamples()`. Engine slices run under a lock so saves and exports see a consistent state.
+- Run statistics and a results screen: podium (winner, second and third with their specs), how the winner
+  evolved against the seed, who did best at each stat, and run totals. A run can end by itself at a
+  "Stop at tick", when every species dies out, or when one species holds 90% of the population for 250
+  ticks ("End on dominance").
+- Stats are shown compactly (`StatFormat`), since unbounded traits can reach values like 1e39.
 
 ### Fixed
 
