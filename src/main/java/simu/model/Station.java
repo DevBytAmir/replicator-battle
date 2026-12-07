@@ -12,4 +12,8 @@ import java.util.List;
  */
 public interface Station {
     List<Replicator> process(List<Replicator> population, SimulationConfig config);
+
+    /** Stations that report what happens to replicators override this to send events to {@code sink}. */
+    default void setEventSink(EventSink sink) {
+    }
 }

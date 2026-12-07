@@ -11,8 +11,12 @@ import java.util.Map;
  * replicator fighting its own parent) is a separate concern, tracked
  * directly on {@link Replicator} via {@code parentId}.
  *
- * Colors are stored as "#RRGGBB" strings so this class stays free of
- * JavaFX; the UI converts them with {@code Color.web}.
+ * A child's color is derived from its parent's (a small, deterministic
+ * hue drift per mutation) rather than picked independently, so a family
+ * of species reads as visually related in the UI while staying
+ * individually distinguishable. Colors are stored as "#RRGGBB" strings
+ * so this class stays free of JavaFX; the UI converts them with
+ * {@code Color.web}.
  *
  * Methods are synchronized because the worker thread registers new
  * species while the UI thread reads them.
@@ -23,15 +27,9 @@ public final class LineageRegistry {
 
     private static LineageRegistry instance;
     private static final int NO_PARENT = -1;
-    private static final String[] SPECIES_COLORS = {
-        "#1E90FF", // dodger blue
-        "#FFA500", // orange
-        "#3CB371", // medium sea green
-        "#9370DB", // medium purple
-        "#DC143C", // crimson
-        "#FFD700", // gold
-        "#008080"  // teal
-    };
+    private static final float ROOT_SATURATION = 0.65f;
+    private static final float ROOT_BRIGHTNESS = 0.85f;
+    private static final float HUE_DRIFT_DEGREES = 37f;
 
     // Maps species ID to its parent species ID.
     private final Map<Integer, Integer> lineage = new HashMap<>();
@@ -40,8 +38,7 @@ public final class LineageRegistry {
     private int nextSpeciesId = 1;
 
     private LineageRegistry() {
-        lineage.put(0, NO_PARENT);
-        colors.put(0, getSpeciesColor(0));
+        reset();
     }
 
     public static synchronized LineageRegistry getInstance() {
@@ -57,8 +54,106 @@ public final class LineageRegistry {
         }
         int newSpeciesId = nextSpeciesId++;
         lineage.put(newSpeciesId, parentSpeciesId);
-        colors.put(newSpeciesId, getSpeciesColor(newSpeciesId));
+        colors.put(newSpeciesId, deriveChildColor(colors.get(parentSpeciesId), newSpeciesId));
         return newSpeciesId;
+    }
+
+    /**
+     * Shifts the parent's hue by a fixed step, scaled by this new ID so siblings (children of
+     * the same parent) still land on visibly different hues instead of all drifting identically.
+     */
+    private static String deriveChildColor(String parentHex, int newSpeciesId) {
+        float[] hsb = hexToHsb(parentHex);
+        float hue = (hsb[0] + HUE_DRIFT_DEGREES * newSpeciesId) % 360f;
+        return hsbToHex(hue, hsb[1], hsb[2]);
+    }
+
+    private static float[] hexToHsb(String hex) {
+        int r = Integer.parseInt(hex.substring(1, 3), 16);
+        int g = Integer.parseInt(hex.substring(3, 5), 16);
+        int b = Integer.parseInt(hex.substring(5, 7), 16);
+
+        float rf = r / 255f;
+        float gf = g / 255f;
+        float bf = b / 255f;
+
+        float max = Math.max(rf, Math.max(gf, bf));
+        float min = Math.min(rf, Math.min(gf, bf));
+        float delta = max - min;
+
+        float hue;
+        if (delta == 0) {
+            hue = 0;
+        } else if (max == rf) {
+            hue = 60f * (((gf - bf) / delta) % 6f);
+        } else if (max == gf) {
+            hue = 60f * (((bf - rf) / delta) + 2f);
+        } else {
+            hue = 60f * (((rf - gf) / delta) + 4f);
+        }
+        if (hue < 0) {
+            hue += 360f;
+        }
+
+        float saturation = max == 0 ? 0 : delta / max;
+        float brightness = max;
+
+        return new float[] {hue, saturation, brightness};
+    }
+
+    private static String hsbToHex(float hue, float saturation, float brightness) {
+        float c = brightness * saturation;
+        float x = c * (1 - Math.abs((hue / 60f) % 2f - 1));
+        float m = brightness - c;
+
+        float rf;
+        float gf;
+        float bf;
+        if (hue < 60) {
+            rf = c; gf = x; bf = 0;
+        } else if (hue < 120) {
+            rf = x; gf = c; bf = 0;
+        } else if (hue < 180) {
+            rf = 0; gf = c; bf = x;
+        } else if (hue < 240) {
+            rf = 0; gf = x; bf = c;
+        } else if (hue < 300) {
+            rf = x; gf = 0; bf = c;
+        } else {
+            rf = c; gf = 0; bf = x;
+        }
+
+        int r = Math.round((rf + m) * 255f);
+        int g = Math.round((gf + m) * 255f);
+        int b = Math.round((bf + m) * 255f);
+
+        return String.format("#%02X%02X%02X", r, g, b);
+    }
+
+    /** Forgets every species except the seed species 0. */
+    public synchronized void reset() {
+        lineage.clear();
+        colors.clear();
+        nextSpeciesId = 1;
+        lineage.put(0, NO_PARENT);
+        colors.put(0, hsbToHex(210f, ROOT_SATURATION, ROOT_BRIGHTNESS));
+    }
+
+    public synchronized void restore(Map<Integer, Integer> savedLineage, Map<Integer, String> savedColors,
+            int savedNextSpeciesId) {
+        lineage.clear();
+        lineage.putAll(savedLineage);
+        colors.clear();
+        colors.putAll(savedColors);
+        nextSpeciesId = savedNextSpeciesId;
+    }
+
+    public synchronized Map<Integer, String> getColorMap() {
+        return Collections.unmodifiableMap(new HashMap<>(colors));
+    }
+
+    public synchronized int getNextSpeciesId() {
+        return nextSpeciesId;
     }
 
     public synchronized int getParentSpeciesId(int speciesId) {
@@ -81,9 +176,5 @@ public final class LineageRegistry {
             throw new IllegalArgumentException("Unknown species: " + speciesId);
         }
         return color;
-    }
-
-    private static String getSpeciesColor(int speciesId) {
-        return SPECIES_COLORS[Math.floorMod(speciesId, SPECIES_COLORS.length)];
     }
 }

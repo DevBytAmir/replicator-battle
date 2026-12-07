@@ -20,6 +20,17 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - Added SQLite-backed simulation run persistence.
 - Added saving and loading of the last-used configuration.
 - Added automatic database schema creation and connection cleanup.
+- Selectable ceiling modes (`SimulationConfig.CeilingMode`, changeable while running): Arena fights
+  (the default), reproduction throttle, hard cap, random cull, weakest-first cull and
+  density-dependent death, with a new `CullStation` and a `CULL` event.
+- Stations report what happens through `EventSink` (`SimulationEvent`: kill, cull, death, mutation,
+  extinction), and `MyEngine.speciesStats()` gives per-species trait averages (`SpeciesStats`).
+- `MyEngine.captureState()` / `restoreState()` with `EngineState`, so a run can be resumed exactly.
+- `MyEngine.runUntil(time)` runs every event up to a time and none after it; `Engine.run()` always
+  finishes the event that crosses its end time.
+- `SimulationConfig.maxTicks` (tick limit, 0 = none) and `endOnDominance`, both saved with the config.
+- `LineageRegistry`: a species' color is derived from its parent's with a small hue shift; added
+  `reset()`, `restore()` and accessors so the registry can be saved.
 
 ### Fixed
 
@@ -33,6 +44,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Changed
 
+- `ArenaStation` only runs in the Arena fights ceiling mode; `SpawnStation` and `DeathStation` honour
+  the other modes. `SpawnStation` now reads the config, so its tests pass a real one.
 - `MyEngine.initialize()` runs only once, so repeated `run()` slices do not
   reseed the population. The first tick is one interval in.
 - `SimulatorApp` window layout (header, Top Species, Arena, Statistics,

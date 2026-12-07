@@ -23,6 +23,33 @@ public final class SimulationConfig {
         NO_PARENT_CHILD
     }
 
+    /** How the population is kept near {@code carryingCapacity}. Read every tick, so it can change mid-run. */
+    public enum CeilingMode {
+        /** Over capacity, everyone is paired off and each fight's loser is removed. Births are unchecked. */
+        ARENA_CULLING("Arena fights"),
+        /** The reproduction rate shrinks as the population nears capacity, reaching zero at it. */
+        REPRODUCTION_THROTTLE("Reproduction throttle"),
+        /** Spawning stops at capacity, so the population never exceeds it. */
+        HARD_CAP("Hard cap"),
+        /** Over capacity, random replicators are removed until the population fits. */
+        RANDOM_CULL("Random cull"),
+        /** Over capacity, the weakest replicators (by the Arena formula) are removed until it fits. */
+        WEAKEST_FIRST_CULL("Weakest-first cull"),
+        /** The death rate rises with crowding, up to double at capacity. */
+        DENSITY_DEPENDENT_DEATH("Density-dependent death");
+
+        private final String label;
+
+        CeilingMode(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
     private static SimulationConfig instance;
     private MutationMode mutationMode;
     /** Maximum mutation magnitude as a percentage. Default is 25%. */
@@ -30,10 +57,15 @@ public final class SimulationConfig {
     private PairingMode pairingMode = PairingMode.NO_PARENT_CHILD;
     /** Simulated time between two consecutive TICK events. */
     private double tickInterval = 1.0;
-    /** Population size above which ArenaStation runs a round of fights. */
+    /** The population size the {@link CeilingMode} works to stay at or under. */
     private int carryingCapacity = 100;
-    /** Simulated time units advanced per wall-clock second while running. */
+    private CeilingMode ceilingMode = CeilingMode.ARENA_CULLING;
+    /** Ticks simulated per wall-clock second while running. */
     private double simulationSpeed = 10.0;
+    /** Tick at which a running simulation stops by itself; 0 means no limit. */
+    private int maxTicks = 0;
+    /** Whether a run pauses itself once one species has dominated the population for a long stretch. */
+    private boolean endOnDominance = true;
 
     // Starting stats for the seed replicator. Rates are percentages in [0, 100].
     private double seedReproductionRate = 1;
@@ -161,12 +193,40 @@ public final class SimulationConfig {
         this.pairingMode = pairingMode;
     }
 
+    public CeilingMode getCeilingMode() {
+        return ceilingMode;
+    }
+
+    public void setCeilingMode(CeilingMode ceilingMode) {
+        this.ceilingMode = ceilingMode;
+    }
+
+    public boolean isEndOnDominance() {
+        return endOnDominance;
+    }
+
+    public void setEndOnDominance(boolean endOnDominance) {
+        this.endOnDominance = endOnDominance;
+    }
+
+    public int getMaxTicks() {
+        return maxTicks;
+    }
+
+    /** Negative values are treated as 0 (no limit). */
+    public void setMaxTicks(int maxTicks) {
+        this.maxTicks = Math.max(0, maxTicks);
+    }
+
     public Map<String, Double> toMap() {
         Map<String, Double> m = new HashMap<>();
         m.put("tickInterval", tickInterval);
         m.put("mutationMode", (double) mutationMode.ordinal());
         m.put("pairingMode", (double) getPairingMode().ordinal());
         m.put("carryingCapacity", (double) getCarryingCapacity());
+        m.put("ceilingMode", (double) ceilingMode.ordinal());
+        m.put("maxTicks", (double) maxTicks);
+        m.put("endOnDominance", endOnDominance ? 1.0 : 0.0);
         return m;
     }
 
@@ -182,6 +242,15 @@ public final class SimulationConfig {
         }
         if (m.containsKey("carryingCapacity")) {
             carryingCapacity = m.get("carryingCapacity").intValue();
+        }
+        if (m.containsKey("endOnDominance")) {
+            endOnDominance = m.get("endOnDominance") != 0.0;
+        }
+        if (m.containsKey("maxTicks")) {
+            maxTicks = Math.max(0, m.get("maxTicks").intValue());
+        }
+        if (m.containsKey("ceilingMode")) {
+            ceilingMode = CeilingMode.values()[m.get("ceilingMode").intValue()];
         }
     }
 

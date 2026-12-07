@@ -3,15 +3,19 @@ package simu.model;
 import java.util.List;
 import java.util.Random;
 
+import simu.framework.Clock;
+
 /**
- * Station 4 of 4. Rolls each replicator's death rate, independent of
- * everything else, models old age/instability, not combat.
+ * Station 5 of 5. Rolls each replicator's death rate, independent of
+ * everything else, models old age/instability, not combat. In the
+ * DENSITY_DEPENDENT_DEATH ceiling mode the rate grows with crowding.
  *
  * See issue #14.
  */
 public class DeathStation implements Station {
 
     private final Random random;
+    private EventSink sink = event -> { };
 
     public DeathStation() {
         this(new Random());
@@ -27,8 +31,23 @@ public class DeathStation implements Station {
     }
 
     @Override
+    public void setEventSink(EventSink sink) {
+        this.sink = sink;
+    }
+
+    @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
-        population.removeIf(replicator -> willDie(replicator.getDeathRate()));
+        double crowding = config.getCeilingMode() == SimulationConfig.CeilingMode.DENSITY_DEPENDENT_DEATH
+            ? (double) population.size() / config.getCarryingCapacity()
+            : 0;
+        population.removeIf(replicator -> {
+            if (!willDie(Math.min(100, replicator.getDeathRate() * (1 + crowding)))) {
+                return false;
+            }
+            sink.onEvent(new SimulationEvent(Clock.getInstance().getClock(),
+                SimulationEvent.Type.DEATH, replicator.getSpeciesId(), -1));
+            return true;
+        });
         return population;
     }
 }

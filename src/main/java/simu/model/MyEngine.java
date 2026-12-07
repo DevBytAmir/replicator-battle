@@ -4,6 +4,7 @@ import simu.framework.Engine;
 import simu.framework.Event;
 import simu.framework.Clock;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -24,19 +25,34 @@ public class MyEngine extends Engine {
     private List<Replicator> population = new ArrayList<>();
     private final List<Station> stations = new ArrayList<>(); //Service points
     private final List<PopulationObserver> observers = new ArrayList<>();
+    private final List<EventSink> eventSinks = new ArrayList<>();
     private boolean initialized = false;
+    private boolean suppressResults = false;
 
     public MyEngine() {
         this(List.of(
             new MutationStation(),
             new SpawnStation(),
             new ArenaStation(new StrengthFormula()),
+            new CullStation(new StrengthFormula()),
             new DeathStation()));
     }
 
     /** Runs the given stations in the given order each tick. */
     MyEngine(List<Station> stations) {
         this.stations.addAll(stations);
+        EventSink fanOut = event -> {
+            for (EventSink sink : eventSinks) {
+                sink.onEvent(event);
+            }
+        };
+        for (Station station : stations) {
+            station.setEventSink(fanOut);
+        }
+    }
+
+    public void addEventSink(EventSink sink) {
+        eventSinks.add(sink);
     }
 
     public void addObserver(PopulationObserver observer) {
@@ -81,14 +97,42 @@ public class MyEngine extends Engine {
     protected void tryCEvents() { // nothing time-independent to check: stations handle the whole population per tick
     }
 
-    /** End-of-slice hook: pushes the current live counts to every observer. */
+    /** End-of-run hook: pushes the current live counts to every observer. */
     @Override
     protected void results() {
+        if (suppressResults) {
+            return;
+        }
         double time = Clock.getInstance().getClock();
         Map<Integer, Integer> counts = liveCountsBySpecies();
         for (PopulationObserver observer : observers) {
             observer.onPopulation(time, counts);
         }
+    }
+
+    /**
+     * Processes every event scheduled at or before {@code target} and none after it, then reports
+     * to the observers once. Unlike {@code run()}, which always finishes the event that crosses
+     * its end time, this never overshoots, so the tick rate follows the target exactly.
+     *
+     * @return whether any event ran
+     */
+    public boolean runUntil(double target) {
+        boolean ran = false;
+        suppressResults = true;
+        try {
+            while (nextEventTime() <= target) {
+                setSimulationTime(nextEventTime());
+                run();
+                ran = true;
+            }
+        } finally {
+            suppressResults = false;
+        }
+        if (ran) {
+            results();
+        }
+        return ran;
     }
 
     /** Live replicators per species, ordered by species id. Extinct species are omitted. */
@@ -98,6 +142,72 @@ public class MyEngine extends Engine {
             counts.merge(r.getSpeciesId(), 1, Integer::sum);
         }
         return counts;
+    }
+
+    /** Per-species live count and trait averages. Call from the thread that drives the engine. */
+    public Map<Integer, SpeciesStats> speciesStats() {
+        Map<Integer, Totals> totals = new HashMap<>();
+        for (Replicator r : population) {
+            totals.computeIfAbsent(r.getSpeciesId(), id -> new Totals()).add(r);
+        }
+        Map<Integer, SpeciesStats> stats = new TreeMap<>();
+        totals.forEach((id, t) -> stats.put(id, t.average(id)));
+        return stats;
+    }
+
+    private static final class Totals {
+        private int count;
+        private double reproduction;
+        private double mutation;
+        private double death;
+        private double attack;
+        private double defense;
+        private double hp;
+        private double generation;
+
+        void add(Replicator r) {
+            count++;
+            reproduction += r.getReproductionRate();
+            mutation += r.getMutationRate();
+            death += r.getDeathRate();
+            attack += r.getAttack();
+            defense += r.getDefense();
+            hp += r.getHp();
+            generation += r.getGeneration();
+        }
+
+        SpeciesStats average(int speciesId) {
+            return new SpeciesStats(speciesId, count, reproduction / count, mutation / count, death / count,
+                attack / count, defense / count, hp / count, generation / count);
+        }
+    }
+
+    /** Everything needed to resume this run later, or null if it hasn't started yet. */
+    public EngineState captureState() {
+        if (!initialized) {
+            return null;
+        }
+        LineageRegistry registry = LineageRegistry.getInstance();
+        List<EngineState.ReplicatorState> saved = new ArrayList<>();
+        for (Replicator r : population) {
+            saved.add(r.toState());
+        }
+        return new EngineState(Clock.getInstance().getClock(), Replicator.peekNextId(),
+            registry.getNextSpeciesId(), registry.getLineageMap(), registry.getColorMap(), saved);
+    }
+
+    /** Replaces this (fresh) engine's state with a saved one and schedules the next tick after it. */
+    public void restoreState(EngineState state) {
+        LineageRegistry.getInstance().restore(state.lineage(), state.colors(), state.nextSpeciesId());
+        Replicator.setNextId(state.nextReplicatorId());
+        population = new ArrayList<>();
+        for (EngineState.ReplicatorState r : state.replicators()) {
+            population.add(Replicator.restore(r));
+        }
+        initialized = true;
+        Clock.getInstance().setClock(state.clock());
+        eventList.add(new Event(EventType.TICK,
+            state.clock() + SimulationConfig.getInstance().getTickInterval()));
     }
 
     /** Time of the next scheduled event; used to advance exactly one event. */

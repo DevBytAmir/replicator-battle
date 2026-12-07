@@ -3,8 +3,10 @@ package simu.model;
 import java.util.List;
 import java.util.Random;
 
+import simu.framework.Clock;
+
 /**
- * Station 1 of 4. Rolls each replicator's mutation rate once per tick (not
+ * Station 1 of 5. Rolls each replicator's mutation rate once per tick (not
  * per trait). On success, shifts traits by a random amount up to a
  * configurable magnitude cap, then clamps to each trait's valid range.
  * Two modes: all traits together, or each trait independently (see
@@ -21,6 +23,7 @@ public class MutationStation implements Station {
     static final double MIN_STAT = 0.0;
 
     private final Random random;
+    private EventSink sink = event -> { };
 
     public MutationStation() {
         this(new Random());
@@ -52,6 +55,11 @@ public class MutationStation implements Station {
     }
 
     @Override
+    public void setEventSink(EventSink sink) {
+        this.sink = sink;
+    }
+
+    @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
         double magnitudeCap = config.getMutationMagnitudeCap();
         for (Replicator replicator : population) {
@@ -70,6 +78,8 @@ public class MutationStation implements Station {
 
                 replicator.setParentSpeciesId(previousSpeciesId);
                 replicator.setSpeciesId(newSpeciesId);
+                sink.onEvent(new SimulationEvent(Clock.getInstance().getClock(),
+                    SimulationEvent.Type.MUTATION, newSpeciesId, previousSpeciesId));
             }
         }
         return population;
