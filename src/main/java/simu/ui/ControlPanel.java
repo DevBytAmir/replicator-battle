@@ -2,6 +2,8 @@ package simu.ui;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import javafx.scene.control.Alert;
@@ -68,6 +70,10 @@ public class ControlPanel {
     private final Slider speedSlider = new Slider(MIN_SPEED, MAX_SPEED, 10.0);
     private final Label speedValue = new Label();
     private final TextField[] seedFields = new TextField[6];
+    private final TextField mutationCapField = new TextField();
+    private final TextField softCeilingField = new TextField();
+    private final Label seedNotice = new Label();
+    private final Label limitsNotice = new Label();
     private final VBox setupSection = new VBox(10);
     private final Label setupLockedNotice = new Label();
     private boolean hasRun = false;
@@ -195,6 +201,10 @@ public class ControlPanel {
         }
         capacityField.setText(String.valueOf(config.getCarryingCapacity()));
         maxTicksField.setText(String.valueOf(config.getMaxTicks()));
+        mutationCapField.setText(formatNumber(config.getMutationMagnitudeCap()));
+        softCeilingField.setText(formatNumber(config.getSoftCeiling()));
+        seedNotice.setText("");
+        limitsNotice.setText("");
         endOnDominance.setSelected(config.isEndOnDominance());
         mutationMode.setValue(config.getMutationMode());
         pairingMode.setValue(config.getPairingMode());
@@ -248,9 +258,12 @@ public class ControlPanel {
                     applySeed(index, field);
                 }
             });
+            field.setPrefColumnCount(6);
             seedFields[i] = field;
             setupSection.getChildren().add(UiHelpers.fieldRow(seedLabels[i], seedHelp[i], field));
         }
+        styleNotice(seedNotice);
+        setupSection.getChildren().add(seedNotice);
     }
 
     private VBox buildLiveSettings() {
@@ -320,6 +333,31 @@ public class ControlPanel {
             UiHelpers.fieldRow("Stop at tick", "The run pauses itself and shows its results at this tick. 0 means no limit.",
                 maxTicksField)
         );
+        mutationCapField.setText(formatNumber(config.getMutationMagnitudeCap()));
+        softCeilingField.setText(formatNumber(config.getSoftCeiling()));
+        for (TextField f : new TextField[] {mutationCapField, softCeilingField}) {
+            f.setPrefColumnCount(6);
+        }
+        mutationCapField.setOnAction(e -> applyMutationCap());
+        mutationCapField.focusedProperty().addListener((obs, was, focused) -> {
+            if (!focused) {
+                applyMutationCap();
+            }
+        });
+        softCeilingField.setOnAction(e -> applySoftCeiling());
+        softCeilingField.focusedProperty().addListener((obs, was, focused) -> {
+            if (!focused) {
+                applySoftCeiling();
+            }
+        });
+        styleNotice(limitsNotice);
+        HBox row2b = new HBox(16,
+            UiHelpers.fieldRow("Mutation cap %", "The most a single mutation can change a trait, as a percentage "
+                + "of its current value (0 to 100).", mutationCapField),
+            UiHelpers.fieldRow("Soft ceiling", "Attack, defense and HP gains shrink as a trait nears this value "
+                + "and stop at it. 0 means no ceiling.", softCeilingField),
+            limitsNotice
+        );
         HBox row3 = new HBox(16,
             UiHelpers.fieldRow("Speed", "How many ticks are simulated per real second.",
                 speedSlider),
@@ -328,17 +366,21 @@ public class ControlPanel {
         );
         row1.setAlignment(Pos.CENTER);
         row2.setAlignment(Pos.CENTER);
+        row2b.setAlignment(Pos.CENTER);
         row3.setAlignment(Pos.CENTER);
 
-        VBox settings = new VBox(6, row1, row2, row3);
+        VBox settings = new VBox(6, row1, row2, row2b, row3);
         settings.setAlignment(Pos.CENTER);
         return settings;
     }
 
-    /** Accepts a number; clamps it through the config setter and shows the stored value back. */
+    private static final String[] SEED_NAMES = {
+        "Reproduction %", "Mutation %", "Death %", "Attack", "Defense", "HP"
+    };
+
+    /** Accepts a number; the config setter clamps it, and a message says so if the stored value differs. */
     private void applySeed(int index, TextField field) {
-        try {
-            double value = Double.parseDouble(field.getText().trim());
+        applyNumber(field, SEED_NAMES[index], seedNotice, value -> {
             switch (index) {
                 case 0 -> config.setSeedReproductionRate(value);
                 case 1 -> config.setSeedMutationRate(value);
@@ -347,10 +389,37 @@ public class ControlPanel {
                 case 4 -> config.setSeedDefense(value);
                 default -> config.setSeedHp(value);
             }
+        }, () -> storedSeed(index));
+    }
+
+    private void applyMutationCap() {
+        applyNumber(mutationCapField, "Mutation cap", limitsNotice, config::setMutationMagnitudeCap,
+            config::getMutationMagnitudeCap);
+    }
+
+    private void applySoftCeiling() {
+        applyNumber(softCeilingField, "Soft ceiling", limitsNotice, config::setSoftCeiling, config::getSoftCeiling);
+    }
+
+    /**
+     * Parses {@code field}, hands the value to {@code setter} (which clamps it), shows the stored value back and
+     * tells the user in {@code notice} when it was changed or could not be read.
+     */
+    private void applyNumber(TextField field, String name, Label notice, DoubleConsumer setter,
+                             DoubleSupplier stored) {
+        try {
+            double entered = Double.parseDouble(field.getText().trim());
+            setter.accept(entered);
+            notice.setText(FieldFeedback.clamped(name, entered, stored.getAsDouble()));
         } catch (NumberFormatException e) {
-            // Ignore bad text; restore the stored value below.
+            notice.setText(FieldFeedback.notANumber(name, stored.getAsDouble()));
         }
-        field.setText(formatNumber(storedSeed(index)));
+        field.setText(formatNumber(stored.getAsDouble()));
+    }
+
+    private void styleNotice(Label notice) {
+        notice.setStyle("-fx-text-fill: #e0776b;");
+        notice.setWrapText(true);
     }
 
     private double storedSeed(int index) {

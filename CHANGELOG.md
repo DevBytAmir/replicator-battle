@@ -9,6 +9,9 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- `ControlPanel` fields for the mutation cap and the soft ceiling, both live (the engine reads them every tick). When a value
+  is clamped (for example Death % 150 becomes 100) or isn't a number, a red message under the field says what was used, instead
+  of the field silently changing (#61). The mutation cap is now saved with the config too; it was lost on restart before.
 - Optional soft ceiling for attack, defense and HP (`SimulationConfig.softCeiling`, off by default, saved with the config).
   The closer a trait gets to the ceiling, the smaller its mutation gains, and a trait at or above it stops growing; losses are
   unaffected. Over 3,000 ticks a run that otherwise reaches traits of 1e110 and beyond stays at the ceiling. Tara's work

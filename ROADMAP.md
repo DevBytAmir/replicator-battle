@@ -69,7 +69,7 @@ Tick-based: `MutationStation` → `SpawnStation` → `ArenaStation` → `CullSta
 - [x] #57 Arena view: show fights and removals (fight lines, fading removals)
 - [x] #58 Arena view: show replication (newborns appear beside their parent with a linking line)
 - [x] #60 Soft ceiling on unbounded traits (the mutation cap is done)
-- [ ] #61 `ControlPanel`: mutation cap and soft ceiling fields, clamp message for seed values
+- [x] #61 `ControlPanel`: mutation cap and soft ceiling fields, clamp message for seed values
 - [x] #62 Bound the samples list in `SimulationController`
 - [ ] #66 Let several species coexist (species diversity)
 - [ ] #67 Investigate a reported freeze around tick 25,000 (not reproduced)

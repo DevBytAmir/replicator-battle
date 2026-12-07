@@ -233,6 +233,7 @@ public final class SimulationConfig {
     public Map<String, Double> toMap() {
         Map<String, Double> m = new HashMap<>();
         m.put("softCeiling", softCeiling);
+        m.put("mutationMagnitudeCap", mutationMagnitudeCap);
         m.put("tickInterval", tickInterval);
         m.put("mutationMode", (double) mutationMode.ordinal());
         m.put("pairingMode", (double) getPairingMode().ordinal());
@@ -264,6 +265,9 @@ public final class SimulationConfig {
         }
         if (m.containsKey("ceilingMode")) {
             ceilingMode = CeilingMode.values()[m.get("ceilingMode").intValue()];
+        }
+        if (m.containsKey("mutationMagnitudeCap")) {
+            setMutationMagnitudeCap(m.get("mutationMagnitudeCap"));
         }
         if (m.containsKey("softCeiling")) {
             setSoftCeiling(m.get("softCeiling"));
