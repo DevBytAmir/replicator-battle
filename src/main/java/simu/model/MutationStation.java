@@ -62,14 +62,15 @@ public class MutationStation implements Station {
     @Override
     public List<Replicator> process(List<Replicator> population, SimulationConfig config) {
         double magnitudeCap = config.getMutationMagnitudeCap();
+        double softCeiling = config.getSoftCeiling();
         for (Replicator replicator : population) {
             double mutationRate = replicator.getMutationRate();
             boolean changed;
             if (config.getMutationMode()
                 == SimulationConfig.MutationMode.ALL_TOGETHER) {
-                changed = mutateTogether(replicator, mutationRate, magnitudeCap);
+                changed = mutateTogether(replicator, mutationRate, magnitudeCap, softCeiling);
             } else {
-                changed = mutatePerStat(replicator, mutationRate, magnitudeCap);
+                changed = mutatePerStat(replicator, mutationRate, magnitudeCap, softCeiling);
             }
             // A new species is created only if a trait actually changed.
             if (changed) {
@@ -86,7 +87,7 @@ public class MutationStation implements Station {
     }
 
     /** Each trait rolls on its own. */
-    private boolean  mutatePerStat(Replicator r, double mutationRate, double magnitudeCap) {
+    private boolean mutatePerStat(Replicator r, double mutationRate, double magnitudeCap, double softCeiling) {
         boolean changed = false;
 
         if (willMutate(mutationRate)) {
@@ -112,21 +113,21 @@ public class MutationStation implements Station {
 
         if (willMutate(mutationRate)) {
             double oldValue = r.getAttack();
-            double newValue = Math.max(MIN_STAT, mutate(oldValue, magnitudeCap));
+            double newValue = mutateStat(oldValue, magnitudeCap, softCeiling);
             r.setAttack(newValue);
             changed |= oldValue != newValue;
         }
 
         if (willMutate(mutationRate)) {
             double oldValue = r.getDefense();
-            double newValue = Math.max(MIN_STAT, mutate(oldValue, magnitudeCap));
+            double newValue = mutateStat(oldValue, magnitudeCap, softCeiling);
             r.setDefense(newValue);
             changed |= oldValue != newValue;
         }
 
         if (willMutate(mutationRate)) {
             double oldValue = r.getHp();
-            double newValue = Math.max(MIN_STAT, mutate(oldValue, magnitudeCap));
+            double newValue = mutateStat(oldValue, magnitudeCap, softCeiling);
             r.setHp(newValue);
             changed |= oldValue != newValue;
         }
@@ -135,7 +136,7 @@ public class MutationStation implements Station {
     }
 
     /** One roll decides, and every trait is scaled by the same signed factor. */
-    private boolean mutateTogether(Replicator r, double mutationRate, double magnitudeCap) {
+    private boolean mutateTogether(Replicator r, double mutationRate, double magnitudeCap, double softCeiling) {
         if (!willMutate(mutationRate)) {
             return false;
         }
@@ -157,20 +158,34 @@ public class MutationStation implements Station {
         changed |= oldReproductionRate != newReproductionRate;
 
         double oldAttack = r.getAttack();
-        double newAttack = Math.max(MIN_STAT, mutate(oldAttack, magnitudeCap));
+        double newAttack = mutateStat(oldAttack, magnitudeCap, softCeiling);
         r.setAttack(newAttack);
         changed |= oldAttack != newAttack;
 
         double oldDefense = r.getDefense();
-        double newDefense = Math.max(MIN_STAT, mutate(oldDefense, magnitudeCap));
+        double newDefense = mutateStat(oldDefense, magnitudeCap, softCeiling);
         r.setDefense(newDefense);
         changed |= oldDefense != newDefense;
 
         double oldHp = r.getHp();
-        double newHp = Math.max(MIN_STAT, mutate(oldHp, magnitudeCap));
+        double newHp = mutateStat(oldHp, magnitudeCap, softCeiling);
         r.setHp(newHp);
         changed |= oldHp != newHp;
 
         return changed;
+    }
+
+    /** Mutates attack, defense or HP: never negative, gains shrink near the ceiling. */
+    private double mutateStat(double oldValue, double magnitudeCap, double softCeiling) {
+        double newValue = Math.max(MIN_STAT, mutate(oldValue, magnitudeCap));
+        return applySoftCeiling(oldValue, newValue, softCeiling);
+    }
+
+    static double applySoftCeiling(double oldValue, double newValue, double ceiling) {
+        if (ceiling <= 0 || newValue <= oldValue) {
+            return newValue;
+        }
+        double room = Math.max(0, 1 - oldValue / ceiling);
+        return oldValue + (newValue - oldValue) * room;
     }
 }

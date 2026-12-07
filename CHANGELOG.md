@@ -9,6 +9,10 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ### Added
 
+- Optional soft ceiling for attack, defense and HP (`SimulationConfig.softCeiling`, off by default, saved with the config).
+  The closer a trait gets to the ceiling, the smaller its mutation gains, and a trait at or above it stops growing; losses are
+  unaffected. Over 3,000 ticks a run that otherwise reaches traits of 1e110 and beyond stays at the ceiling. Tara's work
+  (#60); `ControlPanel` gets the field in #61.
 - Seed replicator settings in `SimulationConfig` (reproduction, mutation and
   death rates, attack, defense, HP), clamped in the setters, and fields for
   them in `ControlPanel`.
