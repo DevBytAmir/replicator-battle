@@ -22,9 +22,10 @@ public class SqliteSimulationRepository implements SimulationRepository, AutoClo
     private final Connection connection;
 
     public SqliteSimulationRepository(String databaseFilePath) {
+        Connection conn = null;
         try {
-            connection = DriverManager.getConnection("jdbc:sqlite:" + databaseFilePath);
-            try (Statement statement = connection.createStatement()) {
+            conn = DriverManager.getConnection("jdbc:sqlite:" + databaseFilePath);
+            try (Statement statement = conn.createStatement()) {
                 statement.execute("PRAGMA foreign_keys = ON");
                 statement.execute("""
                     CREATE TABLE IF NOT EXISTS runs (
@@ -52,8 +53,16 @@ public class SqliteSimulationRepository implements SimulationRepository, AutoClo
                     """);
             }
         } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException closeException) {
+                    e.addSuppressed(closeException);
+                }
+            }
             throw new IllegalStateException("Could not open SQLite database", e);
         }
+        connection = conn;
     }
 
     @Override
@@ -191,7 +200,9 @@ public class SqliteSimulationRepository implements SimulationRepository, AutoClo
 
     private void rollback() {
         try {
-            connection.rollback();
+            if (!connection.getAutoCommit()) {
+                connection.rollback();
+            }
         } catch (SQLException e) {
             throw new IllegalStateException("Could not roll back database change", e);
         }

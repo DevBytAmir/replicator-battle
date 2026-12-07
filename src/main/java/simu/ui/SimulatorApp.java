@@ -16,7 +16,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.chart.NumberAxis;
 import simu.data.ConfigSnapshot;
 import simu.data.SimulationRepository;
-import simu.data.TestRepository;
 import simu.model.SimulationConfig;
 import simu.model.MyEngine;
 import simu.framework.Trace;
@@ -47,7 +46,7 @@ public class SimulatorApp extends Application {
         repository = new SqliteSimulationRepository("replicator-battle.db"); // Initialize database repo
 
         Trace.setTraceLevel(Trace.Level.INFO);
-        SimulationRepository repo = new TestRepository(); // later to change:new SqliteSimulationRepository("db name")
+        SimulationRepository repo = repository;
 
         try {
             ConfigSnapshot last = repo.loadLastConfig();
