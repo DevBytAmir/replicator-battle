@@ -61,7 +61,7 @@ public class SimulatorApp extends Application {
 
     private void showMainWindow(Stage primaryStage) {
         Trace.setTraceLevel(Trace.Level.WAR);
-        repository = new SqliteSimulationRepository(DATABASE_FILE);
+        repository = new SqliteSimulationRepository(DatabaseLocation.resolve(DATABASE_FILE));
         restoreLastConfig();
 
         controller = new SimulationController(new MyEngine(), repository);
