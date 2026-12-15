@@ -215,7 +215,7 @@ These are controlled experiments on the mechanisms, written as tests where they 
 
 ## Saving and exporting
 
-- The **run history** (the population of every species, tick by tick) is saved when you press **Stop**, and the **last settings** are restored on the next launch. Both live in `replicator-battle.db`, an SQLite file next to where the app is started.
+- The **run history** (the population of every species, tick by tick) is saved when you press **Stop**, and the **last settings** are restored on the next launch. Both live in `replicator-battle.db`, an SQLite file next to where the app is started (an installed copy keeps it in `.replicator-battle` in your home folder).
 - A **save** stores the complete state of a simulation under a name so you can resume it exactly. Saves are kept in the same database.
 - **File > Export...** writes the run history and the event log as CSV.
 

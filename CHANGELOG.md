@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ## [Unreleased]
 
+### Fixed
+
+- An installed copy stopped after the poster with "Could not open SQLite database" when it was started from a folder it
+  may not write to, as happens on macOS. Installed copies now keep `replicator-battle.db` in `.replicator-battle` in the
+  user's home folder; running from the source or the jar is unchanged.
+
 ## [0.2.1] - 2026-12-07
 
 ### Fixed
