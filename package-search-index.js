@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"eduni.distributions"},{"l":"simu.data"},{"l":"simu.framework"},{"l":"simu.model"},{"l":"simu.ui"}];updateSearchResults();
