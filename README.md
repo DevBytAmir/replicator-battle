@@ -6,7 +6,7 @@
 
 [![Release](https://img.shields.io/github/v/release/DevBytAmir/replicator-battle?style=for-the-badge&color=FF8C00&labelColor=1a1a1a)](https://github.com/DevBytAmir/replicator-battle/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/DevBytAmir/replicator-battle/build.yml?branch=main&style=for-the-badge&label=Build&labelColor=1a1a1a)](https://github.com/DevBytAmir/replicator-battle/actions/workflows/build.yml)
-[![Tests](https://img.shields.io/badge/Tests-144%20passing-3DDC97?style=for-the-badge&labelColor=1a1a1a)](#testing)
+[![Tests](https://img.shields.io/badge/Tests-146%20passing-3DDC97?style=for-the-badge&labelColor=1a1a1a)](#testing)
 <br/>
 [![Java](https://img.shields.io/badge/Java-17-2f6f9f?style=for-the-badge&labelColor=1a1a1a)](#building-and-running)
 [![JavaFX](https://img.shields.io/badge/UI-JavaFX%2021-1f7a5a?style=for-the-badge&labelColor=1a1a1a)](#architecture-notes)
@@ -250,7 +250,7 @@ docs/images/                The screenshots used in this README
 ## Testing
 
 ```bash
-mvn clean test       # 144 tests and the checkstyle rules
+mvn clean test       # 146 tests and the checkstyle rules
 ```
 
 The simulation core is tested headless, with no JavaFX. The tests cover each station, the ceiling and diversity modes, the soft ceiling, saving and loading, the controller's pacing and the event stream. Checkstyle runs as part of the build and is enforced in CI on every pull request.

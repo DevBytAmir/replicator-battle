@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-16
+
 ### Fixed
 
 - An installed copy stopped after the poster with "Could not open SQLite database" when it was started from a folder it
