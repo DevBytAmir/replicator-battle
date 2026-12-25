@@ -7,6 +7,10 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ## [Unreleased]
 
+### Added
+
+- A short recording of a run, ending with the soap, at the top of the README (`docs/demo.gif`).
+
 ## [0.2.2] - 2026-12-16
 
 ### Fixed
