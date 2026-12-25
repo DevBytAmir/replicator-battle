@@ -17,11 +17,6 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 
 ## [0.2.1] - 2026-12-07
 
-### Fixed
-
-- The runnable jar and the packaged apps refused to start with "JavaFX runtime components are missing". They now start
-  from `simu.ui.Launcher`, a class that does not extend `Application`; running from the IDE or `mvn javafx:run` is unchanged.
-
 ### Changed
 
 - The release workflow now builds one native installer per platform instead of a zipped folder: a `.exe` for Windows, a `.dmg`
@@ -29,6 +24,11 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   also checks that the jar starts and keeps running, and a change to the workflow builds the installers on the pull request.
 - Dropped the Linux ARM build: JavaFX 21 has no ARM Linux jars on Maven Central (they start at JavaFX 23, which needs Java 21).
   The Intel macOS job moved from the retired `macos-13` runner to `macos-15-intel`.
+
+### Fixed
+
+- The runnable jar and the packaged apps refused to start with "JavaFX runtime components are missing". They now start
+  from `simu.ui.Launcher`, a class that does not extend `Application`; running from the IDE or `mvn javafx:run` is unchanged.
 
 ## [0.2.0] - 2026-12-07
 
@@ -113,41 +113,6 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   side, wipes a share of the replicators (light 25%, medium 50% or strong 75%). "Soap bonus" lets a pulsing bar of soap turn up by
   itself now and then, only while the simulation runs, to be clicked. Off by default.
 
-### Fixed
-
-- The speed slider now sets `simulationSpeed`, the value the controller reads
-  on every slice, so it changes the pace of a running simulation.
-- `SimulationController` background loop: start, pause, resume, stop and
-  step. Speed is read from `SimulationConfig` on every slice, and `step()`
-  advances exactly one event. Listeners are notified on the UI thread.
-- `SimulationConfig.simulationSpeed` (simulated time per wall-clock second).
-- `MyEngine` end-of-slice observers with per-species live counts.
-- Speed was not honoured below about 20 ticks per second: every slice finished at least one tick. The
-  controller now paces itself against the wall clock with `MyEngine.runUntil`, so speed is ticks per second
-  (1 tick/s and up), and the run can stop itself at the tick limit.
-- The controller re-reported every species that ever existed on every tick, slowing long runs; each
-  extinct species is now reported once.
-- The leaderboard rebuilt its rows constantly, so the first click on a species never registered.
-- The population chart showed a 2-second window and redrew every frame, so it flickered and had no readable
-  axis; it now shows a 120-tick window of the biggest species, redrawn about 8 times a second.
-- Arena dots moved a fixed distance per frame, so their speed followed the monitor's refresh rate; they now
-  move by elapsed time and fade in and out. Explosions play on death only.
-- Arena dots were proportional stand-ins (at most 100) rather than the replicators themselves.
-- The controller kept every population sample in memory until a run ended; it now writes them to the repository every
-  5,000 samples, so memory stays bounded on long runs. Exports, checkpoints and Stop still see the whole run, and Reset
-  or resuming a save removes the part already written. (#62)
-- The Arena stalled the UI with a few hundred replicators: every replicator was its own scene-graph node, so each birth and
-  death triggered a CSS pass over the whole stylesheet. It is now painted on one canvas, and event log cells reuse their
-  nodes instead of building new ones for every update.
-- Density-dependent death let the population run far past the carrying capacity: it only doubled the death rate at capacity, so
-  with the default rates the population levelled off near 9 times the capacity (and never with faster reproduction). The death rate
-  now rises toward the reproduction rate as the population nears capacity, so births and deaths balance at the capacity.
-- Per-replicator samples for the UI are taken from the population directly (`MyEngine.replicators(max)`) instead of copying
-  every replicator first, so a very large population costs no more per slice than a small one.
-- Arena dots kept their original species' shape and color after mutating into a new species; they now change with it.
-- The event log's filter checkboxes wrap onto a second line instead of being cut off.
-- Soap and hand images moved to `/simu/ui/` like the other Arena resources, and a missing image no longer stops the app starting.
-
 ### Changed
 
 - `ROADMAP.md` synced with the shipped simulator: finished items ticked, a section for what shipped
@@ -198,8 +163,6 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - MyEngine tick loop and SimulationConfig.tickInterval (#16, #17)
 - `DeathStation` implemented by using the same rolling logic as we do in `MutationStation`
 - `SimulationConfig` the mutation mode to be `ALL_TOGETHER` and added some methods surrounding mutation
-### Changed
-
 - `MutationStation`: rates are kept within 0–100 and stats never go below 0.
   `ALL_TOGETHER` mode is implemented: one roll per replicator, and every trait
   is scaled by the same signed factor. Death and reproduction rolls are unchanged.
@@ -224,6 +187,41 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
   to recover from, no per-replicator queue). `EventType` collapsed to a
   single recurring `TICK`. Full rationale in the design doc and in each
   station's updated GitHub issue.
+
+### Fixed
+
+- The speed slider now sets `simulationSpeed`, the value the controller reads
+  on every slice, so it changes the pace of a running simulation.
+- `SimulationController` background loop: start, pause, resume, stop and
+  step. Speed is read from `SimulationConfig` on every slice, and `step()`
+  advances exactly one event. Listeners are notified on the UI thread.
+- `SimulationConfig.simulationSpeed` (simulated time per wall-clock second).
+- `MyEngine` end-of-slice observers with per-species live counts.
+- Speed was not honoured below about 20 ticks per second: every slice finished at least one tick. The
+  controller now paces itself against the wall clock with `MyEngine.runUntil`, so speed is ticks per second
+  (1 tick/s and up), and the run can stop itself at the tick limit.
+- The controller re-reported every species that ever existed on every tick, slowing long runs; each
+  extinct species is now reported once.
+- The leaderboard rebuilt its rows constantly, so the first click on a species never registered.
+- The population chart showed a 2-second window and redrew every frame, so it flickered and had no readable
+  axis; it now shows a 120-tick window of the biggest species, redrawn about 8 times a second.
+- Arena dots moved a fixed distance per frame, so their speed followed the monitor's refresh rate; they now
+  move by elapsed time and fade in and out. Explosions play on death only.
+- Arena dots were proportional stand-ins (at most 100) rather than the replicators themselves.
+- The controller kept every population sample in memory until a run ended; it now writes them to the repository every
+  5,000 samples, so memory stays bounded on long runs. Exports, checkpoints and Stop still see the whole run, and Reset
+  or resuming a save removes the part already written. (#62)
+- The Arena stalled the UI with a few hundred replicators: every replicator was its own scene-graph node, so each birth and
+  death triggered a CSS pass over the whole stylesheet. It is now painted on one canvas, and event log cells reuse their
+  nodes instead of building new ones for every update.
+- Density-dependent death let the population run far past the carrying capacity: it only doubled the death rate at capacity, so
+  with the default rates the population levelled off near 9 times the capacity (and never with faster reproduction). The death rate
+  now rises toward the reproduction rate as the population nears capacity, so births and deaths balance at the capacity.
+- Per-replicator samples for the UI are taken from the population directly (`MyEngine.replicators(max)`) instead of copying
+  every replicator first, so a very large population costs no more per slice than a small one.
+- Arena dots kept their original species' shape and color after mutating into a new species; they now change with it.
+- The event log's filter checkboxes wrap onto a second line instead of being cut off.
+- Soap and hand images moved to `/simu/ui/` like the other Arena resources, and a missing image no longer stops the app starting.
 
 ## [0.1.0] - 2026-11-12
 
@@ -268,5 +266,8 @@ and this project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.P
 - README, ROADMAP, and CONTRIBUTING docs, matched 1:1 to a set of
   fine-grained GitHub issues (see `ROADMAP.md` checkboxes).
 
-[Unreleased]: https://github.com/DevBytAmir/replicator-battle/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/DevBytAmir/replicator-battle/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/DevBytAmir/replicator-battle/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/DevBytAmir/replicator-battle/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/DevBytAmir/replicator-battle/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DevBytAmir/replicator-battle/releases/tag/v0.1.0
