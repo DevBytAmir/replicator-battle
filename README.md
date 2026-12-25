@@ -13,10 +13,7 @@
 [![Storage](https://img.shields.io/badge/Storage-SQLite-455A64?style=for-the-badge&labelColor=1a1a1a)](#saving-and-exporting)
 [![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20macOS%20%7C%20Windows-455A64?style=for-the-badge&labelColor=1a1a1a)](https://github.com/DevBytAmir/replicator-battle/releases)
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/simulation-light.png">
-  <img src="docs/images/simulation-dark.png" alt="The Arena with several species fighting, the leaderboard, the population chart and the event log" width="900">
-</picture>
+<img src="docs/demo.gif" alt="A run in the Arena: replicators of many species move, fight and mutate while the leaderboard, population chart and event log update, then a hand with a bar of soap sweeps across and wipes out part of them" width="800">
 
 Replicator Battle is a JavaFX application that simulates competing self-replicating entities. Each replicator copies itself, mutates into new species, fights for a limited supply and dies. Natural selection acts on the replicators themselves, not on individuals or groups, so you can watch a lineage rise, split, take over or go extinct.
 
